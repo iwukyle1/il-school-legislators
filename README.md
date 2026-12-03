@@ -35,7 +35,8 @@ A bill counts if it was assigned to an education, higher education, early childh
 
 ## Files
 
-- `index.html` — the app
+- `index.html` — the app (look up a school district)
+- `legislators.html` — look up a legislator or district number to see its school districts; uses the same `data/` files, so it refreshes with them
 - `data/` — everything the app shows (the nightly job rewrites these)
 - `scripts/update.py` — the nightly refresh
 - `tests/test_update.py` — offline checks for the refresh script (`python tests/test_update.py`)
