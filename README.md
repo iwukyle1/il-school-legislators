@@ -1,1 +1,42 @@
-# il-school-legislators
+# Illinois school district legislator map
+
+Search any Illinois school district to see its boundary, its Evidence-Based Funding adequacy, and every state senator and representative who serves its residents — with each legislator's office contacts and their education and labor voting record.
+
+The site refreshes itself every night. Nobody has to touch it.
+
+## What updates automatically
+
+| What | Source | When |
+|---|---|---|
+| Who holds each seat; appointments and resignations; names, offices, phones, emails | ilga.gov member pages | nightly |
+| New floor and committee votes on education, labor and pension bills | Open States API (scraped from ilga.gov roll calls) | nightly; usually 1–3 days after a vote |
+| A new year of Evidence-Based Funding figures | ISBE's EBF Full Calculation spreadsheet | checked nightly; changes once a year when ISBE posts it |
+
+What stays fixed until the next redistricting (about every 10 years): district boundaries, school district boundaries, and the population shares from the 2020 Census.
+
+The top of the page shows when the data was last refreshed.
+
+## One-time setup
+
+1. **Upload everything in this folder** to the repository (keep the folder structure: `index.html`, `data/`, `scripts/`, `tests/`, `.github/workflows/`).
+2. **Add your Open States API key:** Settings → Secrets and variables → Actions → **New repository secret**. Name: `OPENSTATES_API_KEY`. Value: the key from your profile at open.pluralpolicy.com/accounts/profile.
+3. **Publish with GitHub Actions:** Settings → Pages → Build and deployment → Source: **GitHub Actions**.
+4. **Run it once now:** Actions tab → *Update data and publish* → **Run workflow**. After that it runs on its own every night.
+
+## If something goes wrong
+
+- GitHub emails you when a nightly run hits a problem (for example, a source website changed its layout). The site keeps showing the last good data in the meantime.
+- Each run's log is on the Actions tab; the last run's problems are also listed in `data/meta.json` under `errors`, and recent changes (new roll calls, new members) under `changes`.
+- After January 13, 2027, when ilga.gov lists the 105th General Assembly, the newly elected members' official pages, offices and emails fill in automatically.
+
+## How votes are chosen and matched
+
+A bill counts if it was assigned to an education, higher education, early childhood, education appropriations, labor, or pension committee in either chamber. Every recorded floor and committee roll call on those bills is included. Roll-call names are matched to members by last name and first name or initial, only within the dates each member served (from ilga.gov), so members who share a last name are kept apart. Votes from 2003 on are included; Open States has no Illinois roll calls before 2003.
+
+## Files
+
+- `index.html` — the app
+- `data/` — everything the app shows (the nightly job rewrites these)
+- `scripts/update.py` — the nightly refresh
+- `tests/test_update.py` — offline checks for the refresh script (`python tests/test_update.py`)
+- `.github/workflows/update.yml` — the schedule

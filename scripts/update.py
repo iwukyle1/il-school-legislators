@@ -1,0 +1,420 @@
+#!/usr/bin/env python3
+"""Refresh the data behind the Illinois school district legislator map.
+
+Run nightly by .github/workflows/update.yml. Three independent jobs; if one
+fails, the others still run and the site keeps the last good data:
+
+  1. roster   - members, offices, phones and emails from ilga.gov
+  2. votes    - new floor and committee roll calls on education, labor and
+                pension bills, from the Open States API (needs OPENSTATES_API_KEY)
+  3. funding  - a new ISBE Evidence-Based Funding Full Calculation, when ISBE posts one
+
+Usage:  python scripts/update.py [--only roster,votes,funding] [--dry-run]
+"""
+import argparse, datetime as dt, io, json, os, re, sys, time, traceback, unicodedata
+from pathlib import Path
+
+import requests
+from bs4 import BeautifulSoup
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / "data"
+ILGA = "https://www.ilga.gov"
+ISBE_PAGE = "https://www.isbe.net/Pages/ebfdistribution.aspx"
+OS_API = "https://v3.openstates.org"
+UA = {"User-Agent": "IL-school-district-legislator-map/1.0 (nightly data refresh; GitHub Pages)"}
+
+# Bills sent to any of these committees count as education / labor / pension bills.
+COMMITTEES = re.compile(
+    r"^(Education|Higher Education|Labor & Commerce|Labor and Commerce|Labor|"
+    r"Elementary (&|and) Secondary Education.*|Appropriations-Higher Education|"
+    r"Personnel (and|&) Pensions|Pensions( and Investments| & Investments)?|"
+    r"Appropriations-Elementary & Secondary Education|Approp-Elementary (&|and) Secondary Education|"
+    r"Appropriations- ?Education|Education Policy|Child Care Accessibility & Early Childhood Education|"
+    r"Early Childhood Education|Appropriations-Pensions & Personnel|Senate Special Committee on Pensions|"
+    r"Community College Access & Affordability|Public Policy & Accountability for Education)$")
+REFERRAL = re.compile(r"^(?:Re-)?(?:Assigned|Referred|assigned|referred) to (.+?)$")
+CODE = {"yes": "Y", "no": "N", "other": "P", "abstain": "P", "not voting": "V", "excused": "E", "absent": "A"}
+B36 = "0123456789abcdefghijklmnopqrstuvwxyz"
+MONTHS = {m: i + 1 for i, m in enumerate(["january", "february", "march", "april", "may", "june", "july",
+                                          "august", "september", "october", "november", "december"])}
+
+# ---------------------------------------------------------------- utilities
+def log(*a):
+    print(*a, flush=True)
+
+def load(name):
+    return json.loads((DATA / name).read_text(encoding="utf-8"))
+
+def save(name, obj, pretty=False):
+    txt = json.dumps(obj, ensure_ascii=False, indent=1 if pretty else None,
+                     separators=None if pretty else (",", ":"))
+    (DATA / name).write_text(txt, encoding="utf-8")
+
+def get(url, tries=4, **kw):
+    kw.setdefault("timeout", 60)
+    headers = {**UA, **kw.pop("headers", {})}
+    last = None
+    for i in range(tries):
+        try:
+            r = requests.get(url, headers=headers, **kw)
+            if r.status_code == 429:
+                time.sleep(30 * (i + 1)); continue
+            r.raise_for_status()
+            return r
+        except requests.RequestException as e:
+            last = e
+            time.sleep(5 * (i + 1))
+    raise RuntimeError(f"GET failed after {tries} tries: {url} ({last})")
+
+def norm(s):
+    return unicodedata.normalize("NFD", s or "").encode("ascii", "ignore").decode().lower().strip()
+
+def name_parts(full):
+    """'Emanuel "Chris" Welch' -> ('welch', 'emanuel')"""
+    s = re.sub(r'["“”].*?["“”]', "", full).replace(",", " ")
+    toks = [t for t in s.split() if t.lower().strip(".") not in ("jr", "ii", "iii", "iv", "sr")]
+    return norm(toks[-1]) if toks else "", norm(toks[0]) if toks else ""
+
+def roll_name(vn):
+    """Roll-call name 'Davis, Will' / 'Davis' -> ('davis', 'will')"""
+    vn = re.sub(r'["“”].*?["“”]', "", vn or "")
+    last, first = (vn.split(",", 1) + [""])[:2] if "," in vn else (vn, "")
+    last = re.sub(r"\s+(jr\.?|ii|iii|iv)$", "", norm(last)).strip()
+    return last, norm(first).strip()
+
+def last_match(member_last, roll_last):
+    a, b = member_last.replace("-", " "), roll_last.replace("-", " ")
+    return (a == b or b.endswith(" " + a) or a.replace(" ", "") == b.replace(" ", "")
+            or (len(a) > 3 and b.startswith(a + " ")) or (len(b) > 3 and a.endswith(" " + b)))
+
+ALIAS = {"william": ["will", "bill"], "christopher": ["chris", "c"], "robert": ["bob"], "lawrence": ["larry"],
+         "michael": ["mike"], "emanuel": ["chris"], "jawaharial": ["omar"], "elizabeth": ["lisa"],
+         "kambium": ["kam"], "daniel": ["dan"], "bradley": ["brad"], "suzanne": ["suzy"], "margaret": ["meg"],
+         "lionel": ["li"], "david": ["dave"], "steven": ["steve"], "joseph": ["joe"], "charles": ["charlie"]}
+
+def first_ok(member_first, roll_first):
+    if not roll_first:
+        return True
+    f = roll_first.split()[0].strip(".")
+    opts = {member_first, *ALIAS.get(member_first, [])}
+    for k, v in ALIAS.items():
+        if member_first in v:
+            opts |= {k, *v}
+    return any(o.startswith(f) or f.startswith(o) for o in opts if o) or (len(f) <= 2 and f[:1] == member_first[:1])
+
+def same_person(a, b):
+    la, fa = name_parts(a); lb, fb = name_parts(b)
+    return last_match(la, lb) and (fa[:1] == fb[:1] or first_ok(fa, fb))
+
+def b36(n):
+    s = ""
+    while True:
+        s = B36[n % 36] + s; n //= 36
+        if not n: return s
+
+def decode_votes(s):
+    out, e = [], 0
+    for d, c in re.findall(r"([0-9a-z]+)([A-Z])", s or ""):
+        e += int(d, 36); out.append((e, c))
+    return out
+
+def encode_votes(pairs):
+    out, prev = [], 0
+    for e, c in sorted(set(pairs)):
+        out.append(b36(e - prev) + c); prev = e
+    return "".join(out)
+
+def ilga_id(url):
+    m = re.search(r"/(House|Senate)/Members/Details/(\d+)", url or "")
+    return (m.group(1), m.group(2)) if m else None
+
+# ------------------------------------------------------------ ilga.gov parse
+def parse_member_list(html):
+    """-> (general_assembly_number, {district: {id, name, party, url}})"""
+    ga = re.search(r"Members\s*-\s*(\d+)\w\w General Assembly", html)
+    cut = html.find("Former Members")
+    soup = BeautifulSoup(html[:cut] if cut > 0 else html, "html.parser")
+    out = {}
+    for h2 in soup.select("h2.card-title"):
+        a = h2.find("a", href=re.compile(r"/Members/Details/\d+"))
+        if not a: continue
+        party = re.search(r"\((D|R|I)\)", h2.get_text(" "))
+        p = h2.find_next_sibling("p")
+        dist = re.search(r"(\d+)\w\w District", p.get_text(" ") if p else "")
+        if not dist: continue
+        out[int(dist.group(1))] = {"id": a["href"].rstrip("/").split("/")[-1], "name": a.get_text(" ", strip=True),
+                                    "party": party.group(1) if party else "", "url": ILGA + a["href"]}
+    return (int(ga.group(1)) if ga else None), out
+
+PHONE = re.compile(r"\(\d{3}\)\s*\d{3}-\d{4}")
+EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+
+def parse_member_detail(html):
+    soup = BeautifulSoup(html, "html.parser")
+    rows = {}
+    for row in soup.select(".card-body .row"):
+        lab = row.select_one(".fw-bold")
+        val = lab.find_next_sibling("div") if lab else None
+        if not lab or not val: continue
+        key = lab.get_text(" ", strip=True).rstrip(":")
+        parts = re.split(r"<br\s*/?>", str(val), flags=re.I)
+        lines = [BeautifulSoup(x, "html.parser").get_text(" ", strip=True) for x in parts]
+        lines = [re.sub(r"\s+", " ", l) for l in lines if l.strip()]
+        rows.setdefault(key, []).append(lines)
+    other = " ".join(sum(rows.get("Other Contact Info", []), []))
+    ct = {"s": (rows.get("Springfield Office") or [[]])[0], "d": rows.get("District Office", []),
+          "e": sorted(set(EMAIL.findall(other)))}
+    text = re.sub(r"\s+", " ", (soup.select_one("main") or soup).get_text(" "))
+    i = text.find("General Assembly (")
+    head = text[i:i + 400] if i >= 0 else ""
+    head = head[head.find(")") + 1:] if ")" in head else head      # drop "General Assembly (2025-2026)"
+    head = head[:head.find("District")] if "District" in head else head
+    return ct, parse_tenure(head)
+
+def parse_tenure(head):
+    """'Senator 2013 - 2019 (House); 2019 - Present (Senate)' -> [[ch,'YYYY-MM',end|None],...] (chamber '' = current)"""
+    out = []
+    pat = re.compile(r"(?:([A-Za-z]+),?\s+)?(\d{4})\s*[-–]\s*(Present|current|(?:([A-Za-z]+),?\s+)?(\d{4}))?\s*(\((House|Senate)\))?", re.I)
+    for m in pat.finditer(head):
+        mon1 = MONTHS.get((m.group(1) or "").lower(), 1)
+        start = f"{m.group(2)}-{mon1:02d}"
+        if m.group(3) and m.group(5):
+            mon2 = MONTHS.get((m.group(4) or "").lower(), 1)
+            end = f"{m.group(5)}-{mon2:02d}"
+        else:
+            end = None
+        out.append(["H" if m.group(7) == "House" else "S" if m.group(7) == "Senate" else "", start, end])
+    return out
+
+# ----------------------------------------------------------------- 1. roster
+def update_roster(meta, dry):
+    changes = []
+    tenure = load("tenure.json")
+    votes = load("votes.json")
+    for ch, fname, path in (("H", "house_reps.json", "/House/Members"), ("S", "senate_reps.json", "/Senate/Members")):
+        reps = load(fname)
+        ga, members = parse_member_list(get(ILGA + path).text)
+        if not members or len(members) < (100 if ch == "H" else 50):
+            raise RuntimeError(f"ilga.gov {path}: only {len(members)} members parsed; page layout may have changed")
+        meta["roster_ga"] = ga
+        transitioned = (ga is not None and ga >= meta.get("elected_ga", 105)
+                        and dt.date.today().isoformat() >= meta.get("swearing_in", "2027-01-13"))
+        for r in reps:
+            n, key = r[0], ch + str(r[0])
+            m = members.get(n)
+            if not m:
+                if transitioned and r[3] != "vacant":
+                    changes.append(f"{key}: seat not listed on ilga.gov (vacancy?) - kept {r[1]}")
+                continue
+            if same_person(r[1], m["name"]):
+                if transitioned or ilga_id(r[4]):
+                    r[1], r[2], r[4], r[5] = m["name"], m["party"] or r[2], m["url"], 1
+                continue
+            # A different person holds the seat on ilga.gov.
+            # Before the new General Assembly is seated, ilga.gov still lists outgoing members,
+            # so only senators in mid-term ('hold') can change then.
+            if not transitioned and r[3] != "hold":
+                continue
+            changes.append(f"{key}: {r[1]} -> {m['name']} ({m['party']})")
+            r[:] = [n, m["name"], m["party"], "cur", m["url"], 1, None]
+            votes["m"][key] = ""               # the new member's own record starts empty
+            tenure[key] = [[ch, dt.date.today().strftime("%Y-%m"), None]]
+        # contacts + tenure for everyone with an ilga.gov page
+        for r in reps:
+            idt = ilga_id(r[4])
+            if not idt: continue
+            try:
+                ct, ten = parse_member_detail(get(r[4]).text)
+            except Exception as e:
+                log(f"  contact page failed for {r[1]}: {e}"); continue
+            keep_w = (r[6] or {}).get("w") if isinstance(r[6], dict) else None
+            if keep_w: ct["w"] = keep_w
+            if ct["s"] or ct["d"] or ct["e"]:
+                r[6] = ct
+            cur = [[t[0] or ch, t[1], t[2]] for t in ten]
+            if cur:
+                key = ch + str(r[0])
+                old = tenure.get(key, [])
+                # keep earlier service we already know about; add/refresh what ilga.gov lists
+                merged = {(t[0], t[1]): t for t in old}
+                for t in cur: merged[(t[0], t[1])] = t
+                tenure[key] = sorted(merged.values(), key=lambda t: t[1])
+            time.sleep(0.4)
+        if not dry: save(fname, reps)
+    if not dry:
+        save("tenure.json", tenure); save("votes.json", votes)
+    return changes
+
+# ------------------------------------------------------------------ 2. votes
+def os_get(path, key, **params):
+    r = get(OS_API + path, params=params, headers={"X-API-KEY": key})
+    time.sleep(2.2)          # free tier: about 30 requests a minute
+    return r.json()
+
+def sw_bound(ym, start):
+    """Service windows are months; a new General Assembly is seated the second Wednesday of January."""
+    y, m = int(ym[:4]), int(ym[5:7])
+    if m == 1 and y % 2 == 1:
+        d = dt.date(y, 1, 1); wed = [d + dt.timedelta(days=i) for i in range(14) if (d + dt.timedelta(days=i)).weekday() == 2][1]
+        return (wed if start else wed - dt.timedelta(days=1)).isoformat()
+    if start: return f"{ym}-01"
+    nxt = dt.date(y + (m == 12), 1 if m == 12 else m + 1, 1)
+    return (nxt - dt.timedelta(days=1)).isoformat()
+
+def in_office(windows, ch, date):
+    return any(w[0] == ch and date >= sw_bound(w[1], True) and (w[2] is None or date <= sw_bound(w[2], False))
+               for w in windows)
+
+def update_votes(meta, dry, api_key):
+    if not api_key:
+        raise RuntimeError("OPENSTATES_API_KEY is not set (add it under Settings > Secrets and variables > Actions)")
+    V = load("votes.json"); tenure = load("tenure.json")
+    reps = {"H": load("house_reps.json"), "S": load("senate_reps.json")}
+    bill_idx = {f"{b[3]}|{b[0]}": i for i, b in enumerate(V["b"])}
+    seen = {e[9] for e in V["e"] if e[9]} | {f"{e[0]}|{e[1]}|{e[2]}|{e[3]}" for e in V["e"]}
+    since = (dt.date.fromisoformat(meta.get("votes_checked", "2026-11-01")) - dt.timedelta(days=4)).isoformat()
+    jur = os_get("/jurisdictions/il", api_key, include="legislative_sessions")
+    sessions = sorted(jur.get("legislative_sessions", []), key=lambda s: s.get("start_date") or "")
+    today = dt.date.today().isoformat()
+    active = [s["identifier"] for s in sessions
+              if (s.get("start_date") or "") <= today and ((s.get("end_date") or "9999") >= since)][-2:]
+    log(f"  sessions checked: {active}, bills updated since {since}")
+    # who could cast each vote: current members, matched by name within their dated service
+    people = []
+    for ch in "HS":
+        for r in reps[ch]:
+            last, first = name_parts(r[1]); key = ch + str(r[0])
+            people.append((key, last, first, tenure.get(key, [])))
+    new_votes = {}; added = 0; newest = meta.get("votes_through", "")
+    for sess in active:
+        page, maxp = 1, 1
+        while page <= maxp:
+            js = os_get("/bills", api_key, jurisdiction="il", session=sess, updated_since=since,
+                        include=["votes", "actions", "sources"], per_page=20, page=page, sort="updated_asc")
+            maxp = (js.get("pagination") or {}).get("max_page", 1); page += 1
+            for b in js.get("results", []):
+                refs = []
+                for a in b.get("actions") or []:
+                    m = REFERRAL.match((a.get("description") or "").strip())
+                    if m:
+                        c = re.sub(r"\s*Committee$", "", m.group(1).strip()).rstrip(";")
+                        if COMMITTEES.match(c): refs.append(((a.get("date") or "")[:10], c))
+                bkey = f"{sess}|{b['identifier']}"
+                if not refs and bkey not in bill_idx: continue
+                if bkey not in bill_idx:
+                    url = next((s["url"] for s in b.get("sources") or [] if "ilga.gov" in s.get("url", "")), "")
+                    q = re.search(r"DocNum=(\d+).*?GAID=(\d+).*?DocTypeID=(\w+)", url)
+                    ga = re.match(r"(\d+)", sess).group(1)
+                    num = re.sub(r"\D", "", b["identifier"]); typ = re.sub(r"[^A-Z]", "", b["identifier"])
+                    link = (f"DocNum={q.group(1)}&GAID={q.group(2)}&DocTypeID={q.group(3)}&GA={ga}" if q else
+                            f"DocNum={num}&DocTypeID={typ}&GA={ga}")
+                    V["b"].append([b["identifier"], (b.get("title") or "")[:120], link, sess, "; ".join(sorted({c for _, c in refs}))])
+                    bill_idx[bkey] = len(V["b"]) - 1
+                bi = bill_idx[bkey]
+                for v in b.get("votes") or []:
+                    src = next((s["url"] for s in v.get("sources") or []), "")
+                    pdf = re.sub(r"^https?://(beta\.|www\.)?ilga\.gov/", "", src)
+                    org = (v.get("organization") or {}).get("classification", "")
+                    ch = "H" if org == "lower" or "/house/" in src.lower() else "S" if org == "upper" or "/senate/" in src.lower() else ""
+                    date = (v.get("start_date") or "")[:10]
+                    motion = v.get("motion_text") or ""
+                    dk = f"{bi}|{date}|{motion}|{ch}"
+                    if not ch or not date or (pdf and pdf in seen) or dk in seen: continue
+                    comm = ""
+                    if "committeevotes" in pdf.lower():
+                        prior = [c for d0, c in refs if d0 <= date]
+                        comm = prior[-1] if prior else (refs[-1][1] if refs else "")
+                    cnt = {c["option"]: int(c["value"] or 0) for c in v.get("counts") or []}
+                    V["e"].append([bi, date, motion, ch, comm, 1 if v.get("result") == "pass" else 0,
+                                   cnt.get("yes", 0), cnt.get("no", 0),
+                                   sum(x for k, x in cnt.items() if k not in ("yes", "no")), pdf])
+                    ei = len(V["e"]) - 1; seen.add(pdf); seen.add(dk); added += 1
+                    newest = max(newest, date)
+                    for pv in v.get("votes") or []:
+                        rl, rf = roll_name(pv.get("voter_name"))
+                        hits = [k for k, ml, mf, w in people if k[0] == ch and last_match(ml, rl)
+                                and first_ok(mf, rf) and in_office(w, ch, date)]
+                        if len(hits) == 1:
+                            new_votes.setdefault(hits[0], []).append((ei, CODE.get(pv.get("option"), "P")))
+    for key, pairs in new_votes.items():
+        V["m"][key] = encode_votes(decode_votes(V["m"].get(key, "")) + pairs)
+    meta["votes_checked"] = today
+    if newest: meta["votes_through"] = newest
+    if not dry and added: save("votes.json", V)
+    return [f"{added} new roll calls"] if added else []
+
+# ---------------------------------------------------------------- 3. funding
+def update_funding(meta, dry, xlsx_bytes=None, fy=None):
+    if xlsx_bytes is None:
+        html = get(ISBE_PAGE).text
+        found = sorted({int(x) for x in re.findall(r"/Documents/FY(\d\d)-EBF-Full-Calc\.xlsx", html)})
+        if not found: raise RuntimeError("no 'FYxx-EBF-Full-Calc.xlsx' link found on ISBE's EBF page")
+        fy = 2000 + found[-1]
+        if fy <= meta.get("ebf_fy", 0): return []
+        xlsx_bytes = get(f"https://www.isbe.net/Documents/FY{found[-1]}-EBF-Full-Calc.xlsx").content
+    import openpyxl
+    wb = openpyxl.load_workbook(io.BytesIO(xlsx_bytes), read_only=True, data_only=True)
+    ws = wb["Base Calc"]
+    rows = ws.iter_rows(values_only=True)
+    hdr = None
+    for r in rows:
+        if r and any(isinstance(c, str) and c.strip() == "Adequacy Funding Gap" for c in r):
+            hdr = [str(c).strip() if c else "" for c in r]; break
+    if not hdr: raise RuntimeError("EBF workbook: header row with 'Adequacy Funding Gap' not found")
+    def col(pat):
+        for i, h in enumerate(hdr):
+            if re.fullmatch(pat, h): return i
+        raise RuntimeError(f"EBF workbook: column /{pat}/ not found")
+    C = dict(org=col(r"Organization Type"), ase=col(r"Total ASE"), tgt=col(r"Final Adequacy Target.*"),
+             res=col(r"Final Resources"), pct=col(r"Final Percent of Adequacy"), gap=col(r"Adequacy Funding Gap"),
+             tier=col(r"Tier Assignment"), new=col(r"Calculated New FY ?\d+ Funding.*"),
+             net=col(r"Total NET FY ?\d+ State Contribution"))
+    xw = load("crosswalk.json"); old = load("ebf.json")
+    f = lambda v: float(v) if v not in (None, "") else 0.0
+    d, missing = {}, []
+    for r in rows:
+        if not r or not r[0] or r[C["org"]] not in ("Unit", "Elementary", "High School"): continue
+        rc = str(r[0]).strip().upper()
+        g = xw.get(rc)
+        if not g: missing.append(f"{rc} {r[1]}"); continue
+        d[g] = [rc, str(r[1]).strip(), str(r[2] or "").strip().title(), round(f(r[C["ase"]]), 2), round(f(r[C["tgt"]])),
+                round(f(r[C["res"]])), round(f(r[C["pct"]]), 4), round(f(r[C["gap"]])), int(f(r[C["tier"]])),
+                round(f(r[C["new"]])), round(f(r[C["net"]]))]
+    if len(d) < 800: raise RuntimeError(f"EBF workbook: only {len(d)} districts matched; not replacing FY{meta.get('ebf_fy')} data")
+    if not dry:
+        save("ebf.json", {"d": d, "p": old.get("p", {})})
+    meta["ebf_fy"] = fy
+    out = [f"EBF updated to FY {fy} ({len(d)} districts)"]
+    if missing: out.append(f"EBF: {len(missing)} districts not on the map (new or consolidated): " + "; ".join(missing[:8]))
+    return out
+
+# -------------------------------------------------------------------- main
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--only", default="roster,votes,funding")
+    ap.add_argument("--dry-run", action="store_true")
+    a = ap.parse_args()
+    meta = load("meta.json")
+    meta["errors"] = []; changes = []
+    jobs = {"roster": lambda: update_roster(meta, a.dry_run),
+            "votes": lambda: update_votes(meta, a.dry_run, os.environ.get("OPENSTATES_API_KEY", "").strip()),
+            "funding": lambda: update_funding(meta, a.dry_run)}
+    for name in a.only.split(","):
+        log(f"== {name}")
+        try:
+            c = jobs[name]() or []
+            changes += c
+            for x in c: log("  " + x)
+        except Exception as e:
+            traceback.print_exc()
+            meta["errors"].append(f"{name}: {e}")
+    meta["updated"] = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    if changes:
+        meta["changes"] = ([f"{meta['updated'][:10]} {c}" for c in changes] + meta.get("changes", []))[:40]
+    if not a.dry_run: save("meta.json", meta, pretty=True)
+    if meta["errors"]:
+        log("\nPROBLEMS:\n  " + "\n  ".join(meta["errors"]))
+
+if __name__ == "__main__":
+    main()
