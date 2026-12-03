@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-03T20:36:57Z",
+ "updated": "2026-12-03T20:53:47Z",
  "votes_checked": "2026-12-03",
  "votes_through": "2026-11-18",
  "votes_from": "2003",
@@ -7,8 +7,6 @@
  "roster_ga": 104,
  "elected_ga": 105,
  "swearing_in": "2027-01-13",
- "errors": [
-  "roster: GET failed after 4 tries: https://www.ilga.gov/House/Members (HTTPSConnectionPool(host='www.ilga.gov', port=443): Max retries exceeded with url: /House/Members (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1011)'))))"
- ],
+ "errors": [],
  "changes": []
 }
