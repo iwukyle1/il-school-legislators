@@ -60,13 +60,10 @@ jobs:
           print("All sources refreshed.")
           PY
 
-  publish:
+  build-site:
     needs: update
     if: always() && needs.update.result != 'cancelled'
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -80,5 +77,23 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+
+  # Publishing is its own job, and retries once: GitHub sometimes can't see a
+  # just-uploaded site package for a few seconds ("No artifacts named github-pages").
+  publish:
+    needs: build-site
+    if: always() && needs.build-site.result == 'success'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url || steps.retry.outputs.page_url }}
+    steps:
       - id: deploy
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - name: Wait before retrying
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 45
+      - id: retry
+        if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v4
