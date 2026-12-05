@@ -1,0 +1,12 @@
+{
+ "note": "Members-elect of the 120th Congress (elected Nov. 3, 2026). Each is shown in place of the outgoing member until the official congress-legislators list names the new office-holder (on or soon after Jan. 3, 2027); after that this file is ignored and can be deleted.",
+ "start": "2027-01-03",
+ "seats": [
+  {"c": "U", "name": "Juliana Stratton", "p": "D", "replaces": "D000563", "replaces_name": "Dick Durbin", "wiki": "https://en.wikipedia.org/wiki/Juliana_Stratton"},
+  {"c": "C", "k": "C2", "n": 2, "name": "Donna Miller", "p": "D", "replaces_name": "Robin Kelly"},
+  {"c": "C", "k": "C4", "n": 4, "name": "Patty Garcia", "p": "D", "replaces_name": "Chuy García"},
+  {"c": "C", "k": "C7", "n": 7, "name": "La Shawn Ford", "p": "D", "replaces_name": "Danny Davis"},
+  {"c": "C", "k": "C8", "n": 8, "name": "Melissa Bean", "p": "D", "bioguide": "B001253", "replaces_name": "Raja Krishnamoorthi", "wiki": "https://en.wikipedia.org/wiki/Melissa_Bean"},
+  {"c": "C", "k": "C9", "n": 9, "name": "Daniel Biss", "p": "D", "replaces_name": "Jan Schakowsky"}
+ ]
+}
