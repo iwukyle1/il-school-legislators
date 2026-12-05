@@ -8,8 +8,9 @@ fails, the others still run and the site keeps the last good data:
   2. votes    - new floor and committee roll calls on education, labor and
                 pension bills, from the Open States API (needs OPENSTATES_API_KEY)
   3. funding  - a new ISBE Evidence-Based Funding Full Calculation, when ISBE posts one
+  4. staff    - pupil-to-staff ratios from a new ISBE Report Card Public Data Set, when ISBE posts one
 
-Usage:  python scripts/update.py [--only roster,votes,funding] [--dry-run]
+Usage:  python scripts/update.py [--only roster,votes,funding,staff] [--dry-run]
 """
 import argparse, datetime as dt, io, json, os, re, sys, time, traceback, unicodedata
 from pathlib import Path
@@ -21,6 +22,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 ILGA = "https://www.ilga.gov"
 ISBE_PAGE = "https://www.isbe.net/Pages/ebfdistribution.aspx"
+ISBE_RC_PAGE = "https://www.isbe.net/pages/illinois-state-report-card-data.aspx"
 OS_API = "https://v3.openstates.org"
 UA = {"User-Agent": "IL-school-district-legislator-map/1.0 (nightly data refresh; GitHub Pages)"}
 
@@ -467,17 +469,96 @@ def update_funding(meta, dry, xlsx_bytes=None, fy=None):
     if missing: out.append(f"EBF: {len(missing)} districts not on the map (new or consolidated): " + "; ".join(missing[:8]))
     return out
 
+# ------------------------------------------------------------------ 4. staff
+# Columns of the Report Card Public Data Set's "General" sheet, in the order kept in staff.json.
+STAFF_COLS = ["Pupil Teacher Ratio - Elementary", "Pupil Teacher Ratio - High School", "Pupil Admin Ratio",
+              "Pupil School Counselor Ratio", "Pupil School Nurse Ratio", "Pupil School Psychologist Ratio",
+              "Pupil School Social Worker Ratio", "Total Teacher FTE", "School Counselor FTE", "School Nurse FTE",
+              "School Psychologist FTE", "School Social Worker FTE", "# Student Enrollment"]
+
+def rc_links(html):
+    """Report Card Public Data Set links on ISBE's data library page -> {year: url}."""
+    out = {}
+    for m in re.finditer(r'/Documents/((\d{2,4})-(?:RC|Report-Card)-Pub(?:lic)?-Data-Set\.xlsx)', html, re.I):
+        y = int(m.group(2)); y = y + 2000 if y < 100 else y
+        out[y] = "https://www.isbe.net/Documents/" + m.group(1)
+    return out
+
+def read_rc_general(xlsx_bytes):
+    """Stream the 'General' sheet (it is huge) and return district-level rows as dicts of the columns we need."""
+    import zipfile, xml.etree.ElementTree as ET
+    z = zipfile.ZipFile(io.BytesIO(xlsx_bytes))
+    ns = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
+    R = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"
+    wb = ET.fromstring(z.read("xl/workbook.xml"))
+    rid = next((s.get(R) for s in wb.iter("{%s}sheet" % ns["m"]) if s.get("name") == "General"), None)
+    if not rid: raise RuntimeError("Report Card workbook: no 'General' sheet")
+    rels = ET.fromstring(z.read("xl/_rels/workbook.xml.rels"))
+    target = next(r.get("Target") for r in rels if r.get("Id") == rid)
+    path = "xl/" + target.lstrip("/").replace("xl/", "", 1)
+    ss = []
+    if "xl/sharedStrings.xml" in z.namelist():
+        for _, el in ET.iterparse(z.open("xl/sharedStrings.xml")):
+            if el.tag.endswith("}si"):
+                ss.append("".join(t.text or "" for t in el.iter("{%s}t" % ns["m"]))); el.clear()
+    col_of = lambda ref: re.match(r"[A-Z]+", ref).group(0)
+    hdr, want, rows = None, None, []
+    for _, el in ET.iterparse(z.open(path)):
+        if not el.tag.endswith("}row"): continue
+        vals = {}
+        for c in el.findall("m:c", ns):
+            t, v = c.get("t"), c.find("m:v", ns)
+            if t == "s" and v is not None: x = ss[int(v.text)]
+            elif t == "inlineStr": x = "".join(q.text or "" for q in c.iter("{%s}t" % ns["m"]))
+            else: x = v.text if v is not None else None
+            vals[col_of(c.get("r"))] = x
+        el.clear()
+        if hdr is None:
+            hdr = {(h or "").strip(): k for k, h in vals.items()}
+            need = ["RCDTS", "Level", "District"] + STAFF_COLS
+            miss = [h for h in need if h not in hdr]
+            if miss: raise RuntimeError(f"Report Card workbook: columns not found: {miss}")
+            want = {h: hdr[h] for h in need}
+            continue
+        if vals.get(want["Level"]) != "District": continue
+        rows.append({h: vals.get(k) for h, k in want.items()})
+    return rows
+
+def update_staff(meta, dry, xlsx_bytes=None, year=None):
+    if xlsx_bytes is None:
+        links = rc_links(get(ISBE_RC_PAGE).text)
+        if not links: raise RuntimeError("no Report Card Public Data Set link found on ISBE's Report Card Data Library page")
+        year = max(links)
+        if year <= meta.get("staff_year", 0): return []
+        xlsx_bytes = get(links[year]).content
+    xw = load("crosswalk.json")
+    num = lambda v: (round(float(v), 2) if v not in (None, "") else None)
+    d, missing = {}, []
+    for r in read_rc_general(xlsx_bytes):
+        rc = re.sub(r"\D", "", r["RCDTS"] or "")[:13]
+        g = xw.get(rc)
+        if not g: missing.append(f"{rc} {r['District']}"); continue
+        d[g] = [num(r[c]) for c in STAFF_COLS]
+    if len(d) < 800: raise RuntimeError(f"Report Card workbook: only {len(d)} districts matched; not replacing {meta.get('staff_year')} data")
+    if not dry:
+        save("staff.json", {"y": year, "c": STAFF_COLS, "d": d})
+    meta["staff_year"] = year
+    out = [f"Staffing ratios updated to the {year} Report Card ({len(d)} districts)"]
+    if missing: out.append(f"Report Card: {len(missing)} districts not on the map: " + "; ".join(missing[:8]))
+    return out
+
 # -------------------------------------------------------------------- main
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--only", default="roster,votes,funding")
+    ap.add_argument("--only", default="roster,votes,funding,staff")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
     meta = load("meta.json")
     meta["errors"] = []; changes = []
     jobs = {"roster": lambda: update_roster(meta, a.dry_run),
             "votes": lambda: update_votes(meta, a.dry_run, os.environ.get("OPENSTATES_API_KEY", "").strip()),
-            "funding": lambda: update_funding(meta, a.dry_run)}
+            "funding": lambda: update_funding(meta, a.dry_run),
+            "staff": lambda: update_staff(meta, a.dry_run)}
     for name in a.only.split(","):
         log(f"== {name}")
         try:
