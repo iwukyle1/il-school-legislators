@@ -10,6 +10,9 @@ The site refreshes itself every night. Nobody has to touch it.
 |---|---|---|
 | Who holds each seat; appointments and resignations; names, offices, phones, emails | ilga.gov member pages | nightly |
 | New floor and committee votes on education, labor and pension bills | Open States API (scraped from ilga.gov roll calls) | nightly; usually 1–3 days after a vote |
+| Illinois's 17 U.S. House members and 2 U.S. senators: who holds each seat, DC and district offices, phones, contact forms, photos | unitedstates/congress-legislators (GitHub) | nightly; the members elected in 2026 (listed in `data/congress_elect.json`) are shown now, ahead of the Jan 3, 2027 swearing-in |
+| Congressional votes on education and labor bills (House and Senate floor) | Voteview roll calls + govinfo bill status | nightly; usually a few days after a vote |
+| Congressional district map and which school districts / CPS schools each covers | Census TIGERweb + 2020 Census blocks | rebuilt automatically when the Census posts a new district layer |
 | A new year of Evidence-Based Funding figures | ISBE's EBF Full Calculation spreadsheet | checked nightly; changes once a year when ISBE posts it |
 
 What stays fixed until the next redistricting (about every 10 years): district boundaries, school district boundaries, and the population shares from the 2020 Census.
@@ -33,11 +36,14 @@ The top of the page shows when the data was last refreshed.
 
 A bill counts if it was assigned to an education, higher education, early childhood, education appropriations, labor, or pension committee in either chamber. Every recorded floor and committee roll call on those bills is included. Roll-call names are matched to members by last name and first name or initial, only within the dates each member served (from ilga.gov), so members who share a last name are kept apart. Votes from 2003 on are included; Open States has no Illinois roll calls before 2003.
 
+A congressional bill counts if Congress.gov lists its policy area as Education or Labor and Employment, it went to the House Education and Workforce Committee, or it is the Labor-HHS-Education appropriations bill. Floor votes from 2013 (113th Congress) on are included; committee votes are not. Congress members don't publish email addresses, so the app links to each member's web contact form.
+
 ## Files
 
 - `index.html` — the app (look up a school district)
 - `legislators.html` — look up a legislator or district number to see its school districts; uses the same `data/` files, so it refreshes with them
 - `data/` — everything the app shows (the nightly job rewrites these)
 - `scripts/update.py` — the nightly refresh
+- `scripts/congress.py` — the Congress part of the nightly refresh (members, map, votes)
 - `tests/test_update.py` — offline checks for the refresh script (`python tests/test_update.py`)
 - `.github/workflows/update.yml` — the schedule
