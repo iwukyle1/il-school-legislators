@@ -538,7 +538,7 @@ def update_staff(meta, dry, xlsx_bytes=None, year=None):
         except (TypeError, ValueError): return None
     d, missing = {}, []
     for r in read_rc_general(xlsx_bytes):
-        rc = re.sub(r"\D", "", r["RCDTS"] or "")[:13]
+        rc = re.sub(r"[^0-9A-Z]", "", (r["RCDTS"] or "").upper())[:13]      # district codes can hold letters, e.g. 200U
         g = xw.get(rc)
         if not g: missing.append(f"{rc} {r['District']}"); continue
         d[g] = [num(r[c]) for c in STAFF_COLS]
