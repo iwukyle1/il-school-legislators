@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-05T19:02:29Z",
+ "updated": "2026-12-05T19:08:56Z",
  "votes_checked": "2026-12-05",
  "votes_through": "2026-11-18",
  "votes_from": "2003",
@@ -7,10 +7,11 @@
  "roster_ga": 104,
  "elected_ga": 105,
  "swearing_in": "2027-01-13",
- "errors": [
-  "congress_geo: invalid literal for int() with base 10: 'ZZ'"
- ],
+ "errors": [],
  "changes": [
+  "2026-12-05 Congressional districts built from TIGERweb '120th Congressional Districts' (862 school districts)",
+  "2026-12-05 645 CPS schools placed in congressional districts",
+  "2026-12-05 Congress votes: 734 education & labor roll calls on 198 bills for 13 members",
   "2026-12-05 Congress votes: 734 education & labor roll calls on 198 bills for 13 members",
   "2026-12-05 CPS schools updated to SY2526 locations (645 schools; 1 just outside the simplified map outlines, placed in the nearest district)",
   "2026-12-05 Staffing ratios updated to the 2026 Report Card (849 districts)",
@@ -21,5 +22,6 @@
  "staff_year": 2026,
  "cps_sy": "SY2526/SY2425",
  "congress_votes_through": "2026-12-03",
- "congress_votes_checked": "2026-12-05"
+ "congress_votes_checked": "2026-12-05",
+ "congress_geo_layer": "120th Congressional Districts"
 }
