@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-05T04:34:34Z",
+ "updated": "2026-12-05T04:59:48Z",
  "votes_checked": "2026-12-05",
  "votes_through": "2026-11-18",
  "votes_from": "2003",
@@ -7,6 +7,8 @@
  "roster_ga": 104,
  "elected_ga": 105,
  "swearing_in": "2027-01-13",
- "errors": [],
+ "errors": [
+  "staff: could not convert string to float: '*n<10'"
+ ],
  "changes": []
 }
