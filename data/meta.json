@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-05T04:59:48Z",
+ "updated": "2026-12-05T05:09:51Z",
  "votes_checked": "2026-12-05",
  "votes_through": "2026-11-18",
  "votes_from": "2003",
@@ -7,8 +7,10 @@
  "roster_ga": 104,
  "elected_ga": 105,
  "swearing_in": "2027-01-13",
- "errors": [
-  "staff: could not convert string to float: '*n<10'"
+ "errors": [],
+ "changes": [
+  "2026-12-05 Staffing ratios updated to the 2026 Report Card (826 districts)",
+  "2026-12-05 Report Card: 38 districts not on the map: 1501690202500 ACE Amandla Charter School; 5609920026000 Beecher CUSD 200U; 1501690402500 Betty Shabazz  International Charter School; 5409280008000 Bismarck Henning Rossville Alvin Cooperative High School; 1101200426000 Casey-Westfield CUSD 4C; 1108700326000 Cowden-Herrick CUSD 3A; 5609920126000 Crete Monee CUSD 201U; 3104590002500 Elgin Math and Science Academy Charter School"
  ],
- "changes": []
+ "staff_year": 2026
 }
