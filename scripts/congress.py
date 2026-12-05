@@ -261,6 +261,7 @@ def tiger_districts(H, layer, offset):
     out = []
     for f in js.get("features", []):
         a = f["attributes"]; fld = next(k for k in a if re.fullmatch(r"CD\d+", k))
+        if not str(a[fld]).strip().isdigit(): continue          # "ZZ" = Lake Michigan water area, not a district
         out.append((int(a[fld]), [[(x, y) for x, y in ring] for ring in f["geometry"]["rings"]]))
     if len(out) != 17: raise RuntimeError(f"TIGERweb returned {len(out)} Illinois congressional districts, expected 17")
     return sorted(out)
