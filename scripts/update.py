@@ -532,7 +532,10 @@ def update_staff(meta, dry, xlsx_bytes=None, year=None):
         if year <= meta.get("staff_year", 0): return []
         xlsx_bytes = get(links[year]).content
     xw = load("crosswalk.json")
-    num = lambda v: (round(float(v), 2) if v not in (None, "") else None)
+    def num(v):
+        """ISBE suppresses small counts (e.g. '*n<10'); anything that is not a number is kept as unknown."""
+        try: return round(float(str(v).replace(",", "")), 2)
+        except (TypeError, ValueError): return None
     d, missing = {}, []
     for r in read_rc_general(xlsx_bytes):
         rc = re.sub(r"\D", "", r["RCDTS"] or "")[:13]
