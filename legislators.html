@@ -309,7 +309,7 @@ function ebfBlock(sd){const x=ebfOf(sd.id);if(!x)return `<p class="meta">No ${FY
   <div><dt>${short?'Shortfall':'Surplus'} per student</dt><dd>$${fmt(Math.round(Math.abs(per)))}</dd></div>
   <div><dt>Adequacy target</dt><dd>${money(target)}</dd></div><div><dt>Resources (local + state)</dt><dd>${money(res)}</dd></div>
   <div><dt>Enrollment (ASE)</dt><dd>${fmt(Math.round(ase))}</dd></div><div><dt>New ${FY} tier funding</dt><dd>${money(newf)}</dd></div>
-  <div><dt>Total net state contribution</dt><dd>${money(net)}</dd></div></dl><p class="src">ISBE: ${esc(iname)} · ${esc(county)} County · ${esc(rcdt)}</p>${staffRows(sd)}</div>`;}
+  <div><dt>Total net state contribution</dt><dd>${money(net)}</dd></div></dl><p class="src">ISBE: ${esc(iname)} · ${esc(county)} County · ${esc(rcdt)}</p><p class="src"><a href="https://www.illinoisreportcard.com/District.aspx?districtid=${encodeURIComponent(String(rcdt).slice(0,11))}" target="_blank" rel="noopener" style="color:var(--ink);font-weight:700">${parent?esc(parent.name):"This district"} on the Illinois Report Card ↗</a></p>${staffRows(sd)}</div>`;}
 /* students per staff member, from ISBE's Report Card Public Data Set */
 let STAFF=null,STMED=[];
 const stOf=id=>STAFF?(STAFF.d[id]||(EBFP[id]&&STAFF.d[EBFP[id]])||null):null;
