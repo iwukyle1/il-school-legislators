@@ -286,7 +286,7 @@ function selectSD(id,zoom=true){
   if(zoom)fit(sd.bb,0.12);
   panel.innerHTML=`<p class="kick">${{U:'Unit (K–12) district',E:'Elementary district',S:'High school district'}[sd.t]} · grades ${esc(gr(sd))}</p><p class="ttl">${esc(sd.name)}</p>
   <p class="meta">${fmt(sd.pop)} residents (2020 Census) · ${S.filter(o=>o.f>=.01).length} senator${S.filter(o=>o.f>=.01).length===1?'':'s'}, ${H.filter(o=>o.f>=.01).length} representative${H.filter(o=>o.f>=.01).length===1?'':'s'}</p>
-  ${ebfBlock(sd)}${mailAll(S,H)}${legList('S',S)}${legList('H',H)}`;
+  ${ebfBlock(sd)}${sd.id==='1709930'?'<p class="meta" style="margin:12px 0 0"><a href="legislators.html#cps" style="color:var(--ink);font-weight:700">Look up the state representative and senator for any CPS school →</a></p>':''}${mailAll(S,H)}${legList('S',S)}${legList('H',H)}`;
   hist('#sd-'+id);$('q').value=sd.name;closeSug();
 }
 function ebfBlock(sd){const x=ebfOf(sd.id);if(!x)return `<p class="meta">No ${FY} EBF calculation found for this district.</p>`+(staffRows(sd)?`<div class="ebf">${staffRows(sd)}</div>`:'');const e=x.e;
