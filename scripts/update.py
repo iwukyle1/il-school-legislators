@@ -10,8 +10,11 @@ fails, the others still run and the site keeps the last good data:
   3. funding  - a new ISBE Evidence-Based Funding Full Calculation, when ISBE posts one
   4. staff    - pupil-to-staff ratios from a new ISBE Report Card Public Data Set, when ISBE posts one
   5. cps      - each Chicago Public School's House and Senate district, when the city posts a new year's school list
+  6. congress        - Illinois's members of Congress: names, offices, phones, contact forms, photos (scripts/congress.py)
+  7. congress_geo    - congressional district maps and school-district shares (only when the Census posts a new map)
+  8. congress_votes  - members of Congress's floor votes on education & labor bills, from Voteview
 
-Usage:  python scripts/update.py [--only roster,votes,funding,staff,cps] [--dry-run]
+Usage:  python scripts/update.py [--only roster,votes,funding,staff,cps,congress,congress_geo,congress_votes] [--dry-run]
 """
 import argparse, datetime as dt, io, json, os, re, sys, time, traceback, unicodedata
 from pathlib import Path
@@ -628,16 +631,20 @@ def update_cps(meta, dry, loc_rows=None, prof_rows=None, sy=None, psy=None):
 # -------------------------------------------------------------------- main
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--only", default="roster,votes,funding,staff,cps")
+    ap.add_argument("--only", default="roster,votes,funding,staff,cps,congress,congress_geo,congress_votes")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
+    import congress
     meta = load("meta.json")
     meta["errors"] = []; changes = []
     jobs = {"roster": lambda: update_roster(meta, a.dry_run),
             "votes": lambda: update_votes(meta, a.dry_run, os.environ.get("OPENSTATES_API_KEY", "").strip()),
             "funding": lambda: update_funding(meta, a.dry_run),
             "staff": lambda: update_staff(meta, a.dry_run),
-            "cps": lambda: update_cps(meta, a.dry_run)}
+            "cps": lambda: update_cps(meta, a.dry_run),
+            "congress": lambda: congress.update_congress(meta, a.dry_run, sys.modules[__name__]),
+            "congress_geo": lambda: congress.update_congress_geo(meta, a.dry_run, sys.modules[__name__]),
+            "congress_votes": lambda: congress.update_congress_votes(meta, a.dry_run, sys.modules[__name__])}
     for name in a.only.split(","):
         log(f"== {name}")
         try:
