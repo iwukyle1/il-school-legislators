@@ -9,8 +9,9 @@ fails, the others still run and the site keeps the last good data:
                 pension bills, from the Open States API (needs OPENSTATES_API_KEY)
   3. funding  - a new ISBE Evidence-Based Funding Full Calculation, when ISBE posts one
   4. staff    - pupil-to-staff ratios from a new ISBE Report Card Public Data Set, when ISBE posts one
+  5. cps      - each Chicago Public School's House and Senate district, when the city posts a new year's school list
 
-Usage:  python scripts/update.py [--only roster,votes,funding,staff] [--dry-run]
+Usage:  python scripts/update.py [--only roster,votes,funding,staff,cps] [--dry-run]
 """
 import argparse, datetime as dt, io, json, os, re, sys, time, traceback, unicodedata
 from pathlib import Path
@@ -550,10 +551,84 @@ def update_staff(meta, dry, xlsx_bytes=None, year=None):
     if missing: out.append(f"Report Card: {len(missing)} districts not on the map: " + "; ".join(missing[:8]))
     return out
 
+# ------------------------------------------------------------------ 5. cps
+# Chicago Public Schools: each school's House district (and so its Senate district), from the City of Chicago's
+# yearly "School Locations" file plus CPS's "School Profile Information" file for full names, grades and websites.
+SOCRATA_CATALOG = "https://api.us.socrata.com/api/catalog/v1"
+CHI_DATA = "https://data.cityofchicago.org"
+
+def latest_chi_dataset(title):
+    """Newest '<title> SYxxyy' dataset on the City of Chicago data portal -> ('SYxxyy', id) or (None, None)."""
+    r = get(SOCRATA_CATALOG, params={"domains": "data.cityofchicago.org", "q": title, "limit": 100}).json()
+    best = (None, None)
+    for x in r.get("results", []):
+        m = re.fullmatch(re.escape(title) + r" (SY(\d{2})(\d{2}))", x["resource"]["name"].strip())
+        if m and int(m.group(3)) == (int(m.group(2)) + 1) % 100 and (best[0] is None or m.group(1)[2:] > best[0][2:]):
+            best = (m.group(1), x["resource"]["id"])
+    return best
+
+def decode_ring(s):
+    pts, i, x, y = [], 0, 0, 0
+    while i < len(s):
+        for k in (0, 1):
+            r = sh = 0
+            while True:
+                b = ord(s[i]) - 63; i += 1; r |= (b & 31) << sh; sh += 5
+                if b < 32: break
+            v = ~(r >> 1) if r & 1 else r >> 1
+            if k == 0: x += v
+            else: y += v
+        pts.append((x / 1e4, y / 1e4))
+    return pts
+
+def in_rings(px, py, rings):
+    inside = False
+    for ring in rings:
+        n = len(ring)
+        for i in range(n):
+            x1, y1 = ring[i]; x2, y2 = ring[i - 1]
+            if (y1 > py) != (y2 > py) and px < (x2 - x1) * (py - y1) / (y2 - y1) + x1:
+                inside = not inside
+    return inside
+
+def house_district_at(lon, lat, polys):
+    for n, rings in polys:
+        if in_rings(lon, lat, rings): return n, True
+    # just outside every shape (map outlines are simplified, e.g. along the lakefront): nearest district
+    best = min(((min((x - lon) ** 2 + (y - lat) ** 2 for ring in rings for x, y in ring), n) for n, rings in polys))
+    return best[1], False
+
+def update_cps(meta, dry, loc_rows=None, prof_rows=None, sy=None, psy=None):
+    if loc_rows is None:
+        sy, lid = latest_chi_dataset("Chicago Public Schools - School Locations")
+        psy, pid = latest_chi_dataset("Chicago Public Schools - School Profile Information")
+        if not lid: raise RuntimeError("no 'Chicago Public Schools - School Locations SYxxyy' dataset found on data.cityofchicago.org")
+        if f"{sy}/{psy}" == meta.get("cps_sy"): return []
+        loc_rows = get(f"{CHI_DATA}/resource/{lid}.json", params={"$limit": 5000}).json()
+        prof_rows = get(f"{CHI_DATA}/resource/{pid}.json", params={"$limit": 5000}).json() if pid else []
+    prof = {str(p.get("school_id")): p for p in (prof_rows or [])}
+    polys = [(n, [decode_ring(s) for s in rings]) for n, rings in load("house_geo.json")]
+    out, near = [], 0
+    for r in loc_rows:
+        try: lat, lon = float(r["lat"]), float(r["long"])
+        except (KeyError, TypeError, ValueError): continue
+        sid = str(r.get("school_id", "")); p = prof.get(sid, {})
+        h, exact = house_district_at(lon, lat, polys); near += not exact
+        web = p.get("website"); web = web.get("url") if isinstance(web, dict) else (web or "")
+        name = (p.get("long_name") or (r.get("short_name") or "").title()).strip()
+        out.append([sid, name, p.get("grades_offered") or r.get("grade_cat") or "", p.get("network") or "",
+                    h, web or "", (r.get("address") or p.get("address") or "").title(), round(lat, 5), round(lon, 5)])
+    if len(out) < 400: raise RuntimeError(f"CPS school locations: only {len(out)} schools read; not replacing {meta.get('cps_sy')} data")
+    out.sort(key=lambda s: s[1].lower())
+    if not dry:
+        save("cps.json", {"y": sy, "py": psy, "s": out})
+    meta["cps_sy"] = f"{sy}/{psy}"
+    return [f"CPS schools updated to {sy} locations ({len(out)} schools; {near} just outside the simplified map outlines, placed in the nearest district)"]
+
 # -------------------------------------------------------------------- main
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--only", default="roster,votes,funding,staff")
+    ap.add_argument("--only", default="roster,votes,funding,staff,cps")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
     meta = load("meta.json")
@@ -561,7 +636,8 @@ def main():
     jobs = {"roster": lambda: update_roster(meta, a.dry_run),
             "votes": lambda: update_votes(meta, a.dry_run, os.environ.get("OPENSTATES_API_KEY", "").strip()),
             "funding": lambda: update_funding(meta, a.dry_run),
-            "staff": lambda: update_staff(meta, a.dry_run)}
+            "staff": lambda: update_staff(meta, a.dry_run),
+            "cps": lambda: update_cps(meta, a.dry_run)}
     for name in a.only.split(","):
         log(f"== {name}")
         try:
