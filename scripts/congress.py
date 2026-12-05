@@ -102,14 +102,28 @@ def update_congress(meta, dry, H, current=None, offices=None):
 
 
 # ------------------------------------------------------------------ votes
+def primary_committee(bill):
+    """System code of the committee a bill was first referred to (the primary committee)."""
+    c = bill.find("committees")
+    if c is None: return ""
+    if c.find("billCommittees") is not None: c = c.find("billCommittees")
+    best = None
+    for i, it in enumerate(c.findall("item")):
+        code = (it.findtext("systemCode") or "").lower()
+        dates = [a.findtext("date") or "" for a in it.findall("activities/item") if "referred" in (a.findtext("name") or "").lower()]
+        k = (min(dates) if dates else "9999", i)
+        if code and (best is None or k < best[0]): best = (k, code)
+    return best[1] if best else ""
+
 def classify_bill(xml_bytes):
-    """-> (title, include?, policy area) from a govinfo BILLSTATUS file (old and new layouts)."""
+    """-> (title, include?, policy area) from a govinfo BILLSTATUS file (old and new layouts).
+    A bill counts if the Library of Congress files it under Education or Labor and Employment, if the House
+    Education and Workforce Committee was its primary committee, or if it is the Labor-HHS-Education spending bill."""
     root = ET.fromstring(xml_bytes)
     bill = root.find("bill") if root.find("bill") is not None else root
     title = (bill.findtext("title") or "").strip()
     policy = (bill.findtext("policyArea/name") or "").strip()
-    codes = [e.text.lower() for e in bill.iter("systemCode") if e.text]
-    inc = policy in POLICY or any(c.startswith("hsed") for c in codes) or bool(LHHS.search(title))
+    inc = policy in POLICY or primary_committee(bill).startswith("hsed") or bool(LHHS.search(title))
     return title, inc, policy
 
 def read_csv(text):
@@ -132,6 +146,8 @@ def update_congress_votes(meta, dry, H, fetch=None, budget_s=900, today=None):
     want = {r["bg"] for r in reps if r["bg"]}
     cache_path = H.DATA / "congress_bills.json"
     bills = json.loads(cache_path.read_text()) if cache_path.exists() else {}
+    if meta.get("congress_bill_rule") != 2:                    # rule narrowed to the primary committee: recheck
+        bills = {k: v for k, v in bills.items() if not v[1] or v[2] in POLICY or LHHS.search(v[0])}
     t0 = time.time(); pending = 0
     events, cc = [], current_congress(today)
     for c in range(FIRST_CONGRESS, cc + 1):
@@ -187,6 +203,7 @@ def update_congress_votes(meta, dry, H, fetch=None, budget_s=900, today=None):
     out = {"b": B, "e": E, "m": {bg: H.encode_votes(p) for bg, p in M.items()}, "from": str(1789 + 2 * (FIRST_CONGRESS - 1))}
     if not dry:
         H.save("congress_votes.json", out); cache_path.write_text(json.dumps(bills, separators=(",", ":")))
+    if not pending: meta["congress_bill_rule"] = 2
     meta["congress_votes_through"] = max((e[1] for e in E), default="")
     meta["congress_votes_checked"] = (today or dt.date.today()).isoformat()
     msg = [f"Congress votes: {len(E)} education & labor roll calls on {len(B)} bills for {len(M)} members"]
