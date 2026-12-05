@@ -242,7 +242,7 @@ const pctf=f=>f>=0.995?'100%':f<0.01?'<1%':Math.round(f*100)+'%';
 let EBF={},EBFP={},mode='party',META={},FY='FY 2027';
 const TODAY=new Date().toISOString().slice(0,10);const SEATED=()=>TODAY>=(META.swearing_in||'2027-01-13');
 const fdl=s=>{if(!s)return '';const d=new Date(s.length>10?s:s+'T12:00:00');return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});};
-function showMeta(){$('meta').innerHTML=`Data updated ${esc(fdl(META.updated))} · votes through ${esc(fdl(META.votes_through))} · ${esc(FY)} funding`+(META.errors&&META.errors.length?' · <span title="'+esc(META.errors.join('; '))+'">some sources could not be refreshed last run</span>':'');}
+function showMeta(){$('meta').innerHTML=`Data updated ${esc(fdl(META.updated))} · votes checked ${esc(fdl(META.votes_checked))} (newest education or labor roll call: ${esc(fdl(META.votes_through))}) · ${esc(FY)} funding`+(META.errors&&META.errors.length?' · <span title="'+esc(META.errors.join('; '))+'">some sources could not be refreshed last run</span>':'');}
 const money=n=>(n<0?'−':'')+'$'+(Math.abs(n)>=1e9?(Math.abs(n)/1e9).toFixed(2)+'B':Math.abs(n)>=1e6?(Math.abs(n)/1e6).toFixed(1)+'M':Math.abs(n)>=1e3?Math.round(Math.abs(n)/1e3)+'K':Math.round(Math.abs(n)));
 const BK=[[0.6,'#8c2318'],[0.7,'#d0492f'],[0.8,'#ee8a3c'],[0.9,'#f5c94f'],[1,'#c9dd8b'],[9,'#4c9a68']];const acol=p=>BK.find(b=>p<b[0])[1];
 const ebfOf=id=>EBF[id]?{e:EBF[id],part:false}:EBFP[id]&&EBF[EBFP[id]]?{e:EBF[EBFP[id]],part:true,pid:EBFP[id]}:null;
