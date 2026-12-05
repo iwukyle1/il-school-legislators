@@ -118,6 +118,7 @@ details{margin-top:8px;font-size:14px;color:var(--mute)}summary{cursor:pointer;m
 .ebf dl{margin:10px 0 0;font-size:14px}.ebf dl>div{display:flex;justify-content:space-between;gap:12px;padding:3px 0;border-top:1px solid var(--line)}
 .ebf dt{color:var(--mute)}.ebf dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ebf .src{font-size:13px;color:var(--mute);margin:8px 0 0}
+.ebf .stf{margin-top:14px;padding-top:12px;border-top:2px solid var(--line)}.ebf .stf dt small{display:block;font-size:12px}.ebf .stf dd small{display:block;font-weight:400;color:var(--mute);font-size:12px}
 .gapbar{height:10px;border-radius:5px;background:var(--line);margin-top:10px;position:relative;overflow:hidden}
 .gapbar i{position:absolute;inset:0 auto 0 0;border-radius:5px}
 .gapbar b{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink)}
@@ -299,7 +300,7 @@ function legRow(c,o){const r=CH[c].rep[o.n];if(!r)return '';const col=`var(--${r
 function legList(c,arr){const main=arr.filter(o=>o.f>=0.01),tiny=arr.filter(o=>o.f<0.01);
   return `<h3>${c==='H'?'State representatives':'State senators'} <small>${main.length} · share of the school district's residents</small></h3><ul class="leg">${main.map(o=>legRow(c,o)).join('')}</ul>`+
   (tiny.length?`<details><summary>Also touches ${tiny.length} more ${CHN[c]} district${tiny.length>1?'s':''} (under 1% of residents)</summary><ul class="leg">${tiny.map(o=>legRow(c,o)).join('')}</ul></details>`:'');}
-function ebfBlock(sd){const x=ebfOf(sd.id);if(!x)return `<p class="meta">No ${FY} EBF calculation found for this district.</p>`;const e=x.e;
+function ebfBlock(sd){const x=ebfOf(sd.id);if(!x)return `<p class="meta">No ${FY} EBF calculation found for this district.</p>`+(staffRows(sd)?`<div class="ebf">${staffRows(sd)}</div>`:'');const e=x.e;
   const [rcdt,iname,county,ase,target,res,pct,gap,tier,newf,net]=e;const short=gap>0;const per=ase?gap/ase:0;const parent=x.part?SBY[x.pid]:null;
   return `<div class="ebf"><p class="kick">${FY} Evidence-Based Funding${parent?' · figures for all of '+esc(parent.name):''}</p>
   <div class="row"><span class="num" style="color:${pct<0.7?'var(--r)':'inherit'}">${(pct*100).toFixed(1)}%</span><span>of adequacy · Tier ${tier}</span></div>
@@ -308,7 +309,17 @@ function ebfBlock(sd){const x=ebfOf(sd.id);if(!x)return `<p class="meta">No ${FY
   <div><dt>${short?'Shortfall':'Surplus'} per student</dt><dd>$${fmt(Math.round(Math.abs(per)))}</dd></div>
   <div><dt>Adequacy target</dt><dd>${money(target)}</dd></div><div><dt>Resources (local + state)</dt><dd>${money(res)}</dd></div>
   <div><dt>Enrollment (ASE)</dt><dd>${fmt(Math.round(ase))}</dd></div><div><dt>New ${FY} tier funding</dt><dd>${money(newf)}</dd></div>
-  <div><dt>Total net state contribution</dt><dd>${money(net)}</dd></div></dl><p class="src">ISBE: ${esc(iname)} · ${esc(county)} County · ${esc(rcdt)}</p></div>`;}
+  <div><dt>Total net state contribution</dt><dd>${money(net)}</dd></div></dl><p class="src">ISBE: ${esc(iname)} · ${esc(county)} County · ${esc(rcdt)}</p>${staffRows(sd)}</div>`;}
+/* students per staff member, from ISBE's Report Card Public Data Set */
+let STAFF=null,STMED=[];
+const stOf=id=>STAFF?(STAFF.d[id]||(EBFP[id]&&STAFF.d[EBFP[id]])||null):null;
+function staffInit(j){if(!j||!j.d)return;STAFF=j;const cols=Object.values(j.d);STMED=j.c.map((_,i)=>{const v=cols.map(r=>r[i]).filter(x=>x>0).sort((a,b)=>a-b);return v.length?v[v.length>>1]:null;});}
+function staffRows(sd){const s=stOf(sd.id);if(!s)return '';
+  const [pte,pth,adm,cou,nur,psy,sw,ft,fc,fn,fp,fs,enr]=s;const y=STAFF.y;
+  const med=i=>STMED[i]?`<small>state median ${fmt(Math.round(STMED[i]))} : 1</small>`:'';
+  const row=(lab,v,i,fte,noun)=>`<div><dt>${lab}${med(i)}</dt><dd>${v>0?fmt(Math.round(v))+' : 1':`None reported`}${fte>0?`<small>${fte} ${noun} FTE</small>`:''}</dd></div>`;
+  const t=[];if(pte>0)t.push(row(pth>0?'Students per teacher (elementary)':'Students per teacher',pte,0,null,''));if(pth>0)t.push(row(pte>0?'Students per teacher (high school)':'Students per teacher',pth,1,null,''));if(!t.length)t.push(row('Students per teacher',null,0,null,''));
+  return `<div class="stf"><p class="kick">Students per staff member · ${y} Illinois Report Card (${y-1}–${String(y).slice(2)} school year)</p><dl>${t.join('')}${row('Students per administrator',adm,2,null,'')}${row('Students per counselor',cou,3,fc,'counselor')}${row('Students per nurse',nur,4,fn,'nurse')}${row('Students per psychologist',psy,5,fp,'psychologist')}${row('Students per social worker',sw,6,fs,'social worker')}</dl>${ft>0?`<p class="src">${fmt(Math.round(ft))} teacher FTE${enr>0?' · '+fmt(Math.round(enr))+' students enrolled':''} · source: ISBE Report Card Public Data Set</p>`:''}</div>`;}
 const gr=sd=>{const f=v=>v==='PK'?'Pre-K':v==='KG'?'K':String(+v||v);return f(sd.lo)+'–'+f(sd.hi);};
 function fallbackCopy(t){const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(_){}ta.remove();}
 
@@ -459,7 +470,7 @@ panel.addEventListener('change',e=>{if(['vstage','vhow','vga','vrole'].includes(
 
 /* ---------- load ---------- */
 const files=['house_geo.json','senate_geo.json','house_reps.json','senate_reps.json','schools.json','layers.json','ebf.json','meta.json'].map(f=>'data/'+f+'?v='+Math.floor(Date.now()/36e5));
-(typeof INLINE!=='undefined'?Promise.resolve(INLINE):Promise.all(files.map(u=>fetch(u).then(r=>r.json())))).then(([hg,sg,hr,sr,sch,L,EB,MT])=>{EBF=EB.d;EBFP=EB.p;META=MT||{};FY='FY '+(META.ebf_fy||2027);document.querySelectorAll('.fy').forEach(x=>x.textContent=FY);showMeta();
+(typeof INLINE!=='undefined'?Promise.resolve(INLINE):Promise.all([...files.map(u=>fetch(u).then(r=>r.json())),fetch('data/staff.json?v='+Math.floor(Date.now()/36e5)).then(r=>r.ok?r.json():null).catch(()=>null)])).then(([hg,sg,hr,sr,sch,L,EB,MT,ST])=>{EBF=EB.d;EBFP=EB.p;staffInit(ST||(typeof INLINE_STAFF!=='undefined'?INLINE_STAFF:null));META=MT||{};FY='FY '+(META.ebf_fy||2027);document.querySelectorAll('.fy').forEach(x=>x.textContent=FY);showMeta();
   for(const [c,geo,reps] of [['H',hg,hr],['S',sg,sr]]){
     reps.forEach(([n,name,p,st,url,photo,ct])=>CH[c].rep[n]={name,p,st,url,photo,ct});
     CH[c].geo=geo.map(([n,rings])=>{const rs=rings.map(decode);return {n,dp:rs.map(r=>dstr(r,1)).join(''),bb:bbox(rs)};}).sort((a,b)=>a.n-b.n);
