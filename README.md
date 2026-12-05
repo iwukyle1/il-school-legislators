@@ -36,7 +36,7 @@ The top of the page shows when the data was last refreshed.
 
 A bill counts if it was assigned to an education, higher education, early childhood, education appropriations, labor, or pension committee in either chamber. Every recorded floor and committee roll call on those bills is included. Roll-call names are matched to members by last name and first name or initial, only within the dates each member served (from ilga.gov), so members who share a last name are kept apart. Votes from 2003 on are included; Open States has no Illinois roll calls before 2003.
 
-A congressional bill counts if Congress.gov lists its policy area as Education or Labor and Employment, it went to the House Education and Workforce Committee, or it is the Labor-HHS-Education appropriations bill. Floor votes from 2013 (113th Congress) on are included; committee votes are not. Congress members don't publish email addresses, so the app links to each member's web contact form.
+A congressional bill counts if Congress.gov lists its policy area as Education or Labor and Employment, the House Education and Workforce Committee was its main committee, or it is the Labor-HHS-Education appropriations bill. Floor votes from 2013 (113th Congress) on are included; committee votes are not. Congress members don't publish email addresses, so the app links to each member's web contact form.
 
 ## Files
 
