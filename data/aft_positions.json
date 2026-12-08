@@ -1,0 +1,19 @@
+{
+ "note": "AFT (American Federation of Teachers) positions on federal bills, kept by hand because the AFT publishes letters and statements rather than a scorecard. Key: congress-billtype-number (e.g. 119-hr-2550). Value: [S = supported / O = opposed, source link, date, what the source is]. Add a line when the AFT takes a new position; the nightly update shows it on the site.",
+ "bills": {
+  "113-hr-5": ["O", "https://dc.medill.northwestern.edu/blog/2013/07/23/evaluation", "2013-07-22", "AFT President Randi Weingarten statement on the Student Success Act"],
+  "113-hr-1406": ["O", "https://democrats-edworkforce.house.gov/media/blog/national-partnership-for-women-and-families-opposition-to-hr-1406", "2013-05-06", "Coalition letter signed by the AFT"],
+  "115-hr-1180": ["O", "https://democrats-edworkforce.house.gov/download/npwf-coaliation-letter&download=1", "2017-05-01", "Coalition letter signed by the AFT"],
+  "116-hr-582": ["S", "https://www.aauw.org/app/uploads/2020/02/Letter-from-Womens-Organizations-to-Congress-Urging-Cosponsorship-and-Swift-Passage-of-the-Raise-the-Wage-Act-nsa.pdf", "2019-02-05", "Coalition letter signed by the AFT"],
+  "116-hr-7": ["S", "https://www.aauw.org/app/uploads/2020/02/Coalition-Letter-to-House-Urging-Vote-in-Support-of-the-Paycheck-Fairness-Act-nsa.pdf", "2019-03-25", "Coalition letter signed by the AFT"],
+  "116-hr-2474": ["S", "https://www.epi.org/?p=184810", "2020-01-31", "Coalition letter signed by the AFT"],
+  "117-hr-842": ["S", "https://democrats-edworkforce.house.gov/download/letter-of-support-for-the-pro-act-from-bga-and-partners&download=1", "2021-03", "Coalition letter signed by the AFT"],
+  "117-hr-7": ["S", "https://www.lwv.org/sites/default/files/2021-02/PFA%20Coalition%20Letter%20117th%20Congress%20Sign%20On.pdf", "2021-02", "Coalition letter signed by the AFT"],
+  "117-hr-1195": ["S", "https://democrats-edworkforce.house.gov/download/letter-of-support-from-aft-for-hr-1195&download=1", "2021-03-23", "AFT letter"],
+  "118-hr-5": ["O", "https://democrats-edworkforce.house.gov/download/american-federation-of-teachers-letter_-oppose-hr-5&download=1", "2023-03-23", "AFT letter"],
+  "118-hr-734": ["O", "https://trahan.house.gov/UploadedFiles/2023-04-17_AFT_HR_734_Letter.pdf", "2023-04-19", "AFT letter"],
+  "118-hr-5894": ["O", "https://www.nclc.org/wp-content/uploads/2023/11/Joint-Letter-Opposing-H.R.-5894.pdf", "2023-11", "Coalition letter signed by the AFT"],
+  "119-hr-28": ["O", "https://www.prideatwork.org/news/opposehr28", "2025-01-13", "Coalition letter signed by the AFT"],
+  "119-hr-2550": ["S", "https://www.aft.org/action", "2025", "AFT action page"]
+ }
+}
