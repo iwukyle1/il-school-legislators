@@ -12,7 +12,7 @@ Sources (no API keys):
     policy area and committee referrals)
   - District maps: Census Bureau TIGERweb; population shares from 2020 Census blocks
 """
-import csv, datetime as dt, io, json, re, struct, time, zipfile
+import csv, datetime as dt, html, io, json, re, struct, time, zipfile
 from xml.etree import ElementTree as ET
 
 CL = "https://unitedstates.github.io/congress-legislators"
@@ -139,6 +139,73 @@ def vote_url(ch, congress, session, num, date):
     return (f"https://www.senate.gov/legislative/LIS/roll_call_votes/vote{congress}{session}/"
             f"vote_{congress}_{session}_{int(num):05d}.htm")
 
+AFL = "https://aflcio.org"
+AFL_LIST = AFL + "/views/ajax?_wrapper_format=drupal_ajax&view_name=scorecard_key_votes&view_display_id=votes_list&view_args={y}%2F{ch}&page={p}"
+
+
+def parse_afl_list(commands):
+    """Rows of one AFL-CIO key-vote list page -> ([(date, url, title, 'S'|'O')], more pages?)."""
+    page = "".join(c.get("data", "") for c in commands if isinstance(c, dict) and isinstance(c.get("data"), str))
+    rows = []
+    for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", page, re.S):
+        m = re.search(r'vote-month">\s*(\w+)\s*</div>\s*<div class="vote-day">\s*(\d+)\s*</div>\s*<div class="vote-year">\s*(\d{4})', tr)
+        a = re.search(r'<a href="(/scorecard/votes/[^"]+)"[^>]*>(.*?)</a>', tr, re.S)
+        p = re.search(r"scorecard/(good|bad)\.png", tr)
+        if not (m and a and p): continue
+        try:
+            date = dt.datetime.strptime(f"{m.group(1)[:3]} {m.group(2)} {m.group(3)}", "%b %d %Y").date().isoformat()
+        except ValueError:
+            continue
+        title = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", a.group(2)))).strip()
+        rows.append((date, AFL + a.group(1), title, "S" if p.group(1) == "good" else "O"))
+    return rows, 'rel="next"' in page
+
+
+def parse_afl_counts(page):
+    text = re.sub(r"<[^>]+>", " ", page)
+    m = re.search(r"YEAs:\s*(\d+)\s*NAYs:\s*(\d+)", text)
+    return (int(m.group(1)), int(m.group(2))) if m else (None, None)
+
+
+def afl_keyvotes(H, first_year, today):
+    """AFL-CIO scorecard key votes from first_year on, cached in data/aflcio_keyvotes.json:
+    {"v": {url: [date, 'H'|'S', 'S'|'O', title, yeas, nays]}, "done": ["2015-House", ...]}"""
+    path = H.DATA / "aflcio_keyvotes.json"
+    cache = json.loads(path.read_text()) if path.exists() else {"v": {}, "done": []}
+    for y in range(first_year, today.year + 1):
+        for ch in ("House", "Senate"):
+            tag = f"{y}-{ch}"
+            if tag in cache["done"]: continue
+            for p in range(12):
+                rows, more = parse_afl_list(H.get(AFL_LIST.format(y=y, ch=ch, p=p), tries=3, headers={"Accept": "application/json"}).json())
+                for date, url, title, pos in rows:
+                    if url not in cache["v"]:
+                        yea, nay = parse_afl_counts(H.get(url, tries=3).text)
+                        cache["v"][url] = [date, ch[0], pos, title, yea, nay]
+                        time.sleep(0.3)
+                if not more: break
+            if y < today.year - 1: cache["done"].append(tag)     # past years are final; recent ones re-read
+    path.write_text(json.dumps(cache, separators=(",", ":"), ensure_ascii=False))
+    return cache["v"]
+
+
+def fix_text(s):
+    """Repair UTF-8 text that was read as Latin-1 (e.g. Workers\u00e2\u0080\u0099 -> Workers\u2019)."""
+    try:
+        return s.encode("latin-1").decode("utf-8")
+    except (UnicodeEncodeError, UnicodeDecodeError):
+        return s
+
+
+def match_keyvote(kv, ch, date, yea, nay):
+    best = None
+    for url, (d, c, pos, title, ky, kn) in kv.items():
+        if c != ch or d != date or ky is None: continue
+        diff = abs(ky - yea) + abs(kn - nay)
+        if diff <= 6 and (best is None or diff < best[0]): best = (diff, url, pos, title)
+    return best
+
+
 def update_congress_votes(meta, dry, H, fetch=None, budget_s=900, today=None):
     """Rebuild every Illinois member's education & labor roll-call record from FIRST_CONGRESS to now."""
     fetch = fetch or (lambda url: H.get(url, tries=2).text)
@@ -150,6 +217,16 @@ def update_congress_votes(meta, dry, H, fetch=None, budget_s=900, today=None):
         bills = {k: v for k, v in bills.items() if not v[1] or v[2] in POLICY or LHHS.search(v[0])}
     t0 = time.time(); pending = 0
     events, cc = [], current_congress(today)
+    day = today or dt.date.today()
+    try:
+        kv = afl_keyvotes(H, 1789 + 2 * (FIRST_CONGRESS - 1), day)
+    except Exception as e:
+        H.log(f"  AFL-CIO scorecard could not be read ({e}); using the last copy")
+        kp = H.DATA / "aflcio_keyvotes.json"
+        kv = json.loads(kp.read_text())["v"] if kp.exists() else {}
+    ap = H.DATA / "aft_positions.json"
+    aft = json.loads(ap.read_text()).get("bills", {}) if ap.exists() else {}
+    kv_used = set()
     for c in range(FIRST_CONGRESS, cc + 1):
         for ch in ("H", "S"):
             try:
@@ -160,9 +237,16 @@ def update_congress_votes(meta, dry, H, fetch=None, budget_s=900, today=None):
             icpsr = {m["icpsr"]: m["bioguide_id"] for m in mem if m.get("bioguide_id") in want}
             if not icpsr: continue
             rolls = {r["rollnumber"]: r for r in read_csv(fetch(f"{VOTEVIEW}/rollcalls/{ch}{c}_rollcalls.csv"))}
-            keep = {}
+            keep, kmatch = {}, {}
             for num, r in rolls.items():
+                k = match_keyvote(kv, ch, r["date"][:10], int(float(r.get("yea_count") or 0)), int(float(r.get("nay_count") or 0))) if kv else None
                 m = BILL.match((r.get("bill_number") or "").replace(".", "").upper())
+                if k:
+                    kmatch[num] = k; kv_used.add(k[1])
+                    if not m:                                       # nomination, amendment without a bill number, etc.
+                        keep[num] = "kv-" + k[1].rstrip("/").rsplit("/", 1)[-1]
+                        bills.setdefault(keep[num], [k[3], True, "AFL-CIO key vote", c])
+                        continue
                 if not m: continue
                 t, n = m.group(1).lower(), m.group(2); key = f"{c}-{t}-{n}"
                 if key not in bills:
@@ -172,7 +256,7 @@ def update_congress_votes(meta, dry, H, fetch=None, budget_s=900, today=None):
                     except Exception:
                         bills[key] = ["", False, ""]            # no status file: not an education/labor bill
                     time.sleep(0.15)
-                if bills[key][1]: keep[num] = key
+                if bills[key][1] or num in kmatch: keep[num] = key
             if not keep: continue
             vtext = fetch(f"{VOTEVIEW}/votes/{ch}{c}_votes.csv")
             by_roll = {}
@@ -188,16 +272,23 @@ def update_congress_votes(meta, dry, H, fetch=None, budget_s=900, today=None):
                                    yea=int(float(r.get("yea_count") or 0)), nay=int(float(r.get("nay_count") or 0)),
                                    result=(r.get("vote_result") or "").strip(),
                                    url=vote_url(ch, c, r.get("session") or "1", r.get("clerk_rollnumber") or num, r["date"]),
-                                   votes=by_roll[num]))
+                                   votes=by_roll[num], kv=kmatch.get(num), c=c))
     events.sort(key=lambda e: (e["date"], e["ch"], e["url"]))
     bidx, B, E, M = {}, [], [], {}
     for i, ev in enumerate(events):
-        c, t, n = ev["key"].split("-")
         if ev["key"] not in bidx:
             bidx[ev["key"]] = len(B)
-            title, _, policy = bills[ev["key"]]
-            B.append([f"{LABEL[t]} {n}", title, f"https://www.congress.gov/bill/{ordinal(int(c))}-congress/{SLUG[t]}/{n}", c, policy])
-        E.append([bidx[ev["key"]], ev["date"], ev["desc"][:160], ev["ch"], "", 0, ev["yea"], ev["nay"], ev["result"], ev["url"]])
+            if ev["key"].startswith("kv-"):
+                k = ev["kv"]
+                B.append([k[3].split(",")[0][:40], k[3], k[1], str(ev["c"]), "AFL-CIO key vote"])
+            else:
+                c, t, n = ev["key"].split("-")
+                title, _, policy = bills[ev["key"]][:3]
+                B.append([f"{LABEL[t]} {n}", fix_text(title) or (ev["kv"][3] if ev["kv"] else ""), f"https://www.congress.gov/bill/{ordinal(int(c))}-congress/{SLUG[t]}/{n}", c, policy])
+                if ev["key"] in aft:
+                    B[-1].append(aft[ev["key"]][:2])
+        E.append([bidx[ev["key"]], ev["date"], ev["desc"][:160], ev["ch"], "", 0, ev["yea"], ev["nay"], ev["result"], ev["url"],
+                  [ev["kv"][2], ev["kv"][1]] if ev["kv"] else 0])
         for bg, v in ev["votes"]:
             M.setdefault(bg, []).append((i, v))
     out = {"b": B, "e": E, "m": {bg: H.encode_votes(p) for bg, p in M.items()}, "from": str(1789 + 2 * (FIRST_CONGRESS - 1))}
@@ -206,7 +297,8 @@ def update_congress_votes(meta, dry, H, fetch=None, budget_s=900, today=None):
     if not pending: meta["congress_bill_rule"] = 2
     meta["congress_votes_through"] = max((e[1] for e in E), default="")
     meta["congress_votes_checked"] = (today or dt.date.today()).isoformat()
-    msg = [f"Congress votes: {len(E)} education & labor roll calls on {len(B)} bills for {len(M)} members"]
+    msg = [f"Congress votes: {len(E)} education & labor roll calls on {len(B)} bills for {len(M)} members "
+           f"({sum(1 for e in E if e[10])} AFL-CIO key votes; AFT positions on {sum(1 for b in B if len(b) > 5)} bills)"]
     if pending: msg.append(f"Congress votes: {pending} bills still to classify (continues next run)")
     return msg
 
