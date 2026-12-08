@@ -16,6 +16,7 @@ The site refreshes itself every night. Nobody has to touch it.
 | IFT and Illinois AFL-CIO positions on state bills (supported / opposed) | Witness slips filed with the General Assembly (ilga.gov) for the Illinois Federation of Teachers and the Illinois AFL-CIO; state federations only, not locals | nightly for the current session; past sessions are read once |
 | AFL-CIO positions on congressional votes | AFL-CIO legislative scorecard key votes (aflcio.org), matched to roll calls by date and vote totals | nightly |
 | AFT positions on federal bills | `data/aft_positions.json`, kept by hand from AFT letters and statements | whenever the file is edited |
+| Status of the bills in the "Bills we're watching" box (latest action, sponsors, Public Act number) | ilga.gov bill status pages, for the bills listed in `data/watch.json` | nightly |
 | A new year of Evidence-Based Funding figures | ISBE's EBF Full Calculation spreadsheet | checked nightly; changes once a year when ISBE posts it |
 
 What stays fixed until the next redistricting (about every 10 years): district boundaries, school district boundaries, and the population shares from the 2020 Census.
@@ -49,6 +50,14 @@ A congressional bill counts if Congress.gov lists its policy area as Education o
 - **Why? (reasons):** under each labeled vote, a "Why?" link opens a short explanation with a source link. AFL-CIO reasons come automatically from the AFL-CIO scorecard. AFT reasons are the last item in each line of `data/aft_positions.json`. IFT and Illinois AFL-CIO reasons are kept by hand in `data/state_reasons.json` in the form `"18-SB-28": {"I": ["reason", "source link"]}` (I = IFT, A = Illinois AFL-CIO; 18 = the 104th General Assembly). New reasons show up after the next nightly update.
 - "Voted with / against" counts compare Yes/No votes with the position; for bill-level positions (IFT, Illinois AFL-CIO, AFT) procedural motions such as motions to recommit or table are not counted.
 
+## Bills we're watching
+
+Both pages have a "Bills we're watching" box. Every night the update checks each bill on ilga.gov and shows where it stands, the next deadline (the legislature has 30 days to send a passed bill to the Governor, and the Governor has 60 days to act on it), the latest action, the sponsors, the key steps, and the Public Act number once it becomes law.
+
+- **To watch a bill:** edit `data/watch.json` and add a line like `"104-SB-28": "short note shown with the bill"`. 104 is the General Assembly (104 = 2025–26, 105 = 2027–28). The note can be `""`. Remember the comma between lines.
+- **To stop watching a bill:** delete its line.
+- The new status shows after the next nightly update (or run the workflow by hand). If a bill number is mistyped, the run's error email says which one.
+
 ## Files
 
 - `index.html` — the app (look up a school district)
@@ -59,5 +68,7 @@ A congressional bill counts if Congress.gov lists its policy area as Education o
 - `scripts/positions.py` — IFT and Illinois AFL-CIO witness slips (the nightly "slips" job)
 - `data/aft_positions.json` — AFT positions on federal bills (edit by hand)
 - `data/state_reasons.json` — reasons for IFT and Illinois AFL-CIO positions on state bills (edit by hand)
+- `data/watch.json` — bills shown in the "Bills we're watching" box (edit by hand)
+- `data/watch_status.json` — their current status, written each night by `scripts/watch.py`
 - `tests/test_update.py` — offline checks for the refresh script (`python tests/test_update.py`)
 - `.github/workflows/update.yml` — the schedule
