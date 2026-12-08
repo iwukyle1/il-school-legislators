@@ -115,7 +115,9 @@ def update_slips(meta, dry, H, budget_s=1200, workers=6, today=None):
     out = {k: v["s"] for k, v in cache.items() if v.get("s")}
     if not dry:
         cache_path.write_text(json.dumps(cache, separators=(",", ":")))
-        H.save("slips.json", {"b": out, "checked": today})
+        rp = H.DATA / "state_reasons.json"                  # hand-kept reasons, shown on the site with each label
+        reasons = json.loads(rp.read_text()).get("bills", {}) if rp.exists() else {}
+        H.save("slips.json", {"b": out, "r": reasons, "checked": today})
     meta["slips_checked"] = today
     n_i = sum(any(r[0] == "I" for r in v) for v in out.values()); n_a = sum(any(r[0] == "A" for r in v) for v in out.values())
     msg = [f"Witness slips: {done} bills read; IFT positions on {n_i} bills, Illinois AFL-CIO on {n_a}"]
