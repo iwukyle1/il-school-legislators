@@ -106,6 +106,7 @@ details{margin-top:8px;font-size:14px;color:var(--mute)}summary{cursor:pointer;m
 .ups{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 2px}
 .up{display:inline-block;font-size:12px;font-weight:600;line-height:1.5;border-radius:999px;padding:1px 9px;text-decoration:none;border:1px solid}
 .ups a.up-s{color:#0b6b3a;background:#e8f5ee;border-color:#bfe3cf}.ups a.up-o{color:#9b1c1c;background:#fdecec;border-color:#f3c2c2}.ups a.up:hover{text-decoration:underline}
+.upwhy{margin:2px 0 4px;font-size:13px}.upwhy summary{cursor:pointer;color:var(--mute);font-size:12px;font-weight:600;width:max-content}.upwhy p{margin:4px 0 0;line-height:1.4}
 .who img.cph{flex:none;width:68px;height:84px;object-fit:cover;border-radius:10px;background:var(--card)}
 .mono{flex:none;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:22px;color:#fff}
 .nm{font-size:20px;font-weight:800;line-height:1.2;margin:0}
@@ -343,8 +344,9 @@ let VOTES=null,vstate=null;
 const VLAB={Y:'Yes',N:'No',P:'Present',V:'Not voting',E:'Excused',A:'Absent'};
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const fdate=s=>MON[+s.slice(5,7)-1]+' '+(+s.slice(8,10))+', '+s.slice(0,4);
-let SLIPS={};
-function loadSlips(){return fetch('data/slips.json?v='+encodeURIComponent(META.updated||'')).then(r=>r.ok?r.json():null).then(s=>{SLIPS=(s&&s.b)||{};}).catch(()=>{});}
+let SLIPS={},SLIPR={};
+function loadSlips(){return fetch('data/slips.json?v='+encodeURIComponent(META.updated||'')).then(r=>r.ok?r.json():null).then(s=>{SLIPS=(s&&s.b)||{};SLIPR=(s&&s.r)||{};}).catch(()=>{});}
+function whyBox(items){items=items.filter(x=>x[1]);if(!items.length)return '';return `<details class="upwhy"><summary>Why?</summary>${items.map(([who,why,url])=>`<p><b>${esc(who)}:</b> ${esc(why)}${url?` <a href="${esc(url)}" target="_blank" rel="noopener">Source ↗</a>`:''}</p>`).join('')}</details>`;}
 function loadVotes(){if(VOTES)return Promise.resolve(VOTES);if(typeof INLINE_VOTES!=='undefined'){VOTES=INLINE_VOTES;return loadSlips().then(()=>VOTES);}return Promise.all([fetch('data/votes.json?v='+encodeURIComponent(META.updated||'')).then(r=>r.json()),loadSlips()]).then(([v])=>VOTES=v);}
 /* union positions: IFT and Illinois AFL-CIO witness slips (state federations only) */
 const ORGN={I:'IFT',A:'IL AFL-CIO'},ORGF={I:'Illinois Federation of Teachers',A:'Illinois AFL-CIO'};
@@ -361,7 +363,7 @@ function slipPos(B){const s=SLIPS[bkey(B[2])];if(!s)return [];const out=[];
 function upBadge(text,p,tip,url){return `<a class="up up-${p==='S'?'s':'o'}" href="${esc(url)}" target="_blank" rel="noopener" title="${esc(tip)}">${esc(text)}</a>`;}
 function slipBadges(B){const sp=slipPos(B);if(!sp.length)return '';
   return '<span class="ups">'+sp.map(x=>{const tip=ORGF[x.o]+' witness slips:\n'+x.all.map(r=>`${r[1]==='S'?'Proponent':'Opponent'} · ${r[3]} · ${r[4]} committee · ${fdate(r[2])}`).join('\n');
-    return upBadge(`${ORGN[x.o]} ${PW[x.p]}${x.onAm?' (amendment)':''}${x.note?' · '+x.note:''}`,x.p,tip,'https://www.ilga.gov/Legislation/BillStatus/WitnessSlips?'+B[2].replace(/&GA=\d+$/,''));}).join('')+'</span>';}
+    return upBadge(`${ORGN[x.o]} ${PW[x.p]}${x.onAm?' (amendment)':''}${x.note?' · '+x.note:''}`,x.p,tip,'https://www.ilga.gov/Legislation/BillStatus/WitnessSlips?'+B[2].replace(/&GA=\d+$/,''));}).join('')+'</span>'+whyBox(sp.map(x=>{const r=(SLIPR[bkey(B[2])]||{})[x.o];return r?[ORGF[x.o],r[0],r[1]]:['',''];}));}
 const PROC=/commit|table|previous question|reconsider|postpone|agreeing to the amendment|on the amendment|amendment no|non-?concur|recede|refer|instruct|quorum|adjourn|journal|motion to (?:discharge|suspend the rules and agree to the amendment)/i;
 const onBill=v=>!PROC.test(v.e[2]||'');
 function withUnion(p,code){return (p==='S'&&code==='Y')||(p==='O'&&code==='N')?1:(p==='S'&&code==='N')||(p==='O'&&code==='Y')?-1:0;}
@@ -484,7 +486,7 @@ function renderCV(r){const box=document.getElementById('cvsec');if(!box)return;c
 function cvBadges(v){const a=v.e[10],t=v.b[5],o=[];
   if(a)o.push(upBadge(`AFL-CIO ${PW[a[0]]}`,a[0],`AFL-CIO legislative scorecard key vote: the AFL-CIO ${a[0]==='S'?'wanted a Yes':'wanted a No'} on this roll call`,a[1]));
   if(t)o.push(upBadge(`AFT ${PW[t[0]]}`,t[0],'AFT position on this bill (letter or statement)',t[1]));
-  return o.length?'<span class="ups">'+o.join('')+'</span>':'';}
+  return o.length?'<span class="ups">'+o.join('')+'</span>'+whyBox([a?['AFL-CIO',a[2]||'',a[1]]:['',''],t?['AFT',t[2]||'',t[1]]:['','']]):'';}
 function drawCV(){const ul=document.getElementById('cvlist');if(!ul||!cvs)return;const q=(document.getElementById('cvq').value||'').trim().toLowerCase(),qn=q.replace(/[\s.]/g,''),how=document.getElementById('cvhow').value,cg=document.getElementById('cvc').value;
   const list=cvs.all.filter(v=>{if(how==='Y'&&v.code!=='Y')return false;if(how==='N'&&v.code!=='N')return false;if(how==='O'&&(v.code==='Y'||v.code==='N'))return false;if(cg&&v.b[3]!==cg)return false;
     const un=(document.getElementById('cvunion')||{}).value||'';if(un){const z=un[0]==='A'?v.e[10]:v.b[5];if(!z)return false;const ok=un[0]==='A'||onBill(v);if(un[1]==='W'&&!(ok&&withUnion(z[0],v.code)>0))return false;if(un[1]==='X'&&!(ok&&withUnion(z[0],v.code)<0))return false;}
