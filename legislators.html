@@ -467,12 +467,18 @@ function loadVotes(){if(VOTES)return Promise.resolve(VOTES);if(typeof INLINE_VOT
 const ORGN={I:'IFT',A:'IL AFL-CIO'},ORGF={I:'Illinois Federation of Teachers',A:'Illinois AFL-CIO'};
 const PW={S:'supported',O:'opposed'};
 function bkey(q){const p=new URLSearchParams(q);return p.get('GAID')+'-'+p.get('DocTypeID')+'-'+p.get('DocNum');}
+const BASEDOC=/^(?:HB|SB|HR|SR|HJR|SJR|HJRCA|SJRCA)\d+$/;
 function slipPos(B){const s=SLIPS[bkey(B[2])];if(!s)return [];const out=[];
-  for(const o of ['I','A']){const r=s.filter(x=>x[0]===o&&x[1]!=='N').sort((a,b)=>a[2].localeCompare(b[2]));if(!r.length)continue;out.push({o,p:r[r.length-1][1],mixed:new Set(r.map(x=>x[1])).size>1,all:r});}return out;}
+  for(const o of ['I','A']){const r=s.filter(x=>x[0]===o&&x[1]!=='N').sort((a,b)=>a[2].localeCompare(b[2]));if(!r.length)continue;
+    const base=r.filter(x=>BASEDOC.test(x[3])),am=r.filter(x=>!BASEDOC.test(x[3]));
+    const p=(base.length?base:am)[(base.length?base:am).length-1][1];
+    const diff=base.length?am.filter(x=>x[1]!==p):[];const last=diff[diff.length-1];
+    const amb=new Set(r.map(x=>x[1])).size>1;
+    out.push({o,p,amb,onAm:!base.length,note:last?`${PW[last[1]]} ${last[3]}`:'',all:r});}return out;}
 function upBadge(text,p,tip,url){return `<a class="up up-${p==='S'?'s':'o'}" href="${esc(url)}" target="_blank" rel="noopener" title="${esc(tip)}">${esc(text)}</a>`;}
 function slipBadges(B){const sp=slipPos(B);if(!sp.length)return '';
   return '<span class="ups">'+sp.map(x=>{const tip=ORGF[x.o]+' witness slips:\n'+x.all.map(r=>`${r[1]==='S'?'Proponent':'Opponent'} · ${r[3]} · ${r[4]} committee · ${fdate(r[2])}`).join('\n');
-    return upBadge(`${ORGN[x.o]} ${PW[x.p]}${x.mixed?' (earlier '+PW[x.p==='S'?'O':'S']+')':''}`,x.p,tip,'https://www.ilga.gov/Legislation/BillStatus/WitnessSlips?'+B[2].replace(/&GA=\d+$/,''));}).join('')+'</span>';}
+    return upBadge(`${ORGN[x.o]} ${PW[x.p]}${x.onAm?' (amendment)':''}${x.note?' · '+x.note:''}`,x.p,tip,'https://www.ilga.gov/Legislation/BillStatus/WitnessSlips?'+B[2].replace(/&GA=\d+$/,''));}).join('')+'</span>';}
 const PROC=/commit|table|previous question|reconsider|postpone|agreeing to the amendment|on the amendment|amendment no|non-?concur|recede|refer|instruct|quorum|adjourn|journal|motion to (?:discharge|suspend the rules and agree to the amendment)/i;
 const onBill=v=>!PROC.test(v.e[2]||'');
 function withUnion(p,code){return (p==='S'&&code==='Y')||(p==='O'&&code==='N')?1:(p==='S'&&code==='N')||(p==='O'&&code==='Y')?-1:0;}
@@ -488,9 +494,9 @@ function renderVotes(c,n){const box=$('vsec');if(!box||!cur||cur.c!==c||cur.n!==
   const chs=Object.keys(byCh).sort((a,b)=>byCh[a][byCh[a].length-1].localeCompare(byCh[b][byCh[b].length-1]));const fm=s=>MON[+s.slice(5,7)-1]+' '+s.slice(0,4);
   const hist=`<p class="vhist">${chs.length>1?'This record covers two offices: ':'All votes below were cast as '}${chs.map(k=>`<b>${RN[k]}</b> (${fm(byCh[k][byCh[k].length-1])} – ${k===c?'present':fm(byCh[k][0])}, ${fmt(byCh[k].length)} votes)`).join(' and ')}.${chs.length>1?` Votes cast as ${RN[c==='H'?'S':'H']} are tagged and can be hidden with the office filter.`:''}</p>`;
   vstate={all,key,shown:40,c};
-  const uc={I:{n:0,w:0,x:0},A:{n:0,w:0,x:0}};all.forEach(v=>{v._sp=slipPos(v.b);v._sp.forEach(z=>{uc[z.o].n++;const k=onBill(v)?withUnion(z.p,v.code):0;if(k>0)uc[z.o].w++;if(k<0)uc[z.o].x++;});});
+  const uc={I:{n:0,w:0,x:0},A:{n:0,w:0,x:0}};all.forEach(v=>{v._sp=slipPos(v.b);v._sp.forEach(z=>{uc[z.o].n++;const k=onBill(v)&&!z.amb?withUnion(z.p,v.code):0;if(k>0)uc[z.o].w++;if(k<0)uc[z.o].x++;});});
   const uHas=uc.I.n||uc.A.n;
-  const uSum=uHas?`<p class="meta" style="margin:-4px 0 10px">${['I','A'].filter(o=>uc[o].n).map(o=>`<b style="color:var(--ink)">${ORGN[o]}</b> took a position on the bill in ${fmt(uc[o].n)} of these votes · this legislator voted with ${ORGN[o]} ${fmt(uc[o].w)} times and against ${fmt(uc[o].x)}`).join('<br>')}</p>`:'';
+  const uSum=uHas?`<p class="meta" style="margin:-4px 0 10px">${['I','A'].filter(o=>uc[o].n).map(o=>`<b style="color:var(--ink)">${ORGN[o]}</b> took a position on the bill in ${fmt(uc[o].n)} of these votes · this legislator voted with ${ORGN[o]} ${fmt(uc[o].w)} time${uc[o].w===1?'':'s'} and against ${fmt(uc[o].x)}`).join('<br>')}</p>`:'';
   const uSel=uHas?`<select id="vunion" aria-label="Union position" style="grid-column:1/3"><option value="">Any bill (union position or not)</option>${['I','A'].filter(o=>uc[o].n).map(o=>`<option value="${o}">Bills ${ORGN[o]} took a position on</option><option value="${o}W">Voted with ${ORGN[o]}</option><option value="${o}X">Voted against ${ORGN[o]}</option><option value="${o}S">${ORGN[o]} supported</option><option value="${o}O">${ORGN[o]} opposed</option>`).join('')}</select>`:'';
   box.innerHTML=`<h3>Education &amp; labor votes <small>${y0}–${y1}</small></h3>
   ${hist}<div class="vsum"><span><b>${fmt(all.length)}</b> votes</span><span><b>${fmt(cnt.Y||0)}</b> yes</span><span><b>${fmt(cnt.N||0)}</b> no</span><span><b>${fmt((cnt.P||0)+(cnt.V||0)+(cnt.E||0)+(cnt.A||0))}</b> present, not voting or excused</span></div>${uSum}
@@ -505,7 +511,7 @@ function vfilter(){const q=($('vq')?.value||'').trim().toLowerCase().replace(/\s
   const role=(document.getElementById('vrole')||{}).value||'';const qn=q.replace(/\s/g,'');
   return vstate.all.filter(v=>{const comm=!!v.e[4]||/committeevotes/i.test(v.e[9]);if(st==='F'&&comm)return false;if(st==='C'&&!comm)return false;
     if(how==='Y'&&v.code!=='Y')return false;if(how==='N'&&v.code!=='N')return false;if(how==='O'&&(v.code==='Y'||v.code==='N'))return false;if(ga&&v.b[3]!==ga)return false;if(role&&v.e[3]!==role)return false;
-    const un=(document.getElementById('vunion')||{}).value||'';if(un){const z=(v._sp||(v._sp=slipPos(v.b))).find(q=>q.o===un[0]);if(!z)return false;const k=un[1];if(k==='S'&&z.p!=='S')return false;if(k==='O'&&z.p!=='O')return false;if(k==='W'&&!(onBill(v)&&withUnion(z.p,v.code)>0))return false;if(k==='X'&&!(onBill(v)&&withUnion(z.p,v.code)<0))return false;}
+    const un=(document.getElementById('vunion')||{}).value||'';if(un){const z=(v._sp||(v._sp=slipPos(v.b))).find(q=>q.o===un[0]);if(!z)return false;const k=un[1];if(k==='S'&&z.p!=='S')return false;if(k==='O'&&z.p!=='O')return false;if(k==='W'&&!(onBill(v)&&!z.amb&&withUnion(z.p,v.code)>0))return false;if(k==='X'&&!(onBill(v)&&!z.amb&&withUnion(z.p,v.code)<0))return false;}
     if(q){const t=(v.b[0]+' '+v.b[1]+' '+v.b[4]+' '+v.e[2]).toLowerCase();if(!(t.includes(q)||v.b[0].toLowerCase().replace(/\s/g,'')===qn))return false;}return true;});}
 function drawVotes(){const list=vfilter();const ul=$('vlist');if(!ul)return;
   $('vcount').textContent=list.length===vstate.all.length?`Newest first · ${fmt(list.length)} votes`:`${fmt(list.length)} of ${fmt(vstate.all.length)} votes match`;
@@ -575,7 +581,7 @@ function renderCV(r){const box=document.getElementById('cvsec');if(!box)return;c
   const cs=[...new Set(all.map(v=>v.b[3]))];cvs={all,own,shown:40};
   const cu={A:{n:0,w:0,x:0},T:{n:0,w:0,x:0}};all.forEach(v=>{const a=v.e[10],t=v.b[5];if(a){cu.A.n++;const k=withUnion(a[0],v.code);if(k>0)cu.A.w++;if(k<0)cu.A.x++;}if(t){cu.T.n++;const k=onBill(v)?withUnion(t[0],v.code):0;if(k>0)cu.T.w++;if(k<0)cu.T.x++;}});
   const CUN={A:'AFL-CIO',T:'AFT'};const cHas=cu.A.n||cu.T.n;
-  const cSum=cHas?`<p class="meta" style="margin:-4px 0 10px">${['A','T'].filter(o=>cu[o].n).map(o=>`<b style="color:var(--ink)">${CUN[o]}</b>: ${fmt(cu[o].n)} ${o==='A'?'scorecard key votes':'votes on bills the AFT took a position on'} · this member voted with ${CUN[o]} ${fmt(cu[o].w)} times and against ${fmt(cu[o].x)}${o==='T'?' (votes on the bill itself, not procedural motions)':''}`).join('<br>')}</p>`:'';
+  const cSum=cHas?`<p class="meta" style="margin:-4px 0 10px">${['A','T'].filter(o=>cu[o].n).map(o=>`<b style="color:var(--ink)">${CUN[o]}</b>: ${fmt(cu[o].n)} ${o==='A'?'scorecard key votes':'votes on bills the AFT took a position on'} · this member voted with ${CUN[o]} ${fmt(cu[o].w)} time${cu[o].w===1?'':'s'} and against ${fmt(cu[o].x)}${o==='T'?' (votes on the bill itself, not procedural motions)':''}`).join('<br>')}</p>`:'';
   const cSel=cHas?`<select id="cvunion" aria-label="Union position" style="grid-column:1/3"><option value="">Any vote (union position or not)</option>${['A','T'].filter(o=>cu[o].n).map(o=>`<option value="${o}">${o==='A'?'AFL-CIO key votes':'Bills with an AFT position'}</option><option value="${o}W">Voted with ${CUN[o]}</option><option value="${o}X">Voted against ${CUN[o]}</option>`).join('')}</select>`:'';
   box.innerHTML=`<h3>Education &amp; labor votes in Congress <small>${all[all.length-1].e[1].slice(0,4)}–${all[0].e[1].slice(0,4)}</small></h3>${hist}
   <div class="vsum"><span><b>${fmt(all.length)}</b> votes</span><span><b>${fmt(cnt.Y||0)}</b> yes</span><span><b>${fmt(cnt.N||0)}</b> no</span><span><b>${fmt((cnt.P||0)+(cnt.V||0))}</b> present or not voting</span></div>${cSum}
