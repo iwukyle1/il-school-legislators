@@ -1,0 +1,6 @@
+{
+ "note": "Bills shown in the 'Bills we're watching' box on the site, edited by hand. Key: GA-TYPE-NUMBER, where GA is the General Assembly (104 = 2025-26, 105 = 2027-28), e.g. 104-HB-5491 or 104-SB-28. Value: a short note shown with the bill (or \"\"). The nightly update checks each bill on ilga.gov and shows where it stands, its sponsors, and its Public Act number once it becomes law. Delete a line to stop watching a bill.",
+ "bills": {
+  "104-HB-5491": "Lets a valid union contract in effect on August 7, 2026 control how continuing-education coursework counts toward salary schedule advancement, requires employer approval of coursework beginning August 8, 2026, and pays Illinois Teaching Excellence Program incentives directly to teachers. IFT filed slips supporting it."
+ }
+}
