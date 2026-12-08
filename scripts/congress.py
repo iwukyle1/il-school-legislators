@@ -157,7 +157,9 @@ def parse_afl_list(commands):
         except ValueError:
             continue
         title = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", a.group(2)))).strip()
-        rows.append((date, AFL + a.group(1), title, "S" if p.group(1) == "good" else "O"))
+        rest = tr[a.end():].split("</td>", 1)[0]
+        desc = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", rest))).strip()
+        rows.append((date, AFL + a.group(1), title, "S" if p.group(1) == "good" else "O", desc))
     return rows, 'rel="next"' in page
 
 
@@ -169,20 +171,24 @@ def parse_afl_counts(page):
 
 def afl_keyvotes(H, first_year, today):
     """AFL-CIO scorecard key votes from first_year on, cached in data/aflcio_keyvotes.json:
-    {"v": {url: [date, 'H'|'S', 'S'|'O', title, yeas, nays]}, "done": ["2015-House", ...]}"""
+    {"v": {url: [date, 'H'|'S', 'S'|'O', title, yeas, nays, why]}, "done": ["2015-House", ...]}"""
     path = H.DATA / "aflcio_keyvotes.json"
     cache = json.loads(path.read_text()) if path.exists() else {"v": {}, "done": []}
+    if any(len(x) < 7 for x in cache["v"].values()):
+        cache["done"] = []                                      # re-read the lists once to pick up each vote's explanation
     for y in range(first_year, today.year + 1):
         for ch in ("House", "Senate"):
             tag = f"{y}-{ch}"
             if tag in cache["done"]: continue
             for p in range(12):
                 rows, more = parse_afl_list(H.get(AFL_LIST.format(y=y, ch=ch, p=p), tries=3, headers={"Accept": "application/json"}).json())
-                for date, url, title, pos in rows:
+                for date, url, title, pos, why in rows:
                     if url not in cache["v"]:
                         yea, nay = parse_afl_counts(H.get(url, tries=3).text)
-                        cache["v"][url] = [date, ch[0], pos, title, yea, nay]
+                        cache["v"][url] = [date, ch[0], pos, title, yea, nay, why]
                         time.sleep(0.3)
+                    else:
+                        cache["v"][url][6:] = [why]
                 if not more: break
             if y < today.year - 1: cache["done"].append(tag)     # past years are final; recent ones re-read
     path.write_text(json.dumps(cache, separators=(",", ":"), ensure_ascii=False))
@@ -199,7 +205,7 @@ def fix_text(s):
 
 def match_keyvote(kv, ch, date, yea, nay):
     best = None
-    for url, (d, c, pos, title, ky, kn) in kv.items():
+    for url, (d, c, pos, title, ky, kn, *_) in kv.items():
         if c != ch or d != date or ky is None: continue
         diff = abs(ky - yea) + abs(kn - nay)
         if diff <= 3 and (best is None or diff < best[0]): best = (diff, url, pos, title)
@@ -290,9 +296,10 @@ def update_congress_votes(meta, dry, H, fetch=None, budget_s=900, today=None):
                 title, _, policy = bills[ev["key"]][:3]
                 B.append([f"{LABEL[t]} {n}", fix_text(title) or (ev["kv"][3] if ev["kv"] else ""), f"https://www.congress.gov/bill/{ordinal(int(c))}-congress/{SLUG[t]}/{n}", c, policy])
                 if ev["key"] in aft:
-                    B[-1].append(aft[ev["key"]][:2])
+                    a = aft[ev["key"]]
+                    B[-1].append([a[0], a[1], a[4] if len(a) > 4 else ""])
         E.append([bidx[ev["key"]], ev["date"], ev["desc"][:160], ev["ch"], "", 0, ev["yea"], ev["nay"], ev["result"], ev["url"],
-                  [ev["kv"][2], ev["kv"][1]] if ev["kv"] else 0])
+                  [ev["kv"][2], ev["kv"][1], (kv.get(ev["kv"][1]) + [""] * 7)[6]] if ev["kv"] else 0])
         for bg, v in ev["votes"]:
             M.setdefault(bg, []).append((i, v))
     out = {"b": B, "e": E, "m": {bg: H.encode_votes(p) for bg, p in M.items()}, "from": str(1789 + 2 * (FIRST_CONGRESS - 1))}
