@@ -202,7 +202,7 @@ def match_keyvote(kv, ch, date, yea, nay):
     for url, (d, c, pos, title, ky, kn) in kv.items():
         if c != ch or d != date or ky is None: continue
         diff = abs(ky - yea) + abs(kn - nay)
-        if diff <= 6 and (best is None or diff < best[0]): best = (diff, url, pos, title)
+        if diff <= 3 and (best is None or diff < best[0]): best = (diff, url, pos, title)
     return best
 
 
@@ -237,12 +237,16 @@ def update_congress_votes(meta, dry, H, fetch=None, budget_s=900, today=None):
             icpsr = {m["icpsr"]: m["bioguide_id"] for m in mem if m.get("bioguide_id") in want}
             if not icpsr: continue
             rolls = {r["rollnumber"]: r for r in read_csv(fetch(f"{VOTEVIEW}/rollcalls/{ch}{c}_rollcalls.csv"))}
-            keep, kmatch = {}, {}
-            for num, r in rolls.items():
+            keep, best = {}, {}
+            for num, r in rolls.items():                            # each key vote goes to its single closest roll call
                 k = match_keyvote(kv, ch, r["date"][:10], int(float(r.get("yea_count") or 0)), int(float(r.get("nay_count") or 0))) if kv else None
+                if k and (k[1] not in best or k[0] < best[k[1]][0]): best[k[1]] = (k[0], num, k)
+            kmatch = {num: k for _, num, k in best.values()}
+            for num, r in rolls.items():
+                k = kmatch.get(num)
                 m = BILL.match((r.get("bill_number") or "").replace(".", "").upper())
                 if k:
-                    kmatch[num] = k; kv_used.add(k[1])
+                    kv_used.add(k[1])
                     if not m:                                       # nomination, amendment without a bill number, etc.
                         keep[num] = "kv-" + k[1].rstrip("/").rsplit("/", 1)[-1]
                         bills.setdefault(keep[num], [k[3], True, "AFL-CIO key vote", c])
