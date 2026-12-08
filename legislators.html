@@ -162,6 +162,15 @@ details{margin-top:8px;font-size:14px;color:var(--mute)}summary{cursor:pointer;m
 .note{font-size:13px;color:var(--mute);margin:18px 0 0;max-width:95ch}
 @media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.mapbox{height:62vh;min-height:400px}.key,.hint{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.watch{margin:22px 0 0;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.watch h2{font-size:18px;margin:0 0 4px}.watch .wsub{color:var(--mute);font-size:13px;margin:0 0 10px}
+.wbill{padding:10px 0;border-top:1px solid var(--line)}.wbill:first-of-type{border-top:0}
+.wbill h3{font-size:16px;margin:0}.wbill h3 a{color:inherit}.wbill .wt{color:var(--mute);font-weight:400;font-size:13px}
+.wstage{display:inline-block;margin:6px 0 2px;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:700;background:light-dark(#e8eefc,#1d2a45);color:light-dark(#1f3f8f,#b8cbff)}
+.wstage.law{background:light-dark(#e3f4e8,#173222);color:light-dark(#17663a,#a6e3bd)}
+.wbill p{margin:4px 0;font-size:14px;line-height:1.45}.wbill .wm{color:var(--mute);font-size:13px}
+.wbill details{font-size:13px;margin-top:4px}.wbill summary{cursor:pointer;color:var(--mute);font-weight:600;width:max-content}
+.wbill ol{margin:6px 0 0;padding-left:20px}.wbill li{margin:2px 0}
 </style>
 <style>
 /* legislator view additions */
@@ -228,6 +237,20 @@ path.dist.adq{fill-opacity:.62}.focus path.dist.adq{fill-opacity:.1}.focus path.
     <div class="card" id="panel" aria-live="polite"><p class="empty">Loading…</p></div>
   </aside>
 </div>
+<section class="watch" id="watch" hidden aria-labelledby="watchh"><h2 id="watchh">Bills we're watching</h2><p class="wsub" id="watchsub"></p><div id="watchlist"></div></section>
+<script>
+(function(){const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const D=s=>{if(!s)return '';const d=new Date(s+'T12:00:00');return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});};
+fetch('data/watch_status.json?v='+Math.floor(Date.now()/36e5)).then(r=>r.ok?r.json():null).then(w=>{if(!w||!w.b||!w.b.length)return;
+const box=document.getElementById('watch');document.getElementById('watchsub').textContent='Checked on ilga.gov every night · last checked '+D(w.checked);
+document.getElementById('watchlist').innerHTML=w.b.map(b=>'<div class="wbill"><h3><a href="'+E(b.url)+'" target="_blank" rel="noopener">'+E(b.bill)+'</a> <span class="wt">'+E(b.title)+' · '+E(b.ga)+'th General Assembly</span></h3>'
++'<span class="wstage'+(b.pa?' law':'')+'">'+E(b.stage)+'</span>'+(b.pa?' <a href="'+E(b.pa_url)+'" target="_blank" rel="noopener">Read Public Act '+E(b.pa)+' ↗</a>':'')
++(b.deadline?'<p class="wm">'+E(b.deadline)+'</p>':'')+(b.note?'<p>'+E(b.note)+'</p>':'')
++'<p class="wm">Latest action: '+E(D(b.last[0]))+' · '+E(b.last[1])+' · '+E(b.last[2])+'</p>'
++'<p class="wm">House sponsors: '+E(b.house||'none listed')+' · Senate sponsors: '+E(b.senate||'none listed')+'</p>'
++'<details><summary>Key steps</summary><ol>'+b.steps.map(s=>'<li>'+E(D(s[0]))+' · '+E(s[1])+' · '+E(s[2])+'</li>').join('')+'</ol></details></div>').join('');
+box.hidden=false;}).catch(()=>{});})();
+</script>
 <p class="note">How the shares are calculated: each of Illinois's 278,166 populated 2020 Census blocks was placed in its school district(s) and House district, and residents were added up; Senate districts combine the two House districts that make up each one. Every Illinois resident lives in exactly one unit or elementary district, so a legislative district's population is the sum of its unit and elementary residents; high school districts overlap elementary districts, so their shares are shown separately and residents there are served by both. "Share of residents" is how much of the legislative district lives in a school district; "of the school district" is how much of that school district lives in the legislative district. School districts holding under 1% of the legislative district's residents and under 1% of their own residents are listed separately as boundary slivers. "Average adequacy of residents' schools" weights each unit or elementary district's percent of adequacy by the number of the legislative district's residents living in it. "Estimated share of the adequacy gap" splits each school district's dollar shortfall in proportion to where its residents live (a population-based estimate — ISBE does not report funding by legislative district). Funding figures are from ISBE's latest Evidence-Based Funding Full Calculation (<span class="fy">FY 2027</span>): percent of adequacy is Final Resources ÷ Final Adequacy Target. School district boundaries are the Census Bureau's January 2026 vintage (TIGERweb); legislative boundaries, roads, water and towns also from TIGERweb. Legislators are those serving in the 105th General Assembly (sworn in January 13, 2027). Office addresses, phone numbers and emails are from each member's ilga.gov page. Education &amp; labor votes: every recorded floor and committee roll call since 2003 on bills assigned to an education, higher education, early childhood, education appropriations, labor, or pension committee, from Open States (Plural Policy) bulk data, each linked to its official roll call. This page shares its data with the school district lookup and refreshes nightly.</p>
 <p class="credit" style="font-size:14px;margin:18px 0 0;padding-top:12px;border-top:1px solid var(--line);color:var(--ink)">Created and maintained by <b>Kyle Stern</b>, President of West Suburban Teachers Union, Local 571. Thanks to <b>Troy Swanson</b> and <b>Nick Christen</b> for their help with ideas for this site, and to <b>Elaine Bernal</b> for giving me a problem to solve.</p>
 </div>
