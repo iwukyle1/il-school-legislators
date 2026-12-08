@@ -13,6 +13,9 @@ The site refreshes itself every night. Nobody has to touch it.
 | Illinois's 17 U.S. House members and 2 U.S. senators: who holds each seat, DC and district offices, phones, contact forms, photos | unitedstates/congress-legislators (GitHub) | nightly; the members elected in 2026 (listed in `data/congress_elect.json`) are shown now, ahead of the Jan 3, 2027 swearing-in |
 | Congressional votes on education and labor bills (House and Senate floor) | Voteview roll calls + govinfo bill status | nightly; usually a few days after a vote |
 | Congressional district map and which school districts / CPS schools each covers | Census TIGERweb + 2020 Census blocks | rebuilt automatically when the Census posts a new district layer |
+| IFT and Illinois AFL-CIO positions on state bills (supported / opposed) | Witness slips filed with the General Assembly (ilga.gov) for the Illinois Federation of Teachers and the Illinois AFL-CIO; state federations only, not locals | nightly for the current session; past sessions are read once |
+| AFL-CIO positions on congressional votes | AFL-CIO legislative scorecard key votes (aflcio.org), matched to roll calls by date and vote totals | nightly |
+| AFT positions on federal bills | `data/aft_positions.json`, kept by hand from AFT letters and statements | whenever the file is edited |
 | A new year of Evidence-Based Funding figures | ISBE's EBF Full Calculation spreadsheet | checked nightly; changes once a year when ISBE posts it |
 
 What stays fixed until the next redistricting (about every 10 years): district boundaries, school district boundaries, and the population shares from the 2020 Census.
@@ -38,6 +41,13 @@ A bill counts if it was assigned to an education, higher education, early childh
 
 A congressional bill counts if Congress.gov lists its policy area as Education or Labor and Employment, the House Education and Workforce Committee was its main committee, or it is the Labor-HHS-Education appropriations bill. Floor votes from 2013 (113th Congress) on are included; committee votes are not. Congress members don't publish email addresses, so the app links to each member's web contact form.
 
+## Union positions
+
+- **IFT / Illinois AFL-CIO (state bills):** a witness slip records an organization's position on a bill or amendment at a committee hearing. Only slips filed for the state federations count ("IFT" / "Illinois Federation of Teachers", "IL AFL-CIO" / "Illinois AFL-CIO"); slips for locals, other affiliates, or people filing for themselves do not. Electronic slips are available from the 99th General Assembly (2015) on. The label shows the latest position; if it changed between versions, the earlier one is noted, and hovering shows every slip.
+- **AFL-CIO (Congress):** the votes the AFL-CIO scored on its legislative scorecard. These are included in each member's record even when the bill is on another topic.
+- **AFT (Congress):** add a line to `data/aft_positions.json` in the form `"119-hr-2550": ["S", "link to letter", "date", "what the source is"]` (S = supported, O = opposed).
+- "Voted with / against" counts compare Yes/No votes with the position; for bill-level positions (IFT, Illinois AFL-CIO, AFT) procedural motions such as motions to recommit or table are not counted.
+
 ## Files
 
 - `index.html` — the app (look up a school district)
@@ -45,5 +55,7 @@ A congressional bill counts if Congress.gov lists its policy area as Education o
 - `data/` — everything the app shows (the nightly job rewrites these)
 - `scripts/update.py` — the nightly refresh
 - `scripts/congress.py` — the Congress part of the nightly refresh (members, map, votes)
+- `scripts/positions.py` — IFT and Illinois AFL-CIO witness slips (the nightly "slips" job)
+- `data/aft_positions.json` — AFT positions on federal bills (edit by hand)
 - `tests/test_update.py` — offline checks for the refresh script (`python tests/test_update.py`)
 - `.github/workflows/update.yml` — the schedule
