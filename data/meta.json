@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-08T09:41:47Z",
+ "updated": "2026-12-08T12:03:16Z",
  "votes_checked": "2026-12-08",
  "votes_through": "2026-11-18",
  "votes_from": "2003",
@@ -9,6 +9,8 @@
  "swearing_in": "2027-01-13",
  "errors": [],
  "changes": [
+  "2026-12-08 Congress votes: 906 education & labor roll calls on 417 bills for 13 members (636 AFL-CIO key votes; AFT positions on 14 bills)",
+  "2026-12-08 Witness slips: 3091 bills read; IFT positions on 562 bills, Illinois AFL-CIO on 175",
   "2026-12-08 Congress votes: 319 education & labor roll calls on 134 bills for 13 members",
   "2026-12-07 Congress votes: 319 education & labor roll calls on 134 bills for 13 members",
   "2026-12-06 Congress votes: 319 education & labor roll calls on 134 bills for 13 members",
@@ -28,5 +30,6 @@
  "congress_votes_through": "2026-12-03",
  "congress_votes_checked": "2026-12-08",
  "congress_geo_layer": "120th Congressional Districts",
- "congress_bill_rule": 2
+ "congress_bill_rule": 2,
+ "slips_checked": "2026-12-08"
 }
