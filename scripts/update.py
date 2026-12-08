@@ -15,8 +15,10 @@ fails, the others still run and the site keeps the last good data:
   8. congress_votes  - members of Congress's floor votes on education & labor bills, from Voteview, with AFL-CIO
                       key votes and AFT positions (data/aft_positions.json)
   9. slips           - IFT and Illinois AFL-CIO witness slips (support / oppose) on the state bills (scripts/positions.py)
+ 10. watch           - where each bill in data/watch.json stands on ilga.gov, and its Public Act number once it is law
+                      (scripts/watch.py)
 
-Usage:  python scripts/update.py [--only roster,votes,funding,staff,cps,congress,congress_geo,congress_votes,slips] [--dry-run]
+Usage:  python scripts/update.py [--only roster,votes,funding,staff,cps,congress,congress_geo,congress_votes,slips,watch] [--dry-run]
 """
 import argparse, datetime as dt, io, json, os, re, sys, time, traceback, unicodedata
 from pathlib import Path
@@ -633,10 +635,10 @@ def update_cps(meta, dry, loc_rows=None, prof_rows=None, sy=None, psy=None):
 # -------------------------------------------------------------------- main
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--only", default="roster,votes,funding,staff,cps,congress,congress_geo,congress_votes,slips")
+    ap.add_argument("--only", default="roster,votes,funding,staff,cps,congress,congress_geo,congress_votes,slips,watch")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
-    import congress, positions
+    import congress, positions, watch
     meta = load("meta.json")
     meta["errors"] = []; changes = []
     jobs = {"roster": lambda: update_roster(meta, a.dry_run),
@@ -647,7 +649,8 @@ def main():
             "congress": lambda: congress.update_congress(meta, a.dry_run, sys.modules[__name__]),
             "congress_geo": lambda: congress.update_congress_geo(meta, a.dry_run, sys.modules[__name__]),
             "congress_votes": lambda: congress.update_congress_votes(meta, a.dry_run, sys.modules[__name__]),
-            "slips": lambda: positions.update_slips(meta, a.dry_run, sys.modules[__name__])}
+            "slips": lambda: positions.update_slips(meta, a.dry_run, sys.modules[__name__]),
+            "watch": lambda: watch.update_watch(meta, a.dry_run, sys.modules[__name__])}
     for name in a.only.split(","):
         log(f"== {name}")
         try:
