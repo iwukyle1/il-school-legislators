@@ -43,9 +43,10 @@ A congressional bill counts if Congress.gov lists its policy area as Education o
 
 ## Union positions
 
-- **IFT / Illinois AFL-CIO (state bills):** a witness slip records an organization's position on a bill or amendment at a committee hearing. Only slips filed for the state federations count ("IFT" / "Illinois Federation of Teachers", "IL AFL-CIO" / "Illinois AFL-CIO"); slips for locals, other affiliates, or people filing for themselves do not. Electronic slips are available from the 99th General Assembly (2015) on. The label shows the position on the bill itself (or "(amendment)" when only an amendment was slipped); a different position on an amendment is shown next to it, and hovering shows every slip. Bills where the organization took different positions on different versions are left out of the voted-with/against counts.
+- **IFT / Illinois AFL-CIO (state bills):** a witness slip records an organization's position on a bill or amendment at a committee hearing. Only slips filed for the state federations count ("IFT" / "Illinois Federation of Teachers", "IL AFL-CIO" / "Illinois AFL-CIO"); slips for locals, other affiliates, or people filing for themselves do not. Electronic slips are available from the 97th General Assembly (2011) on. The label shows the position on the bill itself (or "(amendment)" when only an amendment was slipped); a different position on an amendment is shown next to it, and hovering shows every slip. Bills where the organization took different positions on different versions are left out of the voted-with/against counts.
 - **AFL-CIO (Congress):** the votes the AFL-CIO scored on its legislative scorecard. These are included in each member's record even when the bill is on another topic.
-- **AFT (Congress):** add a line to `data/aft_positions.json` in the form `"119-hr-2550": ["S", "link to letter", "date", "what the source is"]` (S = supported, O = opposed).
+- **AFT (Congress):** add a line to `data/aft_positions.json` in the form `"119-hr-2550": ["S", "link to letter", "date", "what the source is", "one-line reason"]` (S = supported, O = opposed).
+- **Why? (reasons):** under each labeled vote, a "Why?" link opens a short explanation with a source link. AFL-CIO reasons come automatically from the AFL-CIO scorecard. AFT reasons are the last item in each line of `data/aft_positions.json`. IFT and Illinois AFL-CIO reasons are kept by hand in `data/state_reasons.json` in the form `"18-SB-28": {"I": ["reason", "source link"]}` (I = IFT, A = Illinois AFL-CIO; 18 = the 104th General Assembly). New reasons show up after the next nightly update.
 - "Voted with / against" counts compare Yes/No votes with the position; for bill-level positions (IFT, Illinois AFL-CIO, AFT) procedural motions such as motions to recommit or table are not counted.
 
 ## Files
@@ -57,5 +58,6 @@ A congressional bill counts if Congress.gov lists its policy area as Education o
 - `scripts/congress.py` — the Congress part of the nightly refresh (members, map, votes)
 - `scripts/positions.py` — IFT and Illinois AFL-CIO witness slips (the nightly "slips" job)
 - `data/aft_positions.json` — AFT positions on federal bills (edit by hand)
+- `data/state_reasons.json` — reasons for IFT and Illinois AFL-CIO positions on state bills (edit by hand)
 - `tests/test_update.py` — offline checks for the refresh script (`python tests/test_update.py`)
 - `.github/workflows/update.yml` — the schedule
