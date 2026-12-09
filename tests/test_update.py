@@ -28,6 +28,7 @@ ct, ten = U.parse_member_detail((T / "ilga_member.html").read_text(encoding="utf
 check(ct["e"] == ["office@reprashid.com"], f"email {ct['e']}")
 check(ct["s"][-1] == "(217) 782-5280" and ct["d"][0][0] == "6901 W. Cermak Road", "Springfield and district offices")
 check(ten == [["", "2023-01", None]], f"tenure {ten}")
+check(ct.get("ph", "").startswith("https://cdn.ilga.gov/assets/img/members/") and ct["ph"].endswith(".jpg"), f"photo {ct.get('ph')}")
 check(U.parse_tenure("Senator 2013 - 2019 (House); 2019 - Present (Senate) ") ==
       [["H", "2013-01", "2019-01"], ["S", "2019-01", None]], "two-chamber tenure text")
 check(U.parse_tenure("Assistant Majority Leader January 1991-January 1997; October 1997-January 2011; January 2013 - Present ")
