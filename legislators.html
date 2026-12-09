@@ -414,7 +414,7 @@ function showLeg(){if(cur.c==='C'){showLegC();return;}
     `<p class="meta" style="margin:8px 0 0">House Districts ${2*n-1} &amp; ${2*n}: <button class="lbtn" data-c="H" data-n="${2*n-1}">${esc(CH.H.rep[2*n-1]?.name||'')}</button> · <button class="lbtn" data-c="H" data-n="${2*n}">${esc(CH.H.rep[2*n]?.name||'')}</button></p>`;
   const cnt={U:0,E:0,S:0};L.main.forEach(o=>cnt[o.sd.t]++);
   panel.innerHTML=`<p class="kick">Illinois ${CHN[c]} · District ${n}</p>
-  <div class="who"><div class="mono" style="background:var(--${r.p.toLowerCase()})" aria-hidden="true">${esc(mono)}</div><div><p class="nm">${esc(r.name)}</p><p class="meta" style="margin:0">${PARTY[r.p]} · ${st}</p></div></div>
+  <div class="who">${r.ct&&r.ct.ph?`<img class="cph" src="${esc(r.ct.ph)}" alt="Official photo of ${esc(r.name)}" onerror="this.nextElementSibling.style.display='';this.remove()">`:''}<div class="mono" style="background:var(--${r.p.toLowerCase()})${r.ct&&r.ct.ph?';display:none':''}" aria-hidden="true">${esc(mono)}</div><div><p class="nm">${esc(r.name)}</p><p class="meta" style="margin:0">${PARTY[r.p]} · ${st}</p></div></div>
   ${pair}
   <div class="tiles">
     <div class="tile"><b>${L.main.length}</b>school districts (${cnt.U} unit, ${cnt.E} elem., ${cnt.S} high school)</div>
