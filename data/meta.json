@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-08T17:06:47Z",
- "votes_checked": "2026-12-08",
+ "updated": "2026-12-09T10:18:30Z",
+ "votes_checked": "2026-12-09",
  "votes_through": "2026-11-18",
  "votes_from": "2003",
  "ebf_fy": 2027,
@@ -9,6 +9,8 @@
  "swearing_in": "2027-01-13",
  "errors": [],
  "changes": [
+  "2026-12-09 Congress votes: 584 education & labor roll calls on 357 bills for 13 members (308 AFL-CIO key votes; AFT positions on 14 bills)",
+  "2026-12-09 Witness slips: 396 bills read; IFT positions on 562 bills, Illinois AFL-CIO on 175",
   "2026-12-08 Congress votes: 584 education & labor roll calls on 357 bills for 13 members (308 AFL-CIO key votes; AFT positions on 14 bills)",
   "2026-12-08 Witness slips: 0 bills read; IFT positions on 562 bills, Illinois AFL-CIO on 175",
   "2026-12-08 now tracking HB 5491: Passed both houses on December 2, 2026; not yet sent to the Governor",
@@ -35,8 +37,8 @@
  "staff_year": 2026,
  "cps_sy": "SY2526/SY2425",
  "congress_votes_through": "2026-12-03",
- "congress_votes_checked": "2026-12-08",
+ "congress_votes_checked": "2026-12-09",
  "congress_geo_layer": "120th Congressional Districts",
  "congress_bill_rule": 2,
- "slips_checked": "2026-12-08"
+ "slips_checked": "2026-12-09"
 }
