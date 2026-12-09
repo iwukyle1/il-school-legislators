@@ -171,6 +171,15 @@ details{margin-top:8px;font-size:14px;color:var(--mute)}summary{cursor:pointer;m
 .wbill p{margin:4px 0;font-size:14px;line-height:1.45}.wbill .wm{color:var(--mute);font-size:13px}
 .wbill details{font-size:13px;margin-top:4px}.wbill summary{cursor:pointer;color:var(--mute);font-weight:600;width:max-content}
 .wbill ol{margin:6px 0 0;padding-left:20px}.wbill li{margin:2px 0}
+.thumb{grid-row:1/span 2;align-self:start;width:36px;height:44px;padding:0;border:2px solid var(--pc);border-radius:8px;overflow:hidden;background:var(--card);cursor:zoom-in;flex:none}
+.thumb img{display:block;width:100%;height:100%;object-fit:cover}
+.thumb.nop{width:12px;height:12px;border-radius:50%;background:var(--pc);cursor:default;pointer-events:none;grid-row:auto;align-self:center}.thumb.nop img{display:none}
+.who img.cph{cursor:zoom-in}
+#pbox{border:0;border-radius:14px;padding:12px;max-width:min(92vw,520px);background:var(--bg);color:var(--ink);box-shadow:0 10px 40px rgba(0,0,0,.35)}
+#pbox::backdrop{background:rgba(0,0,0,.7)}
+#pbox img{display:block;width:100%;max-height:75vh;object-fit:contain;border-radius:10px;background:var(--card)}
+#pbox p{margin:10px 2px 2px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700}
+#pbox button{font:inherit;font-weight:600;padding:8px 14px;min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 </style>
 <style>
 /* legislator view additions */
@@ -256,6 +265,7 @@ box.hidden=false;}).catch(()=>{});})();
 </div>
 <script>
 {
+const thumb=(src,name,col)=>src?`<button type="button" class="thumb" style="--pc:${col}" data-big="${esc(src)}" data-name="${esc(name)}" aria-label="Show a larger photo of ${esc(name)}"><img src="${esc(src)}" alt="" loading="lazy" onerror="this.parentNode.classList.add('nop')"></button>`:`<i class="dot" style="background:${col}"></i>`;
 const $=id=>document.getElementById(id);
 const svg=$('map'),g=$('g'),sdg=$('sdg'),box=$('mapbox'),tip=$('tip'),panel=$('panel'),labels=$('labels');
 const NS='http://www.w3.org/2000/svg';
@@ -325,7 +335,7 @@ function mailAll(S,H){const people=[...S.filter(o=>o.f>=0.01).map(o=>CH.S.rep[o.
   if(!em.length)return '';
   return `<div class="mailall"><a href="mailto:${em.map(esc).join(',')}">Email all ${em.length} listed addresses</a><button class="cp" style="min-height:40px;font-size:14px;padding:8px 12px" data-copy="${esc(em.join(', '))}">Copy all emails</button></div>${miss?`<p class="meta" style="margin:6px 0 0">${miss} of these ${people.length} legislators have no public email (most senators use contact forms; new members get official addresses in January).</p>`:''}`;}
 function legRow(c,o){const r=CH[c].rep[o.n];if(!r)return '';const col=`var(--${r.p.toLowerCase()})`;const me=cur&&cur.c===c&&cur.n===o.n;
-  return `<li><i class="dot" style="background:${col}"></i><span class="lname"><button class="lbtn" data-c="${c}" data-n="${o.n}">${esc(r.name)}</button>${me?' <small style="color:var(--mute);font-weight:600">· selected</small>':''}</span><span class="pct">${pctf(o.f)}</span>
+  return `<li>${thumb(r.ct&&r.ct.ph,r.name,col)}<span class="lname"><button class="lbtn" data-c="${c}" data-n="${o.n}">${esc(r.name)}</button>${me?' <small style="color:var(--mute);font-weight:600">· selected</small>':''}</span><span class="pct">${pctf(o.f)}</span>
   <span class="meter"><i style="width:${Math.max(2,o.f*100)}%;background:${col}"></i></span>
   <span class="lsub">${CHN[c]} District ${o.n} · ${r.p} · ${fmt(o.p)} residents${r.st==='new'?' · newly elected':''} · <a href="${esc(r.url)}" target="_blank" rel="noopener">${r.photo?'Photo &amp; profile':'Profile'} ↗</a></span>${ctCompact(r)}</li>`;}
 function legList(c,arr){const main=arr.filter(o=>o.f>=0.01),tiny=arr.filter(o=>o.f<0.01);
@@ -463,7 +473,7 @@ function sizeDots(){if(!vb)return;const s=scale();document.querySelectorAll('#cp
 function showCPS(id){const s=CPS&&CPS.s.find(x=>x[0]===id);if(!s)return;const h=s[4],sn=senOf(h);
   if(!cur||!((cur.c==='H'&&cur.n===h)||(cur.c==='S'&&cur.n===sn)||(cur.c==='C'&&cur.n===s[9])))selectLeg(chamber,chamber==='S'?sn:chamber==='C'&&s[9]?s[9]:h,true);
   curCPS=s;drawSel();
-  const leg=(c,n)=>{const r=CH[c].rep[n];if(!r)return '';return `<li><i class="dot" style="background:var(--${r.p.toLowerCase()})"></i><span class="lname"><button class="lbtn" data-c="${c}" data-n="${n}">${esc(r.name)}</button></span><span class="pct"></span><span class="lsub">${c==='H'?'State Representative':'State Senator'} · ${CHN[c]} District ${n} · ${r.p} · <a href="${esc(r.url)}" target="_blank" rel="noopener">Profile ↗</a></span>${ctCompact(r)}</li>`;};
+  const leg=(c,n)=>{const r=CH[c].rep[n];if(!r)return '';return `<li>${thumb(r.ct&&r.ct.ph,r.name,`var(--${r.p.toLowerCase()})`)}<span class="lname"><button class="lbtn" data-c="${c}" data-n="${n}">${esc(r.name)}</button></span><span class="pct"></span><span class="lsub">${c==='H'?'State Representative':'State Senator'} · ${CHN[c]} District ${n} · ${r.p} · <a href="${esc(r.url)}" target="_blank" rel="noopener">Profile ↗</a></span>${ctCompact(r)}</li>`;};
   const back=`<p style="margin:0 0 12px"><button class="lbtn" id="back">← Back to ${esc(CH[cur.c].rep[cur.n].name)} (${CHN[cur.c]} ${cur.n})</button></p>`;
   panel.innerHTML=`${back}<p class="kick">Chicago Public Schools${s[3]?' · '+esc(s[3]):''}</p><p class="ttl">${esc(s[1])}</p>
   <p class="meta">${esc(s[6])}${s[2]?' · Grades '+esc(s[2]):''}${s[5]?` · <a href="${esc(s[5])}" target="_blank" rel="noopener">School website ↗</a>`:''}</p>
@@ -574,7 +584,7 @@ function congFull(r){const c=r.ct;if(!c)return `<p class="meta" style="margin-to
   return `<div class="offices"><div class="off"><h4>Email</h4><p>Members of Congress don't publish email addresses.${c.form?` <a href="${esc(c.form)}" target="_blank" rel="noopener">Use the official contact form ↗</a>`:''}${c.web?`<br><a href="${esc(c.web)}" target="_blank" rel="noopener">Official website ↗</a>`:''}</p></div>
   ${off('Washington office',c.dc,c.phone)}${(c.offices||[]).map((o,i)=>off(c.offices.length>1?'District office '+(i+1):'District office',o.lines,o.phone)).join('')}</div>`;}
 function congRow(r,o,pl='All'){const col=`var(--${(r.p||'d').toLowerCase()})`;
-  return `<li><i class="dot" style="background:${col}"></i><span class="lname"><button class="cbtn" data-cong="${esc(r.k)}">${esc(r.name)}</button></span><span class="pct">${o?pctf(o.f):pl}</span>
+  return `<li>${thumb(r.photo,r.name,col)}<span class="lname"><button class="cbtn" data-cong="${esc(r.k)}">${esc(r.name)}</button></span><span class="pct">${o?pctf(o.f):pl}</span>
   ${o?`<span class="meter"><i style="width:${Math.max(2,o.f*100)}%;background:${col}"></i></span>`:''}
   <span class="lsub">${cRole(r)} · ${r.c==='U'?'all of Illinois':'District '+r.n} · ${r.p}${r.st==='new'?' · newly elected':''}${o?' · '+fmt(o.p)+' residents':''}</span>${congCompact(r)}</li>`;}
 function congForSD(sd){if(!CONG)return '';const cds=(SDC[sd.id]||[]).map(([n,p])=>({n,p,f:p/sd.pop})).sort((a,b)=>b.p-a.p);
@@ -752,6 +762,13 @@ $('chi').onclick=()=>{const a=pr(-88.35,42.2),b=pr(-87.5,41.45);fit([a[0],a[1],b
 $('tbase').onchange=e=>svg.classList.toggle('hide-base',!e.target.checked);
 $('tshade').onchange=e=>svg.classList.toggle('noshade',!e.target.checked);
 }
+</script>
+<dialog id="pbox" aria-label="Legislator photo"><img id="pboximg" alt=""><p><span id="pboxname"></span><button type="button" id="pboxclose">Close</button></p></dialog>
+<script>
+(function(){const d=document.getElementById('pbox'),im=document.getElementById('pboximg'),nm=document.getElementById('pboxname');if(!d||!d.showModal)return;
+document.addEventListener('click',e=>{const t=e.target.closest('.thumb,.who img.cph');if(t){const small=t.dataset.big||t.src,name=t.dataset.name||(t.alt||'').replace(/^Official photo of /,'');
+ const big=small.replace('/congress/225x275/','/congress/450x550/');im.onerror=()=>{if(im.src!==small){im.onerror=null;im.src=small;}};im.src=big;im.alt='Photo of '+name;nm.textContent=name;d.showModal();return;}
+ if(e.target===d||e.target.id==='pboxclose')d.close();});})();
 </script>
 </body>
 </html>
