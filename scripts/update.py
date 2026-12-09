@@ -22,6 +22,7 @@ Usage:  python scripts/update.py [--only roster,votes,funding,staff,cps,congress
 """
 import argparse, datetime as dt, io, json, os, re, sys, time, traceback, unicodedata
 from pathlib import Path
+from urllib.parse import urljoin
 
 import requests
 from bs4 import BeautifulSoup
@@ -253,6 +254,9 @@ def parse_member_detail(html):
     other = " ".join(sum(rows.get("Other Contact Info", []), []))
     ct = {"s": (rows.get("Springfield Office") or [[]])[0], "d": rows.get("District Office", []),
           "e": sorted(set(EMAIL.findall(other)))}
+    img = soup.select_one("img.member-photo")
+    if img and img.get("src"):
+        ct["ph"] = urljoin(ILGA + "/", img["src"])                 # official ilga.gov portrait
     text = re.sub(r"\s+", " ", (soup.select_one("main") or soup).get_text(" "))
     i = text.find("General Assembly (")
     head = text[i:i + 400] if i >= 0 else ""
