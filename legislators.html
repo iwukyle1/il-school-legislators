@@ -200,6 +200,8 @@ details{margin-top:8px;font-size:14px;color:var(--mute)}summary{cursor:pointer;m
 #printsheet table{width:100%;border-collapse:collapse;font-size:9pt;margin-top:4px}#printsheet th,#printsheet td{border-bottom:1px solid #bbb;padding:3px 4px;text-align:left}#printsheet td.n,#printsheet th.n{text-align:right}
 #printsheet .ps-ask{border:2px solid #000;border-radius:6px;padding:8px 10px;margin:12px 0;font-size:11.5pt}
 #printsheet .ps-foot{font-size:8pt;color:#333;margin-top:10px;border-top:1px solid #999;padding-top:6px}}
+.psb{display:flex;flex-direction:column;gap:8px;margin:10px 0 6px}.psr{font-size:13px;line-height:1.3}.psr span{display:flex;justify-content:space-between;gap:8px}.psr b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.psr .bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:3px}.psr .bar i{display:block;height:100%;border-radius:5px}
 </style>
 <style>
 /* legislator view additions */
@@ -441,7 +443,9 @@ function fsPrint(c,n){const L=LD[c][n],r=CH[c].rep[n],F=fsLeg(L,FX),X=FX;let ps=
   ${F.low.length?`<p>At <b>${fsM(350)} a year</b>, this year's increase and the minimum in the 2017 law, the last of the ${F.low.length} school districts here below 90% of adequacy gets there in <b>${fsFY(F.la)}</b>.${X>350?` At <b>${fsM(X)} a year</b> it happens in <b>${fsFY(F.lb)}</b>.`:''}</p>`:'<p>All of these school districts are at or above 90% of adequacy.</p>'}
   <p>New state money next year for the schools serving this district's residents: <b>${money(F.m350)}</b> at ${fsM(350)} a year${X>350?`; <b>${money(F.mX)}</b> at ${fsM(X)} a year (+${money(F.mX-F.m350)})`:''}.</p>
   ${top.length?`<table><thead><tr><th>School district</th><th class="n">Adequacy now</th><th class="n">Residents here</th><th class="n">90% at ${fsM(350)}/yr</th>${X>350?`<th class="n">At ${fsM(X)}/yr</th>`:''}</tr></thead><tbody>${top.map(t=>`<tr><td>${esc(t.o.sd.name)}</td><td class="n">${(t.e[6]*100).toFixed(1)}%</td><td class="n">${fmt(t.o.p)}</td><td class="n">${fsFY(t.a)}</td>${X>350?`<td class="n">${fsFY(t.b)}</td>`:''}</tr>`).join('')}</tbody></table>${F.low.length>top.length?`<p style="font-size:9pt">${F.low.length-top.length} more school district${F.low.length-top.length>1?'s':''} below 90% are listed on the website.</p>`:''}`:''}
-  <div class="ps-ask"><b>The ask:</b> ${X>350?`Increase Evidence-Based Funding by ${fsM(X)} a year, not just the ${fsM(350)} minimum, so the schools in ${CHN[c]} District ${n} reach adequate funding years sooner.`:`Increase Evidence-Based Funding by more than the ${fsM(350)} minimum each year so the schools in ${CHN[c]} District ${n} reach adequate funding sooner.`}</div>
+  ${(()=>{if(!LWD)return '';const cs=psCounties(L.sds.filter(o=>o.x&&o.sd.t!=='S').map(o=>[o.x.e[2],o.p]));if(!cs.length)return '';const k=cs[0][0];
+    return `<h2>Do school support staff earn a living wage?</h2><p>In ${esc(k[0])} County a single adult needs $${k[1].toFixed(2)} an hour year-round (${usd(k[1]*2080)} a year). A PSRP paid $22 an hour for a 183-day school year earns ${usd(22*PSH)}; matching the living wage on that schedule takes about $${(k[1]*2080/PSH).toFixed(2)} an hour.</p>`;})()}
+  <div class="ps-ask"><b>The ask:</b> ${X>350?`Increase Evidence-Based Funding by ${fsM(X)} a year, not just the ${fsM(350)} minimum, so the schools in ${CHN[c]} District ${n} reach adequate funding years sooner.${LWD?' Pass a living-wage floor for school support staff.':''}`:`Increase Evidence-Based Funding by more than the ${fsM(350)} minimum each year so the schools in ${CHN[c]} District ${n} reach adequate funding sooner.`}</div>
   ${note?`<p>${esc(note)}</p>`:''}
   <p class="ps-foot">Sources: Illinois State Board of Education, ${FY} Evidence-Based Funding full calculation; 2020 Census. Timelines are estimates that divide each year's increase the way the EBF law does and hold ${FY} adequacy targets constant; rising costs would make them longer. Details and every school district: ${esc(url)}</p>`;
   window.print();}
@@ -458,6 +462,25 @@ function fsSDRender(id){const out=$('fout'),x=ebfOf(id);if(!out||!x)return;$('fx
     `<p class="fhead">At <b>${fsM(350)} a year</b> — the minimum the 2017 law calls for, and this year's increase — this district, now at <b>${(e[6]*100).toFixed(1)}%</b> of adequacy, reaches 90% in <b>${fsFY(a)}</b>.${FX>350?` At <b>${fsM(FX)} a year</b> it gets there in <b>${fsFY(b)}</b>${d>0?` — <b>${d} year${d>1?'s':''} sooner</b>`:''}.`:''}</p>`;
   out.innerHTML=head+`<div class="tiles"><div class="tile"><b>${money(A.first[i])}</b>est. new state money next year at ${fsM(350)}</div>${FX>350?`<div class="tile"><b>${money(B.first[i])}</b>at ${fsM(FX)} a year · <b style="display:inline;font-size:inherit">+${money(B.first[i]-A.first[i])}</b></div>`:''}</div>`;}
 function fsSDBind(id){const s=$('fx');if(!s)return;let raf=0;s.addEventListener('input',()=>{FX=+s.value;cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>fsSDRender(id));});fsSDRender(id);}
+/* ---------- PSRP pay vs. the county living wage ---------- */
+let LWD=null,LWP=null;const PSH=7.5*183;
+const lwKey=s=>String(s).toLowerCase().replace(/[^a-z]/g,'');
+const usd=n=>'$'+Math.round(n).toLocaleString('en-US');
+function lwLoad(){return LWP||(LWP=fetch('data/living_wage.json?v='+Math.floor(Date.now()/36e5)).then(r=>r.ok?r.json():null).then(j=>{if(j){LWD={j,by:{}};for(const f in j.c)LWD.by[lwKey(j.c[f][0])]=j.c[f];}return LWD;}).catch(()=>null));}
+function psCounties(list){const w={};let t=0;for(const [cty,p] of list){const k=lwKey(cty);if(!LWD.by[k])continue;w[k]=(w[k]||0)+p;t+=p;}
+  return Object.entries(w).sort((a,b)=>b[1]-a[1]).map(([k,p])=>[LWD.by[k],t?p/t:0]);}
+function psHTML(cs,legDistrict){if(!cs.length)return '';const [c,share]=cs[0];const lw1=c[1]*2080,lw2=c[2]*2080,need=lw1/PSH;
+  const rows=[["Living wage, single adult, year-round",lw1,'var(--ink)'],["Living wage, one adult and one child",lw2,'var(--ink)'],
+    ["PSRP at $22/hr, school year only (the floor proposed in HB 4688)",22*PSH,'var(--r)'],["PSRP at $20/hr, school year only",20*PSH,'var(--r)'],["PSRP at $15/hr (Illinois minimum wage), school year only",15*PSH,'var(--r)']];
+  const others=cs.slice(1).filter(x=>x[1]>=0.1).map(([o])=>`${esc(o[0])} County ($${o[1].toFixed(2)}/hr)`);
+  return `<section class="fsec" id="psec"><h3>Do school support staff earn a living wage here?</h3>
+  <p class="meta">PSRPs (paraprofessionals, secretaries, custodians, food service and bus staff) are usually paid only for the school year. Compared with the living wage in <b>${esc(c[0])} County</b>${legDistrict&&cs.length>1?`, where ${Math.round(share*100)}% of this district's residents live`:''}:</p>
+  <div class="psb">${rows.map(([lab,v,col])=>`<div class="psr"><span>${lab}<b>${usd(v)}</b></span><div class="bar"><i style="width:${(v/lw2*100).toFixed(1)}%;background:${col}"></i></div></div>`).join('')}</div>
+  <p class="fhead">To earn a single adult's living wage on a school-year schedule, a PSRP in ${esc(c[0])} County would need about <b>$${need.toFixed(2)} an hour</b>.</p>
+  ${others.length?`<p class="meta">Living wage for a single adult elsewhere in this district: ${others.join(', ')}.</p>`:''}
+  <details><summary>About these numbers</summary><p>Living wage: MIT Living Wage Calculator, ${LWD.j.year} figures for ${esc(c[0])} County ($${c[1].toFixed(2)}/hr for a single adult, $${c[2].toFixed(2)}/hr for one adult with one child), counted over a full year of 2,080 hours. School-year pay assumes 183 days of 7.5 hours, the same assumptions ISBE used in its 2024 study of a $22 minimum; many PSRPs work fewer hours. HB 4688, filed in 2026, would phase in a minimum of $20 an hour in 2027–28, $21 in 2028–29 and $22 in 2029–30. Each district's actual starting pay will be added when ISBE's salary data is available.</p></details></section>`;}
+function psLeg(c,n){const el=$('psrp');if(!el)return;lwLoad().then(D=>{if(!D||!$('psrp'))return;const L=LD[c][n];const cs=psCounties(L.sds.filter(o=>o.x&&o.sd.t!=='S').map(o=>[o.x.e[2],o.p]));$('psrp').innerHTML=psHTML(cs,true);});}
+function psSD(id){const el=$('psrp');if(!el)return;lwLoad().then(D=>{const x=ebfOf(id);if(!D||!x||!$('psrp'))return;$('psrp').innerHTML=psHTML(psCounties([[x.e[2],1]]),false);});}
 /* ---------- legislative district → school districts ---------- */
 function buildLD(){
   for(const c of ['H','S','C'])LD[c]={};
@@ -526,14 +549,14 @@ function showLeg(){if(cur.c==='C'){showLegC();return;}
     <div class="tile"><b>${L.b90} of ${L.nE}</b>districts below 90% of adequacy · ${pctf(L.low)} of residents</div>
     <div class="tile"><b style="color:var(--r)">${money(L.gap)}</b>estimated share of the adequacy gap</div>
   </div>
-  <p class="meta" style="margin:4px 0 0">${fmt(L.pop)} residents (2020 Census)</p>${Object.keys(EBF).length?fsSection():''}
+  <p class="meta" style="margin:4px 0 0">${fmt(L.pop)} residents (2020 Census)</p>${Object.keys(EBF).length?fsSection():''}<div id="psrp"></div>
   <h3>School districts in this district <small>${tfilter?TYPE[tfilter].toLowerCase()+' only':'all types'}</small></h3>
   <div class="tools"><select id="sortk" aria-label="Sort school districts"><option value="in">Most residents here first</option><option value="adq">Lowest adequacy first</option><option value="gap">Largest gap share first</option><option value="name">A–Z</option></select>
   <button class="cp" id="copytab">Copy table</button><button class="cp" id="csv">Download CSV</button></div>
   <div id="sdwrap">${sdListHTML()}</div>${cpsSection(c,n)}
   <a class="photo" href="${esc(r.url)}" target="_blank" rel="noopener">${r.url.includes('ilga.gov')?'See official photo &amp; profile on ilga.gov':r.photo?'See photo &amp; profile on Ballotpedia':'Profile on Ballotpedia (no photo posted yet)'} ↗</a>${ctFull(r)}
   <div class="vsec" id="vsec"><h3>Education &amp; labor votes</h3><p class="meta">Loading voting record…</p></div>`;
-  $('sortk').value=sortKey;fsBind(c,n);
+  $('sortk').value=sortKey;fsBind(c,n);psLeg(c,n);lwLoad();
   loadVotes().then(()=>renderVotes(c,n)).catch(()=>{const b=$('vsec');if(b)b.innerHTML='<p class="meta">The voting record could not load.</p>';});
 }
 function selectLeg(c,n,zoom=true){if(!CH[c].rep[n])return;
@@ -547,8 +570,8 @@ function showSD(id,zoom=false){const sd=SBY[id];if(!sd)return;curSD=sd;drawSel()
   const back=cur?`<p style="margin:0 0 12px"><button class="lbtn" id="back">← Back to ${esc(CH[cur.c].rep[cur.n].name)} (${CHN[cur.c]} ${cur.n})</button></p>`:'';
   panel.innerHTML=`${back}<p class="kick">${{U:'Unit (K–12) district',E:'Elementary district',S:'High school district'}[sd.t]} · grades ${esc(gr(sd))}</p><p class="ttl">${esc(sd.name)}</p>
   <p class="meta">${fmt(sd.pop)} residents (2020 Census) · ${S.filter(o=>o.f>=.01).length} senator${S.filter(o=>o.f>=.01).length===1?'':'s'}, ${H.filter(o=>o.f>=.01).length} representative${H.filter(o=>o.f>=.01).length===1?'':'s'}</p>
-  ${here}${ebfBlock(sd)}${fsSDSection(sd)}${mailAll(S,H)}${legList('S',S)}${legList('H',H)}${congForSD(sd)}`;
-  fsSDBind(id);hist((cur?'#'+cur.c+'-'+cur.n:'#')+'/sd-'+id);
+  ${here}${ebfBlock(sd)}${fsSDSection(sd)}<div id="psrp"></div>${mailAll(S,H)}${legList('S',S)}${legList('H',H)}${congForSD(sd)}`;
+  fsSDBind(id);psSD(id);hist((cur?'#'+cur.c+'-'+cur.n:'#')+'/sd-'+id);
 }
 
 /* ---------- Chicago Public Schools ---------- */
