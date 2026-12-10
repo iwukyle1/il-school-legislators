@@ -34,16 +34,20 @@ def nice(d):
 
 
 def parse_status(page):
-    """-> dict with title, house, senate (sponsor text), actions [[date, chamber, action]], pa."""
-    m = re.search(r'<div id="content">.*?<h5[^>]*>(.*?)</h5>', page, re.S)
+    """-> dict with title, house, senate (sponsor text), actions [[date, chamber, action]], pa.
+    Handles both ilga.gov page layouts: the current one (h5 headings) and the older one still used for
+    bills that have not moved recently (span.heading2 headings, "Short Description:")."""
+    m = (re.search(r'<div id="content">.*?<h5[^>]*>(.*?)</h5>', page, re.S)
+         or re.search(r"Short Description:</span>(.*?)</span>", page, re.S))
     title = text(m.group(1)) if m else ""
     def sponsors(label):
-        m = re.search(label + r"</h5>(.*?)(?:<h5|</div>)", page, re.S)
+        m = re.search(label + r"</(?:h5|span)>(.*?)(?:<h5|<span class=\"heading2\"|</div>)", page, re.S)
         return text(m.group(1)).strip("()") if m else ""
+    heads = list(re.finditer(r">\s*Actions\s*</(?:h5|span)>", page))
+    tail = page[heads[-1].end():] if heads else ""
     acts = []
-    tbody = re.search(r"Actions</h5>.*?<tbody>(.*?)</tbody>", page, re.S)
-    for row in re.findall(r"<tr>(.*?)</tr>", tbody.group(1) if tbody else "", re.S):
-        cells = [text(c) for c in re.findall(r"<td[^>]*>(.*?)</td>", row, re.S)]
+    for row in re.findall(r"<tr[^>]*>(.*?)</tr>", tail, re.S | re.I):
+        cells = [text(c) for c in re.findall(r"<td[^>]*>(.*?)</td>", row, re.S | re.I)]
         if len(cells) >= 3 and re.match(r"\d{1,2}/\d{1,2}/\d{4}$", cells[0]):
             acts.append([iso(cells[0]), cells[1], cells[2]])
     pa = None
