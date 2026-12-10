@@ -414,12 +414,13 @@ function fsLeg(L,X){const S=fsInit(),A=fsRun(350),B=fsRun(X),rows=[],seen=new Se
   const low=rows.filter(r=>r.e[6]<0.9).sort((p,q)=>p.e[6]-q.e[6]);
   const last=k=>low.some(r=>r[k]<0)?-1:Math.max(0,...low.map(r=>r[k]));
   return {rows,low,m350,mX,la:last('a'),lb:last('b')};}
+const fsS=x=>'$'+(x>=1000?(x/1000)+'B':x+'M');
 const fsM=x=>'$'+(x>=1000?(x/1000).toFixed(x%1000?2:1).replace(/\.?0+$/,'')+' billion':x+' million');
 function fsHead(F,X){const n=F.low.length;if(!n)return `<p class="fhead">All of these school districts are already at or above 90% of adequacy. At ${fsM(350)} a year they would get an estimated <b>${money(F.m350)}</b> in new state money next year; at ${fsM(X)}, <b>${money(F.mX)}</b>.</p>`;
   const yrs=(a,b)=>a<0||b<0?'':a-b>0?` — <b>${a-b} year${a-b>1?'s':''} sooner</b>`:'';
   return `<p class="fhead">At <b>${fsM(350)} a year</b> — the minimum the 2017 law calls for, and this year's increase — the last of the <b>${n}</b> school district${n>1?'s':''} here below 90% of adequacy gets there in <b>${fsFY(F.la)}</b>.${X>350?` At <b>${fsM(X)} a year</b>, that happens in <b>${fsFY(F.lb)}</b>${yrs(F.la,F.lb)}.`:''}</p>
   <div class="tiles"><div class="tile"><b>${money(F.m350)}</b>est. new state money next year for the schools serving this district's residents, at ${fsM(350)}</div>${X>350?`<div class="tile"><b style="color:var(--g,inherit)">${money(F.mX)}</b>at ${fsM(X)} a year · <b style="display:inline;font-size:inherit">+${money(F.mX-F.m350)}</b></div>`:''}</div>`;}
-function fsTable(F,X){if(!F.low.length)return '';return `<div class="fwrap"><table class="ftab"><thead><tr><th>School district below 90%</th><th class="n">Adequacy now</th><th class="n">Reaches 90% at ${fsM(350)}/yr</th>${X>350?`<th class="n">At ${fsM(X)}/yr</th>`:''}</tr></thead><tbody>${F.low.map(r=>`<tr><td>${esc(r.o.sd.name)}</td><td class="n">${(r.e[6]*100).toFixed(1)}%</td><td class="n">${fsFY(r.a)}</td>${X>350?`<td class="n"><b>${fsFY(r.b)}</b></td>`:''}</tr>`).join('')}</tbody></table></div>`;}
+function fsTable(F,X){if(!F.low.length)return '';return `<div class="fwrap"><table class="ftab"><thead><tr><th>School district below 90%</th><th class="n">Adequacy now</th><th class="n">90% at $350M/yr</th>${X>350?`<th class="n">At ${fsS(X)}/yr</th>`:''}</tr></thead><tbody>${F.low.map(r=>`<tr><td>${esc(r.o.sd.name)}</td><td class="n">${(r.e[6]*100).toFixed(1)}%</td><td class="n">${fsFY(r.a)}</td>${X>350?`<td class="n"><b>${fsFY(r.b)}</b></td>`:''}</tr>`).join('')}</tbody></table></div>`;}
 function fsSection(){return `<section class="fsec" id="fsec"><h3>When will these schools be adequately funded?</h3>
   <p class="meta">Estimated from ISBE's ${FY} Evidence-Based Funding numbers. Move the slider to see what a bigger yearly increase would do.</p>
   <label class="fsl" for="fx">Yearly increase in Evidence-Based Funding: <b id="fxv"></b></label>
