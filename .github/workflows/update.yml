@@ -71,7 +71,7 @@ jobs:
       - name: Assemble site
         run: |
           mkdir _site
-          cp index.html legislators.html _site/
+          cp index.html legislators.html psrp.html _site/
           cp -r data _site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
