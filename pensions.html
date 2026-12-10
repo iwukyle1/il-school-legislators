@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%236a3fb5'/%3E%3Cpath d='M9 22V11l7-3 7 3v11' fill='none' stroke='white' stroke-width='2.5'/%3E%3C/svg%3E">
+<title>Tier 1 vs. Tier 2: two pensions for the same job</title>
+<meta name="description" content="How Illinois's Tier 2 pension treats teachers and school support staff hired since 2011 worse than their Tier 1 colleagues: same job, same contribution, a later and smaller pension. With a calculator and the bills that would fix it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1115);--ink:light-dark(#14171c,#eceef2);--mute:light-dark(#5b6270,#9aa1ad);
+--line:light-dark(#e2e4e8,#262a31);--card:light-dark(#f6f7f9,#171a20);
+--r:light-dark(#c9473d,#e0675d);--t1:light-dark(#6a3fb5,#a07ae8);--sch:light-dark(#6a3fb5,#c8a6ff)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px)}
+a{color:inherit;text-underline-offset:2px}
+.back{font-size:14px;color:var(--mute);display:inline-block;margin-bottom:14px}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.05;margin:0 0 10px;font-weight:800;text-wrap:balance}
+.lede{font-size:18px;max-width:65ch;margin:0 0 8px}
+.sub{color:var(--mute);margin:0 0 22px;max-width:70ch}
+h2{font-size:22px;line-height:1.2;margin:34px 0 8px}
+.card{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:16px 18px;margin:12px 0}
+.same{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0 6px}
+@media (max-width:620px){.same{grid-template-columns:1fr}}
+.same div{border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--mute);line-height:1.4}
+.same b{display:block;font-size:19px;color:var(--ink);line-height:1.2;margin-bottom:4px}
+.same .bad b{color:var(--r)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:4px 0 10px}
+.seg button{font:600 15px "Public Sans",sans-serif;border:0;background:var(--bg);color:var(--ink);padding:0 16px;min-height:44px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
+th,td{text-align:left;padding:9px 6px;border-top:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.t2{color:var(--ink)}td.t2 strong{color:var(--r)}
+.ctl{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;margin:4px 0 6px}
+@media (max-width:620px){.ctl{grid-template-columns:1fr}}
+.sl label{display:block;font-weight:600;font-size:15px;margin:10px 0 2px}.sl label b{font-size:18px}
+input[type=range]{width:100%;accent-color:var(--ink);height:34px}
+.rg{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:-6px}
+select{width:100%;font:16px "Public Sans",sans-serif;height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.lab{display:block;font-weight:600;font-size:15px;margin:10px 0 4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+@media (max-width:620px){.two{grid-template-columns:1fr}}
+.tile{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--mute);line-height:1.4;border-top:4px solid var(--t1)}
+.tile.t2{border-top-color:var(--r)}
+.tile h3{margin:0 0 6px;font-size:15px;color:var(--ink)}
+.tile b{display:block;font-size:28px;line-height:1.1;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;margin-bottom:2px}
+.tile p{margin:6px 0 0}
+.big{font-size:18px;line-height:1.5;margin:12px 0 4px}.big b{white-space:nowrap}
+.loss{font-size:clamp(26px,4vw,36px);font-weight:800;color:var(--r);line-height:1.1;font-variant-numeric:tabular-nums}
+.chart{position:relative;margin:10px 0 0}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart .gl{stroke:var(--line);stroke-width:1}
+.chart .ax{fill:var(--mute);font-size:12px;font-family:"Public Sans",sans-serif}
+.chart .ln{fill:none;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.chart .dl{font-size:13px;font-weight:700;fill:var(--ink);font-family:"Public Sans",sans-serif}
+.chart .xh{stroke:var(--mute);stroke-width:1;stroke-dasharray:3 3}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:13px;line-height:1.4;box-shadow:0 2px 8px rgba(0,0,0,.15);white-space:nowrap;display:none}
+.tip i{display:inline-block;width:10px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.lgd{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:8px 0 0}.lgd i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.pts{margin:0;padding-left:20px}.pts li{margin:10px 0}
+.note{font-size:13px;color:var(--mute);line-height:1.5}
+.bill{padding:12px 0;border-top:1px solid var(--line)}.bill:first-child{border-top:0}
+.bill h3{font-size:16px;margin:0}.bill p{margin:4px 0;font-size:14px}
+.stage{display:inline-block;margin:4px 0;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:700;background:var(--bg);border:1px solid var(--line)}
+.src{font-size:13px;color:var(--mute);padding-left:18px}.src li{margin:4px 0}
+details summary{cursor:pointer;font-weight:600;min-height:32px}
+.credit{font-size:14px;margin:30px 0 0;padding-top:12px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<main class="wrap">
+<a class="back" href="legislators.html">← Back to the legislator lookup</a>
+<h1>Tier 1 vs. Tier 2: two pensions for the same job</h1>
+<p class="lede">Every Illinois teacher and school employee hired on or after January 1, 2011 is in <b>Tier 2</b>. They teach the same students, drive the same buses and pay the same share of every paycheck into the pension system as colleagues hired before 2011. In return they must work years longer, and they get a smaller pension that loses value every year.</p>
+<p class="sub">Tier 2 was passed in 2010 to cut the state's pension costs. It did nothing to pay down the debt the state had already built up by skipping payments for decades. Instead, it shifted the cost onto the newest employees. More than half of the union members in Illinois's public pension plans are now in Tier 2.</p>
+
+<div class="same">
+  <div><b>Same job</b>Same classroom, same students, same duties.</div>
+  <div><b>Same contribution</b>Teachers in both tiers pay 9% of every paycheck. School support staff in both tiers pay 4.5%.</div>
+  <div class="bad"><b>Worse pension</b>Full pension 7 years later, smaller paychecks counted, and raises that don't keep up with inflation.</div>
+</div>
+
+<h2>What changes in Tier 2</h2>
+<div class="card">
+  <div class="seg" role="group" aria-label="Pension system"><button data-s="trs" aria-pressed="true">Teachers (TRS)</button><button data-s="imrf" aria-pressed="false">Support staff (IMRF)</button></div>
+  <div id="ctab"></div>
+  <p class="note" id="ctabnote"></p>
+</div>
+
+<h2>What it means for one career</h2>
+<div class="card">
+  <p style="margin:0 0 4px">This compares one career under Tier 2 rules, the rules for everyone hired today, with the same career under Tier 1 rules. Move the sliders to match anyone you know.</p>
+  <div class="seg" role="group" aria-label="Pension system for the calculator"><button data-s="trs" aria-pressed="true">Teacher (TRS)</button><button data-s="imrf" aria-pressed="false">Support staff (IMRF)</button></div>
+  <div class="ctl">
+    <div class="sl"><label for="a0">Age when hired: <b id="a0v"></b></label><input type="range" id="a0" min="21" max="50" step="1" value="25"><div class="rg"><span>21</span><span>50</span></div></div>
+    <div class="sl"><label for="s0">Starting salary: <b id="s0v"></b></label><input type="range" id="s0" min="20000" max="90000" step="1000" value="50000"><div class="rg"><span>$20,000</span><span>$90,000</span></div></div>
+    <div class="sl"><label for="ra">Raises each year: <b id="rav"></b></label><input type="range" id="ra" min="1" max="5" step="0.25" value="3"><div class="rg"><span>1%</span><span>5%</span></div></div>
+    <div class="sl"><label for="rt">Age when they stop working: <b id="rtv"></b></label><input type="range" id="rt" min="35" max="70" step="1" value="60"><div class="rg"><span id="rtmin"></span><span>70</span></div></div>
+    <div><label class="lab" for="t2m">When the Tier 2 member starts collecting</label><select id="t2m"><option value="full" selected>Waits for a full pension at 67</option><option value="early">Starts as early as allowed, with a permanent cut</option></select></div>
+    <div><label class="lab" for="cpi">Inflation each year</label><select id="cpi"><option value="0.02">2%</option><option value="0.025" selected>2.5%</option><option value="0.03">3%</option><option value="0.04">4%</option></select></div>
+  </div>
+  <div class="two">
+    <div class="tile"><h3>Under Tier 1 rules</h3><b id="p1"></b><span id="p1s"></span><p id="p1x"></p></div>
+    <div class="tile t2"><h3>Under Tier 2 rules</h3><b id="p2"></b><span id="p2s"></span><p id="p2x"></p></div>
+  </div>
+  <p class="big">Through age 85, the Tier 2 member collects</p>
+  <p class="loss" id="loss"></p>
+  <p class="big" id="lossx" style="margin-top:4px"></p>
+  <div class="chart" id="chart"></div>
+  <div class="lgd"><span><i style="background:var(--t1)"></i>Tier 1 rules</span><span><i style="background:var(--r)"></i>Tier 2 rules</span></div>
+  <details style="margin-top:10px"><summary>Show the numbers by age</summary><table id="ntab"></table></details>
+  <p class="note" id="cnote"></p>
+</div>
+
+<h2>Why Tier 2 is unfair</h2>
+<div class="card">
+<ol class="pts">
+  <li><b>Tier 2 teachers pay more than their own pensions cost.</b> The state's own pension analysts put the cost of the benefits Tier 2 teachers earn each year at about <b>7.8% of their pay</b>. Tier 2 teachers pay <b>9%</b>. The extra goes toward the debt the state ran up before most of them were hired.</li>
+  <li><b>The newest employees carry the cut.</b> The Illinois Constitution protects pensions already promised, so Tier 2 could only take benefits away from people not yet hired. A teacher hired in 2011 and one hired in 2010 do the same work side by side, and one of them will retire with far less.</li>
+  <li><b>It may not even meet the federal minimum.</b> Teachers in TRS don't pay into Social Security or earn it from teaching, so federal law requires their pension to be at least as good as Social Security. Tier 2 counts pay only up to <b>$129,192</b> (2026), while Social Security counts pay up to <b>$184,500</b>. That gap is known as the "safe harbor" problem. If the plan falls short, the state and school districts could face costly lawsuits.</li>
+  <li><b>It falls further behind every year.</b> The Tier 2 pay cap and the yearly increase both grow by only half of inflation (never more than 3%). Tier 1's 3% increases are compounded. With 2.5% inflation, a $50,000 Tier 2 pension grows to about $65,000 after 25 years, while a $50,000 Tier 1 pension grows to over $100,000.</li>
+  <li><b>Lawmakers have already fixed part of it for others.</b> In 2025 the General Assembly improved Tier 2 for police officers and firefighters, letting their pay cap grow with full inflation. Teachers and school support staff are still waiting.</li>
+  <li><b>It drives people out of the profession.</b> A teacher who leaves at 55 under Tier 2 can't collect a full pension for 12 years, and the pension is frozen at their old salary until then. Schools are trying to recruit and keep staff while offering them a worse deal than the colleague down the hall.</li>
+</ol>
+</div>
+
+<h2>What lawmakers have proposed</h2>
+<div class="card">
+  <p style="margin:0 0 8px">The We Are One Illinois union coalition, which includes the IFT, backs a Tier 2 fix built into <b>SB 1937</b> (House Amendment 2) and <b>HB 4673</b>. For teachers it would:</p>
+  <ul style="margin:0 0 8px;padding-left:20px">
+    <li>raise the Tier 2 pay cap to the Social Security wage base, solving the safe harbor problem;</li>
+    <li>base the pension on the best 6 of the last 10 years of pay instead of 8;</li>
+    <li>allow a full pension at 62 for those who have reached the maximum pension, or at 65 with 20 years;</li>
+    <li>give a 3% yearly increase, not compounded, instead of half of inflation.</li>
+  </ul>
+  <p class="note" style="margin:0">The General Assembly's pension analysts estimate SB 1937's House Amendment 2 would add about $273 million to the state's pension costs in its first year ($145 million of it for TRS) and $52.7 billion through 2049. A House committee approved it 8–4 in October 2025. Governor Pritzker said it needed "a lot more work," and it stalled in the 2026 spring session.</p>
+</div>
+<details class="card" id="watchbox" style="margin-top:20px"><summary style="font-size:20px">Tier 2 bills to watch <span class="note" style="font-weight:400" id="wcount"></span><span class="note" style="font-weight:400" id="wchecked"></span></summary><div id="watchlist"></div></details>
+
+<h2>Sources</h2>
+<ul class="src">
+  <li>Tier 1 and Tier 2 rules for TRS and IMRF: Illinois Education Association, <a href="https://ieanea.org/wp-content/uploads/2026/08/Tier-1-2-Fact-Sheet.pdf" target="_blank" rel="noopener">Tier 1 and 2 fact sheet</a> (August 2025); Chicago Teachers' Pension Fund, <a href="https://www.ctpf.org/tier-1-vs-tier-2-pensions" target="_blank" rel="noopener">Tier 1 vs. Tier 2</a> (same Tier 2 rules; survivor benefits).</li>
+  <li>2026 Tier 2 pay cap of $129,192.26: <a href="https://www.imrf.org/en/members/tier-2-regular-plan/your-contributions" target="_blank" rel="noopener">IMRF</a> and <a href="https://cgfa.ilga.gov/Upload/104HB4673.pdf" target="_blank" rel="noopener">CGFA pension impact note on HB 4673</a>, which also describes the proposed changes and costs.</li>
+  <li>Tier 2 normal cost of 7.8% of pay (FY 2026): Commission on Government Forecasting and Accountability, <a href="https://cgfa.ilga.gov/Upload/FY%202024%20Financial%20Condition%20of%20the%20State%20Retirement%20Systems.pdf" target="_blank" rel="noopener">Financial Condition of the State Retirement Systems, FY 2024</a>, Table 9.</li>
+  <li>Safe harbor and the $184,500 Social Security wage base: <a href="https://reason.org/commentary/illinois-social-security-safe-harbor-compliance-blank-check-tier-2-benefit-expansion/" target="_blank" rel="noopener">Reason Foundation</a>; <a href="https://capitolnewsillinois.com/news/pritzker-sticking-to-proposal-to-fully-fund-pensions/" target="_blank" rel="noopener">Capitol News Illinois</a>.</li>
+  <li>Police and firefighter Tier 2 cap change (Public Act 104-0065): <a href="https://cgfa.ilga.gov/Upload/104HB4384.pdf" target="_blank" rel="noopener">CGFA note on HB 4384</a>.</li>
+  <li>Committee vote, union support and the governor's response: <a href="https://capitolnewsillinois.com/news/tier-2-pension-reform-bill-moves-forward-but-pritzker-says-theres-a-lot-more-work-to-do/" target="_blank" rel="noopener">Capitol News Illinois</a>; <a href="https://capitolfax.com/2025/10/30/pritzker-on-tier-2-pension-bill-whole-lot-more-work-that-needs-to-be-done/" target="_blank" rel="noopener">Capitol Fax</a>; <a href="https://www.iasb.com/advocacy/legislative-issues/end-of-session-report" target="_blank" rel="noopener">IASB 2026 end-of-session report</a>.</li>
+</ul>
+<p class="note">The calculator is an estimate for comparison, not a benefit statement. It assumes steady raises, no breaks in service, no unused sick leave or purchased service, and a pension paid through age 85. It leaves out IMRF Tier 1's yearly 13th payment and the TRS limit on raises above 6% near retirement. Members can get an official estimate from TRS or IMRF.</p>
+<p class="credit">Created and maintained by <b>Kyle Stern</b>, President of West Suburban Teachers Union, Local 571. Thanks to <b>Troy Swanson</b> and <b>Nick Christen</b> for their help with ideas for this site, and to <b>Elaine Bernal</b> for giving me a problem to solve.</p>
+</main>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const usd=n=>'$'+Math.round(n).toLocaleString('en-US');
+const usdK=n=>n>=1e6?'$'+(n/1e6).toFixed(2)+' million':usd(n);
+const CAP26=129192.26,END=85;
+let SYS='trs';
+const q=new URLSearchParams(location.search);if(q.get('s')==='imrf')SYS='imrf';
+
+const TAB={trs:[
+ ['Who','Started before Jan. 1, 2011','Started on or after Jan. 1, 2011'],
+ ['Paid from each paycheck','9%','<strong>9%, the same</strong>'],
+ ['Full pension','Age 60 with 10 years, age 55 with 35 years, or age 62 with 5 years','<strong>Age 67</strong> with 10 years'],
+ ['Early pension','Age 55 with 20 years, cut 6% for each year under 60','Age 62 with 10 years, <strong>cut 6% for each year under 67</strong> (up to 30%, for life)'],
+ ['Pay the pension is based on','Best 4 years in a row of the last 10','<strong>Best 8 years</strong> in a row of the last 10, which pulls in older, lower pay'],
+ ['Cap on pay that counts','None','<strong>$129,192 in 2026</strong>, rising by only half of inflation'],
+ ['Pension formula','2.2% of pay for each year, up to 75%','2.2% for each year, up to 75%'],
+ ['Yearly increase','3%, compounded, from age 61','<strong>Half of inflation</strong> (never more than 3%), not compounded, <strong>not until 67</strong>'],
+ ['Survivor pension','50% of the pension','66⅔% of the pension']],
+imrf:[
+ ['Who','Started before Jan. 1, 2011','Started on or after Jan. 1, 2011'],
+ ['Paid from each paycheck','4.5%, plus Social Security','<strong>4.5%, the same</strong>, plus Social Security'],
+ ['Full pension','Age 60 with 8 years, or age 55 with 35 years','<strong>Age 67</strong> with 10 years, or age 62 with 35 years'],
+ ['Early pension','Age 55 with 8 years, cut 3% for each year under 60','Age 62 with 10 years, <strong>cut 6% for each year under 67</strong> (up to 30%, for life)'],
+ ['Pay the pension is based on','Best 4 years in a row of the last 10','<strong>Best 8 years</strong> in a row of the last 10'],
+ ['Cap on pay that counts','None','<strong>$129,192 in 2026</strong>, rising by only half of inflation'],
+ ['Pension formula','1⅔% of pay for each of the first 15 years, 2% after, up to 75%','Same formula'],
+ ['Yearly increase','3% of the first pension each year, plus a yearly 13th payment','<strong>Half of inflation</strong> (never more than 3%), not compounded, <strong>not until 67</strong>, and no 13th payment'],
+ ['Years to earn a pension','8','<strong>10</strong>']]};
+function drawTab(){$('ctab').innerHTML='<table><thead><tr><th></th><th>Tier 1</th><th>Tier 2</th></tr></thead><tbody>'+TAB[SYS].map(r=>`<tr><th scope="row">${r[0]}</th><td>${r[1]}</td><td class="t2">${r[2]}</td></tr>`).join('')+'</tbody></table>';
+  $('ctabnote').textContent=SYS==='trs'?'TRS covers teachers and other certified staff outside Chicago. TRS members do not pay into or earn Social Security from their school jobs, so this pension is their only retirement income from teaching.':'IMRF covers paraprofessionals, secretaries, custodians, food service workers, bus drivers and other support staff at school districts outside Chicago. They also pay into Social Security.';}
+
+const DEF={trs:{s0:50000,ra:3},imrf:{s0:30000,ra:2.5}};
+function pct(Y){return SYS==='trs'?Math.min(.75,.022*Y):Math.min(.75,Math.min(Y,15)*(.05/3)+Math.max(0,Y-15)*.02);}
+function calc(){
+  const A=+$('a0').value,S0=+$('s0').value,r=+$('ra').value/100,cpi=+$('cpi').value,c=Math.min(.03,cpi/2);
+  const minR=A+10;$('rt').min=minR;$('rtmin').textContent=minR;if(+$('rt').value<minR)$('rt').value=minR;
+  const R=+$('rt').value,Y=R-A;
+  const sal=[],cap=[];for(let i=0;i<Y;i++){sal.push(S0*Math.pow(1+r,i));cap.push(CAP26*Math.pow(1+c,i+1));}
+  const last=(arr,n)=>{const s=arr.slice(-n);return s.reduce((a,b)=>a+b,0)/s.length;};
+  const fin=sal[Y-1],fas1=last(sal,4),fas2=last(sal.map((v,i)=>Math.min(v,cap[i])),8),capped=sal.some((v,i)=>v>cap[i]);
+  // Tier 1 start
+  let s1,red1=0;
+  if(SYS==='trs'){if((R>=55&&Y>=35)||(R>=60&&Y>=10)||(R>=62&&Y>=5))s1=R;else if(R>=55&&Y>=20){s1=R;red1=.06*(60-R);}else s1=60;}
+  else{if((R>=55&&Y>=35)||(R>=60&&Y>=8))s1=R;else if(R>=55&&Y>=8){s1=R;red1=Math.min(.03*(60-R),.03*(35-Y));}else s1=60;}
+  // Tier 2 start
+  let s2,red2=0;const early=$('t2m').value==='early';
+  if(SYS==='imrf'&&Y>=35&&R>=62){s2=R;}
+  else if(early){s2=Math.max(R,62);red2=Math.max(0,.06*(67-s2));}
+  else s2=Math.max(R,67);
+  const b1=pct(Y)*fas1*(1-red1),b2=pct(Y)*fas2*(1-red2);
+  const p1=a=>{if(a<s1)return 0;if(SYS==='trs'){const n=Math.max(0,a-Math.max(s1+1,61)+1);return b1*Math.pow(1.03,n);}return b1*(1+.03*Math.max(0,a-s1));};
+  const p2=a=>{if(a<s2)return 0;const n=Math.max(0,a-Math.max(s2+1,67)+1);return b2*(1+c*n);};
+  const ages=[];for(let a=R;a<=END;a++)ages.push(a);
+  const tot1=ages.reduce((t,a)=>t+p1(a),0),tot2=ages.reduce((t,a)=>t+p2(a),0);
+  return {A,S0,r,cpi,c,R,Y,fin,fas1,fas2,capped,s1,s2,red1,red2,b1,b2,p1,p2,ages,tot1,tot2};}
+function render(){
+  const k=calc();
+  $('a0v').textContent=k.A;$('s0v').textContent=usd(k.S0);$('rav').textContent=(k.r*100).toFixed(2).replace(/\.?0+$/,'')+'%';$('rtv').textContent=k.R+' ('+k.Y+' years of service)';
+  const sh=(b,s,red)=>`a year starting at age ${s}${red>0?`, after a ${Math.round(red*100)}% permanent cut for retiring early`:''}`;
+  $('p1').textContent=usd(k.b1);$('p1s').textContent=sh(k.b1,k.s1,k.red1);
+  $('p2').textContent=usd(k.b2);$('p2s').textContent=sh(k.b2,k.s2,k.red2);
+  $('p1x').innerHTML=`${Math.round(k.b1/k.fin*100)}% of the last year's pay (${usd(k.fin)}).${k.s1>k.R?` Waits ${k.s1-k.R} years after leaving.`:''} At 85: <b style="display:inline;font-size:inherit">${usd(k.p1(END))}</b> a year.`;
+  const wait=k.s2-k.R;
+  $('p2x').innerHTML=`${Math.round(k.b2/k.fin*100)}% of the last year's pay.${wait>0?` <b style="display:inline;font-size:inherit;color:var(--r)">Nothing for ${wait} year${wait>1?'s':''}</b> after leaving work, and the pension is based on pay ${wait} years old.`:''}${k.capped?' Part of the pay was over the Tier 2 cap and doesn\'t count.':''} At 85: <b style="display:inline;font-size:inherit">${usd(k.p2(END))}</b> a year.`;
+  const loss=k.tot1-k.tot2;
+  $('loss').textContent=loss>0?usdK(loss)+' less':usdK(-loss)+' more';
+  const real1=k.p1(END)/Math.pow(1+k.cpi,END-k.R),real2=k.p2(END)/Math.pow(1+k.cpi,END-k.R);
+  $('lossx').innerHTML=`than the same career under Tier 1 rules: <b>${usdK(k.tot2)}</b> instead of <b>${usdK(k.tot1)}</b>, ${Math.round(k.tot2/k.tot1*100)}% as much, for the same work and the same contributions. By 85, after inflation, the Tier 2 pension buys what <b>${usd(real2)}</b> buys at retirement, compared with <b>${usd(real1)}</b> under Tier 1.`;
+  drawChart(k);
+  $('ntab').innerHTML='<thead><tr><th>Age</th><th>Tier 1 rules</th><th>Tier 2 rules</th><th>Difference</th></tr></thead><tbody>'+k.ages.map(a=>`<tr><td>${a}</td><td>${usd(k.p1(a))}</td><td>${usd(k.p2(a))}</td><td>${usd(k.p1(a)-k.p2(a))}</td></tr>`).join('')+'</tbody>';
+  $('cnote').textContent=`Both pensions use the same career: hired at ${k.A}, starting pay ${usd(k.S0)}, ${(k.r*100).toFixed(2).replace(/\.?0+$/,'')}% raises, leaving at ${k.R}. Tier 2 pay cap: $129,192 in 2026, growing ${(k.c*100).toFixed(2).replace(/\.?0+$/,'')}% a year (half of ${(k.cpi*100).toFixed(1).replace(/\.0$/,'')}% inflation), as are Tier 2's yearly increases. Dollar amounts are not adjusted for inflation unless noted.`;
+  const u=new URL(location.href);u.searchParams.set('s',SYS);history.replaceState(null,'',u);}
+function drawChart(k){
+  const W=760,H=300,L=64,Rm=96,T=14,B=34,ages=k.ages,x0=ages[0],x1=END;
+  const max=Math.max(...ages.map(a=>Math.max(k.p1(a),k.p2(a))))*1.08||1;
+  const step=[10e3,20e3,25e3,50e3,100e3].find(s=>max/s<=6)||200e3;
+  const X=a=>L+(a-x0)/(x1-x0||1)*(W-L-Rm),Yp=v=>T+(1-v/max)*(H-T-B);
+  let g='';for(let v=0;v<=max;v+=step)g+=`<line class="gl" x1="${L}" x2="${W-Rm}" y1="${Yp(v)}" y2="${Yp(v)}"/><text class="ax" x="${L-8}" y="${Yp(v)+4}" text-anchor="end">${v?'$'+Math.round(v/1e3)+'K':'$0'}</text>`;
+  const tk=Math.max(1,Math.ceil((x1-x0)/8));for(let a=x0;a<=x1;a+=tk)g+=`<text class="ax" x="${X(a)}" y="${H-10}" text-anchor="middle">${a}</text>`;
+  g+=`<text class="ax" x="${W-Rm}" y="${H-10}" text-anchor="end" dx="40">age</text>`;
+  const path=f=>{let d='';let pen=false;for(const a of ages){const v=f(a);d+=(pen?'L':'M')+X(a).toFixed(1)+' '+Yp(v).toFixed(1);pen=true;}return d;};
+  const e1=Yp(k.p1(END)),e2=Yp(k.p2(END));let l1=e1,l2=e2;if(Math.abs(l1-l2)<18){const m=(l1+l2)/2;l1=m-9*(e1<=e2?1:-1);l2=m+9*(e1<=e2?1:-1);}
+  $('chart').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Yearly pension by age under Tier 1 and Tier 2 rules">${g}
+   <path class="ln" d="${path(k.p1)}" stroke="var(--t1)"/><path class="ln" d="${path(k.p2)}" stroke="var(--r)"/>
+   <text class="dl" x="${W-Rm+8}" y="${l1+4}">Tier 1</text><text class="dl" x="${W-Rm+8}" y="${l2+4}">Tier 2</text>
+   <line class="xh" id="xh" y1="${T}" y2="${H-B}" style="display:none"/>
+   <rect id="hit" x="${L}" y="${T}" width="${W-L-Rm}" height="${H-T-B}" fill="transparent"/></svg><div class="tip" id="tip"></div>`;
+  const svg=$('chart').querySelector('svg'),tip=$('tip'),xh=$('xh');
+  const mv=ev=>{const bb=svg.getBoundingClientRect(),sx=(ev.clientX-bb.left)*W/bb.width;let a=Math.round(x0+(sx-L)/(W-L-Rm)*(x1-x0));a=Math.max(x0,Math.min(x1,a));
+    xh.setAttribute('x1',X(a));xh.setAttribute('x2',X(a));xh.style.display='';
+    tip.innerHTML=`<b>Age ${a}</b><br><i style="background:var(--t1)"></i>Tier 1: ${usd(k.p1(a))}<br><i style="background:var(--r)"></i>Tier 2: ${usd(k.p2(a))}`;
+    tip.style.display='block';const px=X(a)*bb.width/W;tip.style.left=Math.min(bb.width-tip.offsetWidth,Math.max(0,px+12))+'px';tip.style.top='8px';};
+  svg.addEventListener('pointermove',mv);svg.addEventListener('pointerdown',mv);svg.addEventListener('pointerleave',()=>{tip.style.display='none';xh.style.display='none';});}
+function setSys(s,reset){SYS=s;document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===s));
+  if(reset){$('s0').value=DEF[s].s0;$('ra').value=DEF[s].ra;}drawTab();render();}
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>setSys(b.dataset.s,true)));
+['a0','s0','ra','rt'].forEach(id=>$(id).addEventListener('input',render));['t2m','cpi'].forEach(id=>$(id).addEventListener('change',render));
+setSys(SYS,true);
+
+const BILLS={'104-SB-1937':'Carries the Tier 2 fix in House Amendment 2: pay cap raised to the Social Security wage base, pension based on the best 6 of the last 10 years, full pension at 62 with the maximum or 65 with 20 years, and a 3% yearly increase. Also changes how the state pays down pension debt. Backed by the We Are One Illinois coalition, including the IFT.','104-HB-4673':'Rep. Kifowit\'s 2026 version of the same Tier 2 fix and pension funding plan.'};
+const D=s=>{if(!s)return '';return new Date(s+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});};
+fetch('data/watch_status.json?v='+Math.floor(Date.now()/36e5)).then(r=>r.ok?r.json():null).catch(()=>null).then(w=>{const by={};for(const b of (w&&w.b)||[])by[b.k]=b;
+  const ks=Object.keys(BILLS);$('wcount').textContent='('+ks.length+')';if(w&&w.checked)$('wchecked').textContent=' · last checked '+D(w.checked);
+  $('watchlist').innerHTML=ks.map(k=>{const b=by[k],txt=BILLS[k],[ga,t,n]=k.split('-'),url=b?b.url:`https://www.ilga.gov/Legislation/BillStatus?DocNum=${n}&GAID=${ga-86}&DocTypeID=${t}`;
+    return `<div class="bill"><h3><a href="${esc(url)}" target="_blank" rel="noopener">${t} ${n}</a>${b&&b.title?` <span class="note" style="font-weight:400">${esc(b.title)}</span>`:''}</h3>${b?`<span class="stage">${esc(b.stage)}</span>${b.pa?` <a href="${esc(b.pa_url)}" target="_blank" rel="noopener">Read Public Act ${esc(b.pa)} ↗</a>`:''}${b.deadline?`<p class="note">${esc(b.deadline)}</p>`:''}`:''}<p>${esc(txt)}</p>${b?`<p class="note">Latest action: ${esc(D(b.last[0]))} · ${esc(b.last[1])} · ${esc(b.last[2])}. House sponsors: ${esc(b.house||'none listed')}${b.senate?' · Senate sponsors: '+esc(b.senate):''}</p>`:''}</div>`;}).join('')+'<p class="note" style="margin:10px 0 0">Bills from the 2025–26 General Assembly that have not passed by its end in January 2027 must be filed again in the new General Assembly.</p>';});
+})();
+</script>
+</body>
+</html>
