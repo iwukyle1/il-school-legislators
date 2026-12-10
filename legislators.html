@@ -129,6 +129,7 @@ details{margin-top:8px;font-size:14px;color:var(--mute)}summary{cursor:pointer;m
 .gapbar i{position:absolute;inset:0 auto 0 0;border-radius:5px}
 .gapbar b{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink)}
 .adq{display:inline-block;min-width:3.6em;text-align:center;font-size:12px;font-weight:800;padding:2px 6px;border-radius:6px;color:#111}
+.adq small{display:block;font-size:9px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;line-height:1.2;white-space:nowrap}
 .stats{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0 0 16px;font-size:15px}
 .stats b{font-size:20px;font-weight:800;margin-right:4px}
 #ebfl path{stroke:var(--halo);stroke-width:.5;fill-rule:evenodd;pointer-events:none}
@@ -297,7 +298,7 @@ function showMeta(){$('meta').innerHTML=`Data updated ${esc(fdl(META.updated))} 
 const money=n=>(n<0?'−':'')+'$'+(Math.abs(n)>=1e9?(Math.abs(n)/1e9).toFixed(2)+'B':Math.abs(n)>=1e6?(Math.abs(n)/1e6).toFixed(1)+'M':Math.abs(n)>=1e3?Math.round(Math.abs(n)/1e3)+'K':Math.round(Math.abs(n)));
 const BK=[[0.6,'#8c2318'],[0.7,'#d0492f'],[0.8,'#ee8a3c'],[0.9,'#f5c94f'],[1,'#c9dd8b'],[9,'#4c9a68']];const acol=p=>BK.find(b=>p<b[0])[1];
 const ebfOf=id=>EBF[id]?{e:EBF[id],part:false}:EBFP[id]&&EBF[EBFP[id]]?{e:EBF[EBFP[id]],part:true,pid:EBFP[id]}:null;
-const adqChip=p=>`<span class="adq" style="background:${acol(p)};${p<0.7?'color:#fff':''}">${Math.round(p*100)}%</span>`;
+const adqChip=p=>`<span class="adq" title="EBF funding level: ${Math.round(p*100)}% of the adequacy target (${FY})" aria-label="EBF funding level ${Math.round(p*100)}%" style="background:${acol(p)};${p<0.7?'color:#fff':''}"><small>EBF funding</small>${Math.round(p*100)}%</span>`;
 let CH={H:{geo:[],rep:{}},S:{geo:[],rep:{}}},SCH=[],SBY={},LD={H:{},S:{}},full=null,vb=null,marks=[],raf=0,chamber='H',tfilter='',cur=null,curSD=null,sortKey='in';
 
 const setVB=v=>{vb=v;svg.setAttribute('viewBox',v.join(' '));if(!raf)raf=requestAnimationFrame(relabel);};
