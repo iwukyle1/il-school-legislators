@@ -48,7 +48,7 @@ td.n{white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}
 .bill h3{font-size:16px;margin:0}.bill p{margin:4px 0;font-size:14px}
 .stage{display:inline-block;margin:4px 0;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:700;background:var(--bg);border:1px solid var(--line)}
 .src{font-size:13px;color:var(--mute);padding-left:18px}.src li{margin:4px 0}
-details.card summary{cursor:pointer;font-size:18px;font-weight:700;list-style-position:outside}details.card summary span{font-weight:400;color:var(--mute);font-size:15px}
+details.card summary{cursor:pointer;font-size:22px;font-weight:700;list-style-position:outside}details.card summary span{font-weight:400;color:var(--mute);font-size:15px}
 details.card[open] summary{margin-bottom:6px}
 .credit{font-size:14px;margin:30px 0 0;padding-top:12px;border-top:1px solid var(--line)}
 </style>
@@ -99,10 +99,7 @@ details.card[open] summary{margin-bottom:6px}
   <p class="note">The estimates cover different groups of workers and different years, so they compare sizes, not exact totals. The college and university share is included only in the first row. ISBE counted only workers now paid below the minimum.</p>
 </div>
 
-<h2>Bills that would help</h2>
-<div class="card" id="bills"><p class="note">Loading the latest status from ilga.gov…</p></div>
-
-<details class="card" id="watchbox"><summary>Bills we're watching <span id="wcount"></span></summary><p class="note" style="margin:0 0 4px">Every bill on the site's watch list, checked on ilga.gov every night<span id="wchecked"></span>.</p><div id="watchlist"></div></details>
+<details class="card" id="watchbox" style="margin-top:34px"><summary>Bills that would help PSRPs <span id="wcount"></span></summary><p class="note" style="margin:0 0 4px">Bills that would raise support staff pay or let them collect unemployment in the summer, checked on ilga.gov every night<span id="wchecked"></span>.</p><div id="watchlist"></div></details>
 
 <h2>Sources</h2>
 <ul class="src">
@@ -143,11 +140,9 @@ $('pw').addEventListener('input',()=>{PW=+$('pw').value;render();});
 const BILLS={'104-HB-4416':'The Unemployment Equity Act: lets school and college support staff collect unemployment benefits when school is out. IFT, IEA, AFSCME, SEIU and the Illinois AFL-CIO support it; school boards want the state to pay for it.','104-HB-4688':'Would phase in a minimum hourly wage for school support staff: $20 in 2027–28, $21 in 2028–29 and $22 in 2029–30, then rising with inflation. Bipartisan.','104-HB-3523':'Would set a minimum hourly wage for school and public university support staff: $20 in 2026–27, $21 in 2027–28 and $22 in 2028–29, then rising with inflation.'};
 const D=s=>{if(!s)return '';return new Date(s+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});};
 fetch('data/watch_status.json?v='+Math.floor(Date.now()/36e5)).then(r=>r.ok?r.json():null).catch(()=>null).then(w=>{const by={};for(const b of (w&&w.b)||[])by[b.k]=b;
-  if(w&&w.b&&w.b.length){$('wcount').textContent='('+w.b.length+')';$('wchecked').textContent=' · last checked '+D(w.checked);
-    $('watchlist').innerHTML=w.b.map(b=>`<div class="bill"><h3><a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.bill)}</a> <span class="note" style="font-weight:400">${esc(b.title)}</span></h3><span class="stage">${esc(b.stage)}</span>${b.pa?` <a href="${esc(b.pa_url)}" target="_blank" rel="noopener">Read Public Act ${esc(b.pa)} ↗</a>`:''}${b.deadline?`<p class="note">${esc(b.deadline)}</p>`:''}${b.note?`<p>${esc(b.note)}</p>`:''}<p class="note">Latest action: ${esc(D(b.last[0]))} · ${esc(b.last[1])} · ${esc(b.last[2])}. House sponsors: ${esc(b.house||'none listed')}${b.senate?' · Senate sponsors: '+esc(b.senate):''}</p></div>`).join('');}
-  else $('watchbox').hidden=true;
-  $('bills').innerHTML=Object.entries(BILLS).map(([k,txt])=>{const b=by[k],[ga,t,n]=k.split('-'),url=b?b.url:`https://www.ilga.gov/Legislation/BillStatus?DocNum=${n}&GAID=${ga-86}&DocTypeID=${t}`;
-    return `<div class="bill"><h3><a href="${esc(url)}" target="_blank" rel="noopener">${t} ${n}</a>${b&&b.title?` <span class="note" style="font-weight:400">${esc(b.title)}</span>`:''}</h3>${b?`<span class="stage">${esc(b.stage)}</span>`:''}<p>${esc(txt)}</p>${b?`<p class="note">Latest action: ${esc(D(b.last[0]))} · ${esc(b.last[1])} · ${esc(b.last[2])}. Sponsors: ${esc(b.house||'none listed')}${b.senate?' · Senate: '+esc(b.senate):''}</p>`:''}</div>`;}).join('')+'<p class="note" style="margin:10px 0 0">Bills from the 2025–26 General Assembly that have not passed by its end in January 2027 must be filed again in the new General Assembly.</p>';});
+  const ks=Object.keys(BILLS);$('wcount').textContent='('+ks.length+')';if(w&&w.checked)$('wchecked').textContent=' · last checked '+D(w.checked);
+  $('watchlist').innerHTML=ks.map(k=>{const b=by[k],txt=BILLS[k],[ga,t,n]=k.split('-'),url=b?b.url:`https://www.ilga.gov/Legislation/BillStatus?DocNum=${n}&GAID=${ga-86}&DocTypeID=${t}`;
+    return `<div class="bill"><h3><a href="${esc(url)}" target="_blank" rel="noopener">${t} ${n}</a>${b&&b.title?` <span class="note" style="font-weight:400">${esc(b.title)}</span>`:''}</h3>${b?`<span class="stage">${esc(b.stage)}</span>${b.pa?` <a href="${esc(b.pa_url)}" target="_blank" rel="noopener">Read Public Act ${esc(b.pa)} ↗</a>`:''}${b.deadline?`<p class="note">${esc(b.deadline)}</p>`:''}`:''}<p>${esc(txt)}</p>${b?`<p class="note">Latest action: ${esc(D(b.last[0]))} · ${esc(b.last[1])} · ${esc(b.last[2])}. House sponsors: ${esc(b.house||'none listed')}${b.senate?' · Senate sponsors: '+esc(b.senate):''}</p>`:''}</div>`;}).join('')+'<p class="note" style="margin:10px 0 0">Bills from the 2025–26 General Assembly that have not passed by its end in January 2027 must be filed again in the new General Assembly.</p>';});
 })();
 </script>
 </body>
