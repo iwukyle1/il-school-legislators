@@ -46,7 +46,7 @@ def parse_status(page):
     heads = list(re.finditer(r">\s*Actions\s*</(?:h5|span)>", page))
     tail = page[heads[-1].end():] if heads else ""
     acts = []
-    for row in re.findall(r"<tr[^>]*>(.*?)</tr>", tail, re.S | re.I):
+    for row in re.split(r"</tr>", tail, flags=re.I):          # older pages leave out the opening <tr>
         cells = [text(c) for c in re.findall(r"<td[^>]*>(.*?)</td>", row, re.S | re.I)]
         if len(cells) >= 3 and re.match(r"\d{1,2}/\d{1,2}/\d{4}$", cells[0]):
             acts.append([iso(cells[0]), cells[1], cells[2]])
@@ -98,7 +98,8 @@ def stage(acts, pa):
     if passed:
         return f"Passed the {passed[-1][1]} on {nice(passed[-1][0])}", ""
     if acts:
-        return f"In the {acts[-1][1]}", ""
+        m = re.search(r"(?i)referred to (.+)$", acts[-1][2])
+        return (f"In the {acts[-1][1]} {m.group(1)}" if m else f"In the {acts[-1][1]}"), ""
     return "", ""
 
 
