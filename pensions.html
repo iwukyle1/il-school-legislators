@@ -69,6 +69,15 @@ select{width:100%;font:16px "Public Sans",sans-serif;height:44px;padding:0 10px;
 .stage{display:inline-block;margin:4px 0;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:700;background:var(--bg);border:1px solid var(--line)}
 .src{font-size:13px;color:var(--mute);padding-left:18px}.src li{margin:4px 0}
 details summary{cursor:pointer;font-weight:600;min-height:32px}
+.ex{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
+@media (max-width:620px){.ex{grid-template-columns:1fr}}
+.exc{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.45}
+.exc h4{margin:0 0 6px;font-size:15px}.exc p{margin:4px 0}.exc .r{color:var(--r);font-weight:700}.exc .t{color:var(--t1);font-weight:700}
+.exc .bot{margin-top:8px;padding-top:6px;border-top:1px solid var(--line);font-weight:700}
+h3.sh{font-size:18px;margin:22px 0 4px}
+.cta{border:2px solid var(--ink);border-radius:14px;padding:18px 20px;margin:12px 0;background:var(--bg)}
+.cta ol{margin:6px 0 0;padding-left:22px}.cta li{margin:9px 0}
+.cta .btn{display:inline-flex;align-items:center;min-height:44px;padding:10px 16px;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:700;font-size:15px;text-decoration:none;margin:12px 8px 0 0}
 .credit{font-size:14px;margin:30px 0 0;padding-top:12px;border-top:1px solid var(--line)}
 </style>
 </head>
@@ -117,12 +126,68 @@ details summary{cursor:pointer;font-weight:600;min-height:32px}
   <p class="note" id="cnote"></p>
 </div>
 
+<h2>Real examples</h2>
+<p class="sub" style="margin:0 0 6px">Each example uses the calculator above: teachers in TRS unless noted, steady raises, 2.5% inflation, and pensions counted through age 85. They are estimates for comparison, not official benefit statements.</p>
+
+<h3 class="sh">Second-career teachers and staff</h3>
+<p style="margin:0 0 6px;max-width:70ch">Illinois is recruiting career changers to fill shortages. Tier 2 treats them worst of all: they can never build enough years to retire before 67, Tier 2 takes 10 years to earn any pension instead of 5, and inflation increases don't start until 67. Each example starts at $55,000 with 3% raises.</p>
+<div class="ex">
+  <div class="exc"><h4>Starts teaching at 55, teaches 7 years to 62</h4>
+    <p><span class="t">Tier 1:</span> about $9,700 a year for life, starting at 62.</p>
+    <p><span class="r">Tier 2:</span> no pension at all, only a refund of their own contributions. To get any pension they must teach until 65, then wait until 67 or take a 12% cut for life.</p>
+    <p class="bot">Seven years in the classroom, and no pension.</p></div>
+  <div class="exc"><h4>Starts at 50, teaches 10 years to 60</h4>
+    <p><span class="t">Tier 1:</span> $15,111 a year, starting at 60.</p>
+    <p><span class="r">Tier 2:</span> nothing for 7 years, then $14,269 at 67, still based on their age-60 salary. Or $9,988 at 62 after a 30% cut for life.</p>
+    <p class="bot">Through 85: $583,000 vs. $302,000 (52%).</p></div>
+  <div class="exc"><h4>Starts at 45, teaches 20 years to 65</h4>
+    <p><span class="t">Tier 1:</span> $40,617 a year, starting at 65.</p>
+    <p><span class="r">Tier 2:</span> waits 2 more years for $38,352, or takes $33,750 at 65 after a 12% cut.</p>
+    <p class="bot">Through 85: $1.16 million vs. $811,000.</p></div>
+  <div class="exc"><h4>Starts at 40, teaches 22 years to 62</h4>
+    <p><span class="t">Tier 1:</span> $47,399 a year, starting at 62.</p>
+    <p><span class="r">Tier 2:</span> $44,756 at 67, or $31,329 at 62 after a 30% cut.</p>
+    <p class="bot">Through 85: $1.63 million vs. $946,000 (58%).</p></div>
+  <div class="exc"><h4>Support staff (IMRF): starts at 45 at $30,000, works to 62</h4>
+    <p><span class="t">Tier 1:</span> $12,450 a year at 62.</p>
+    <p><span class="r">Tier 2:</span> $11,865 at 67, or $8,305 at 62 after a 30% cut.</p>
+    <p class="bot">Through 85: $402,000 vs. $251,000.</p></div>
+</div>
+
+<h3 class="sh">Same pay, smaller pension</h3>
+<div class="ex">
+  <div class="exc"><h4>A full career: hired at 25 at $50,000, leaves at 60 after 35 years</h4>
+    <p>Final salary about $137,000. Both teachers paid 9% of every paycheck for 35 years.</p>
+    <p><span class="t">Tier 1:</span> based on $130,743 (best 4 years): $98,057 a year at 60, growing to $205,309 by 85.</p>
+    <p><span class="r">Tier 2:</span> based on $123,453 (best 8 years): $92,590 a year at 67, or $64,813 at 62. By 85: $113,422.</p>
+    <p class="bot">Through 85: $3.78 million vs. $1.96 million (52%).</p></div>
+  <div class="exc"><h4>Top of a suburban salary schedule: $150,000 a year</h4>
+    <p><span class="t">Tier 1:</span> all $150,000 counts. Maximum pension about $112,500.</p>
+    <p><span class="r">Tier 2:</span> only $129,192 counts (2026 cap). Maximum pension about $96,900, and not until 67.</p>
+    <p class="bot">$15,600 a year less at the same salary, using 2026 figures.</p></div>
+  <div class="exc"><h4>A $100,000 average at the end of 35 years</h4>
+    <p><span class="t">Tier 1:</span> 75% of the best 4 years: about $75,000 a year at 60.</p>
+    <p><span class="r">Tier 2:</span> the best-8-year average is about 5% lower: about $71,000 a year, not until 67. Starting at 62 cuts it to about $50,000 for life.</p>
+    <p class="bot">Seven years of waiting, or $25,000 a year less.</p></div>
+  <div class="exc"><h4>The same $50,000 pension, 25 years later</h4>
+    <p><span class="t">Tier 1:</span> 3% compounded raises: about $101,600.</p>
+    <p><span class="r">Tier 2:</span> half of inflation, not compounded (1.25% at 2.5% inflation): about $65,000.</p>
+    <p class="bot">The Tier 2 retiree's buying power shrinks every year.</p></div>
+  <div class="exc"><h4>Support staff (IMRF): hired at 25 at $30,000, leaves at 60</h4>
+    <p>Final pay about $69,000.</p>
+    <p><span class="t">Tier 1:</span> $43,524 a year at 60, plus a yearly 13th payment.</p>
+    <p><span class="r">Tier 2:</span> nothing for 7 years, then $41,477 at 67, and no 13th payment.</p>
+    <p class="bot">Through 85: $1.56 million vs. $877,000 (56%), before counting the 13th payment.</p></div>
+</div>
+
 <h2>Why Tier 2 is unfair</h2>
 <div class="card">
 <ol class="pts">
   <li><b>Tier 2 teachers pay more than their own pensions cost.</b> The state's own pension analysts put the cost of the benefits Tier 2 teachers earn each year at about <b>7.8% of their pay</b>. Tier 2 teachers pay <b>9%</b>. The extra goes toward the debt the state ran up before most of them were hired.</li>
   <li><b>The newest employees carry the cut.</b> The Illinois Constitution protects pensions already promised, so Tier 2 could only take benefits away from people not yet hired. A teacher hired in 2011 and one hired in 2010 do the same work side by side, and one of them will retire with far less.</li>
-  <li><b>It may not even meet the federal minimum.</b> Teachers in TRS don't pay into Social Security or earn it from teaching, so federal law requires their pension to be at least as good as Social Security. Tier 2 counts pay only up to <b>$129,192</b> (2026), while Social Security counts pay up to <b>$184,500</b>. That gap is known as the "safe harbor" problem. If the plan falls short, the state and school districts could face costly lawsuits.</li>
+  <li><b>The state's own actuary says Tier 2 fails the federal test.</b> Teachers in TRS don't pay into Social Security or earn it from teaching, so federal law requires their pension to be at least as good as Social Security. In 2023, the actuary hired by the General Assembly's pension commission found that the Tier 1 formula passes the federal "safe harbor" test and the Tier 2 formula for TRS does not. Unless the law changes, each Tier 2 retiree may have to be checked one by one, and if their pension falls short, the state and school districts would owe the difference.</li>
+  <li><b>The state is already setting money aside for it.</b> The FY 2026 state budget created a Social Security Wage Base Reserve Fund and put $75 million in it, to cover raising the Tier 2 pay cap if federal rules require it. The governor has proposed tying the cap to Social Security's.</li>
+  <li><b>The pay cap started equal to Social Security's and fell far behind.</b> In 2011, Tier 2 counted pay up to $106,800, the same limit Social Security used. By 2026, Social Security counts pay up to <b>$184,500</b>, but Tier 2 counts only <b>$129,192</b>, about 70% as much, because the Tier 2 cap grows by only half of inflation.</li>
   <li><b>It falls further behind every year.</b> The Tier 2 pay cap and the yearly increase both grow by only half of inflation (never more than 3%). Tier 1's 3% increases are compounded. With 2.5% inflation, a $50,000 Tier 2 pension grows to about $65,000 after 25 years, while a $50,000 Tier 1 pension grows to over $100,000.</li>
   <li><b>Lawmakers have already fixed part of it for others.</b> In 2025 the General Assembly improved Tier 2 for police officers and firefighters, letting their pay cap grow with full inflation. Teachers and school support staff are still waiting.</li>
 </ol>
@@ -140,6 +205,20 @@ details summary{cursor:pointer;font-weight:600;min-height:32px}
   <li><b>Leaving early costs Tier 2 members more.</b> A teacher who leaves at 55 can't collect a full Tier 2 pension for 12 years, and it stays frozen at their old salary until then. Tier 2 teachers have to work about 26 years before their pension is worth more than what they paid in, so many who leave earlier get back less than they put in.</li>
   <li><b>The shortage isn't over.</b> Illinois schools still reported about 1,300 unfilled teacher positions and 1,079 unfilled special education teacher positions in 2025–26. Support staff in IMRF face the same age-67 rule on top of school-year-only pay.</li>
 </ol>
+</div>
+
+<h2>What legislators can do</h2>
+<div class="cta">
+  <p style="margin:0;font-size:17px"><b>Tier 2 is now the pension for most of the people who teach Illinois's children, drive their buses and serve their lunches. It charges them more than their own pensions cost, fails the federal safe harbor test, and is pushing people out of the profession. Lawmakers created it, and lawmakers can fix it.</b></p>
+  <ol>
+    <li><b>Sponsor and vote for a Tier 2 fix in the new General Assembly.</b> SB 1937 and HB 4673 expire when the 104th General Assembly ends in January 2027. Sign on as a sponsor when the fix is filed again in the 105th, and ask leadership to call it for a vote.</li>
+    <li><b>Fix the federal problem now.</b> Raise the Tier 2 pay cap to the Social Security wage base, as the governor has proposed, so no school district is left owing retirees the difference.</li>
+    <li><b>Give teachers and staff a fair retirement age.</b> Let people who have earned the maximum pension, or who have 20 or more years, retire before 67 without a permanent cut.</li>
+    <li><b>Protect retirees from inflation.</b> Replace the half-of-inflation increase with a steady 3%, as lawmakers have proposed.</li>
+    <li><b>Treat school employees like police and firefighters.</b> Lawmakers improved Tier 2 for them in 2025. Teachers and school support staff deserve the same.</li>
+    <li><b>Stop charging Tier 2 members more than their pensions cost.</b> They pay 9% of every paycheck for benefits that cost about 7.8%.</li>
+  </ol>
+  <a class="btn" href="legislators.html">Find your legislators →</a><a class="btn" href="index.html" style="background:var(--bg);color:var(--ink)!important;border:1px solid var(--line)">Look up a school district →</a>
 </div>
 
 <h2>What lawmakers have proposed</h2>
@@ -161,6 +240,7 @@ details summary{cursor:pointer;font-weight:600;min-height:32px}
   <li>2026 Tier 2 pay cap of $129,192.26: <a href="https://www.imrf.org/en/members/tier-2-regular-plan/your-contributions" target="_blank" rel="noopener">IMRF</a> and <a href="https://cgfa.ilga.gov/Upload/104HB4673.pdf" target="_blank" rel="noopener">CGFA pension impact note on HB 4673</a>, which also describes the proposed changes and costs.</li>
   <li>Tier 2 normal cost of 7.8% of pay (FY 2026): Commission on Government Forecasting and Accountability, <a href="https://cgfa.ilga.gov/Upload/FY%202024%20Financial%20Condition%20of%20the%20State%20Retirement%20Systems.pdf" target="_blank" rel="noopener">Financial Condition of the State Retirement Systems, FY 2024</a>, Table 9.</li>
   <li>Safe harbor and the $184,500 Social Security wage base: <a href="https://reason.org/commentary/illinois-social-security-safe-harbor-compliance-blank-check-tier-2-benefit-expansion/" target="_blank" rel="noopener">Reason Foundation</a>; <a href="https://capitolnewsillinois.com/news/pritzker-sticking-to-proposal-to-fully-fund-pensions/" target="_blank" rel="noopener">Capitol News Illinois</a>.</li>
+  <li>Safe harbor test: <a href="https://cgfa.ilga.gov/Upload/Impact%20of%20Potential%20Tier%202%20Benefit%20Formula%20Change%20Needed%20for%20FICA%20Exemption%20June2023.pdf" target="_blank" rel="noopener">Segal report for CGFA, June 2023</a>; Social Security Wage Base Reserve Fund: <a href="https://cgfa.ilga.gov/Upload/104HB1075%20SA4%20-%20BIMP.pdf" target="_blank" rel="noopener">CGFA note on the FY 2026 Budget Implementation Act</a>; 2011 cap of $106,800: <a href="https://ctpf.org/post/tier-2-consumer-price-index-salary-caps" target="_blank" rel="noopener">CTPF history of Tier 2 salary caps</a>.</li>
   <li>Police and firefighter Tier 2 cap change (Public Act 104-0065): <a href="https://cgfa.ilga.gov/Upload/104HB4384.pdf" target="_blank" rel="noopener">CGFA note on HB 4384</a>.</li>
   <li>Recruitment and retention: Illinois Economic Policy Institute and University of Illinois PMCR, <a href="https://lep.illinois.edu/wp-content/uploads/2026/04/ILEPI-PMCR-Reforming-Tier-2-Pensions-FINAL.pdf" target="_blank" rel="noopener">Reforming Tier 2 Pensions in Illinois</a> (Manzo and Bruno, April 2026), which cites the ISBE/IARSS educator shortage survey, the 2024 IEA teacher survey and retirement ages in other states; University of Illinois IGPA, <a href="https://www.uis.edu/news/uis-professor-beverly-bunch-examines-proposed-reforms-illinois-tier-2-pension-plans" target="_blank" rel="noopener">Analysis of Proposals to Revise Tier 2 Pension Plans</a> (Bunch, 2025); <a href="https://www.edweek.org/leadership/ill-pension-woes-destabilizing-teaching-profession-analysis-says/2016/02" target="_blank" rel="noopener">Education Week on the Bellwether analysis</a> (26 years to break even); ISBE, <a href="https://www.isbe.net/Documents/Unfilled-Teaching-Positions-IL.pdf" target="_blank" rel="noopener">Unfilled Teaching Positions in Illinois</a> (June 2026).</li>
   <li>Committee vote, union support and the governor's response: <a href="https://capitolnewsillinois.com/news/tier-2-pension-reform-bill-moves-forward-but-pritzker-says-theres-a-lot-more-work-to-do/" target="_blank" rel="noopener">Capitol News Illinois</a>; <a href="https://capitolfax.com/2025/10/30/pritzker-on-tier-2-pension-bill-whole-lot-more-work-that-needs-to-be-done/" target="_blank" rel="noopener">Capitol Fax</a>; <a href="https://www.iasb.com/advocacy/legislative-issues/end-of-session-report" target="_blank" rel="noopener">IASB 2026 end-of-session report</a>.</li>
