@@ -98,8 +98,9 @@ def stage(acts, pa):
     if passed:
         return f"Passed the {passed[-1][1]} on {nice(passed[-1][0])}", ""
     if acts:
-        m = re.search(r"(?i)referred to (.+)$", acts[-1][2])
-        return (f"In the {acts[-1][1]} {m.group(1)}" if m else f"In the {acts[-1][1]}"), ""
+        ref = [(c, re.search(r"(?i)referred to (.+)$", a)) for d, c, a in acts]
+        ref = [(c, m.group(1)) for c, m in ref if m]
+        return (f"In the {ref[-1][0]} {ref[-1][1]}" if ref else f"In the {acts[-1][1]}"), ""
     return "", ""
 
 
@@ -116,7 +117,7 @@ def update_watch(meta, dry, H):
         ga, t, n = int(m.group(1)), m.group(2), int(m.group(3))
         bill = f"{t} {n}"
         try:
-            s = parse_status(H.get(FTP.format(ga=ga, t=t, n=n)).text)
+            s = parse_status(H.get(FTP.format(ga=ga, t=t, n=n)).content.decode("utf-8", "replace"))
             if not s["actions"]:
                 raise RuntimeError("no actions found on the status page")
         except Exception as e:
