@@ -180,6 +180,26 @@ details{margin-top:8px;font-size:14px;color:var(--mute)}summary{cursor:pointer;m
 #pbox img{display:block;width:100%;max-height:75vh;object-fit:contain;border-radius:10px;background:var(--card)}
 #pbox p{margin:10px 2px 2px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700}
 #pbox button{font:inherit;font-weight:600;padding:8px 14px;min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.fsec{margin:18px 0 4px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.fsec h3{margin:0 0 6px}.fsec .meta{margin:0 0 10px}
+.fsl{display:block;font-weight:600;font-size:15px;margin:8px 0 4px}.fsl b{font-size:18px}
+.fsec input[type=range]{width:100%;accent-color:var(--ink);height:32px}
+.fsr{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:-4px}
+.fhead{font-size:15px;line-height:1.5;margin:12px 0}.fhead b{white-space:nowrap}
+.ftab{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0}.ftab th,.ftab td{text-align:left;padding:6px 4px;border-top:1px solid var(--line);vertical-align:top}.ftab th{font-weight:600;color:var(--mute);font-size:12px}.ftab td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.ftab th.n{text-align:right}
+.fwrap{max-height:320px;overflow:auto;border-bottom:1px solid var(--line)}
+.fsec details{font-size:13px;margin-top:10px}.fsec summary{cursor:pointer;color:var(--mute);font-weight:600}.fsec details p{margin:6px 0;line-height:1.45}
+.fprint{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.fprint input{flex:1 1 220px;min-height:40px;font:inherit;font-size:14px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+#printsheet{display:none}
+@media print{body>*:not(#printsheet){display:none!important}#printsheet{display:block!important;color:#000;background:#fff;font:10.5pt/1.35 "Public Sans",Arial,sans-serif}
+@page{size:letter;margin:0.5in}
+#printsheet h1{font-size:19pt;margin:0;line-height:1.15}#printsheet .ps-top{display:flex;gap:14px;align-items:center;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:10px}
+#printsheet .ps-top img{width:62px;height:76px;object-fit:cover;border-radius:6px}#printsheet .ps-sub{margin:2px 0 0;font-size:11pt}
+#printsheet .ps-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0 12px}#printsheet .ps-stats div{border:1px solid #999;border-radius:6px;padding:6px 8px;font-size:9pt}#printsheet .ps-stats b{display:block;font-size:15pt}
+#printsheet h2{font-size:12.5pt;margin:12px 0 4px}#printsheet p{margin:4px 0}
+#printsheet table{width:100%;border-collapse:collapse;font-size:9pt;margin-top:4px}#printsheet th,#printsheet td{border-bottom:1px solid #bbb;padding:3px 4px;text-align:left}#printsheet td.n,#printsheet th.n{text-align:right}
+#printsheet .ps-ask{border:2px solid #000;border-radius:6px;padding:8px 10px;margin:12px 0;font-size:11.5pt}
+#printsheet .ps-foot{font-size:8pt;color:#333;margin-top:10px;border-top:1px solid #999;padding-top:6px}}
 </style>
 <style>
 /* legislator view additions */
@@ -364,6 +384,66 @@ function staffRows(sd){const s=stOf(sd.id);if(!s)return '';
 const gr=sd=>{const f=v=>v==='PK'?'Pre-K':v==='KG'?'K':String(+v||v);return f(sd.lo)+'–'+f(sd.hi);};
 function fallbackCopy(t){const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(_){}ta.remove();}
 
+/* ---------- funding timeline: when do this district's schools reach 90% of adequacy? ---------- */
+let FSIM=null,FX=700;
+function fsAlloc(T,R,X){const n=T.length,p=new Float64Array(n);for(let i=0;i<n;i++)p[i]=R[i]/T[i];
+  const f=r=>{let s=0;for(let i=0;i<n;i++)if(p[i]<r)s+=.3*(r*T[i]-R[i]);return s;};
+  let r=.9;if(f(.9)>.5*X){let lo=0,hi=.9;for(let j=0;j<45;j++){const m=(lo+hi)/2;if(f(m)<.5*X)lo=m;else hi=m;}r=(lo+hi)/2;}
+  const a=new Float64Array(n),g=new Float64Array(n);let s1=0,G=0,w3=0,w4=0;
+  for(let i=0;i<n;i++)if(p[i]<r){a[i]=.3*(r*T[i]-R[i]);s1+=a[i];}
+  for(let i=0;i<n;i++)if(p[i]<.9){g[i]=Math.max(0,.9*T[i]-R[i]-a[i]);G+=g[i];}else if(p[i]<1)w3+=T[i];else w4+=T[i];
+  const q=G?Math.min(1,(.99*X-s1)/G):0;
+  for(let i=0;i<n;i++){a[i]+=g[i]*q;if(p[i]>=.9&&p[i]<1)a[i]+=.009*X*T[i]/w3;else if(p[i]>=1)a[i]+=.001*X*T[i]/w4;}
+  return a;}
+function fsInit(){if(FSIM)return FSIM;const E=[...new Map(Object.values(EBF).map(e=>[e[0],e])).values()];
+  const T=E.map(e=>e[4]),R0=E.map(e=>e[5]),act=E.map(e=>e[9]||0),N=act.reduce((a,b)=>a+b,0);
+  const m=fsAlloc(T,R0,N),k=Array.from(m,(v,i)=>v>1000?Math.min(3,Math.max(1/3,act[i]/v)):1);
+  return FSIM={T,R0,N,k,idx:new Map(E.map((e,i)=>[e[0],i])),cache:{}};}
+function fsRun(X){const S=fsInit();if(S.cache[X])return S.cache[X];const n=S.T.length,TX=Math.max(0,X*1e6-50e6)*S.N/300e6;
+  const R=Float64Array.from(S.R0),yr=new Int16Array(n).fill(-1),first=new Float64Array(n);
+  for(let i=0;i<n;i++)if(R[i]/S.T[i]>=.9)yr[i]=0;
+  for(let y=1;y<=40;y++){const m=fsAlloc(S.T,R,TX);let s=0;for(let i=0;i<n;i++){m[i]*=S.k[i];s+=m[i];}const f=s?TX/s:0;let left=0;
+    for(let i=0;i<n;i++){const v=m[i]*f;if(y===1)first[i]=v;R[i]+=v;if(yr[i]<0){if(R[i]/S.T[i]>=.8999)yr[i]=y;else left++;}}
+    if(!left)break;}
+  return S.cache[X]={yr,first};}
+const fsFY=y=>y<0?'after FY 2067':y===0?'already there':'FY '+(2027+y);
+function fsLeg(L,X){const S=fsInit(),A=fsRun(350),B=fsRun(X),rows=[],seen=new Set();let m350=0,mX=0;
+  for(const o of L.sds){const x=o.x;if(!x)continue;const i=S.idx.get(x.e[0]);if(i==null)continue;
+    const base=x.part&&SBY[x.pid]?SBY[x.pid].pop+o.sd.pop:o.sd.pop,w=o.p/base;m350+=A.first[i]*w;mX+=B.first[i]*w;
+    if(!L.main.includes(o)||seen.has(x.e[0]))continue;seen.add(x.e[0]);rows.push({o,e:x.e,a:A.yr[i],b:B.yr[i]});}
+  const low=rows.filter(r=>r.e[6]<0.9).sort((p,q)=>p.e[6]-q.e[6]);
+  const last=k=>low.some(r=>r[k]<0)?-1:Math.max(0,...low.map(r=>r[k]));
+  return {rows,low,m350,mX,la:last('a'),lb:last('b')};}
+const fsM=x=>'$'+(x>=1000?(x/1000).toFixed(x%1000?2:1).replace(/\.?0+$/,'')+' billion':x+' million');
+function fsHead(F,X){const n=F.low.length;if(!n)return `<p class="fhead">All of these school districts are already at or above 90% of adequacy. At ${fsM(350)} a year they would get an estimated <b>${money(F.m350)}</b> in new state money next year; at ${fsM(X)}, <b>${money(F.mX)}</b>.</p>`;
+  const yrs=(a,b)=>a<0||b<0?'':a-b>0?` — <b>${a-b} year${a-b>1?'s':''} sooner</b>`:'';
+  return `<p class="fhead">At <b>${fsM(350)} a year</b> — the minimum the 2017 law calls for, and this year's increase — the last of the <b>${n}</b> school district${n>1?'s':''} here below 90% of adequacy gets there in <b>${fsFY(F.la)}</b>.${X>350?` At <b>${fsM(X)} a year</b>, that happens in <b>${fsFY(F.lb)}</b>${yrs(F.la,F.lb)}.`:''}</p>
+  <div class="tiles"><div class="tile"><b>${money(F.m350)}</b>est. new state money next year for the schools serving this district's residents, at ${fsM(350)}</div>${X>350?`<div class="tile"><b style="color:var(--g,inherit)">${money(F.mX)}</b>at ${fsM(X)} a year · <b style="display:inline;font-size:inherit">+${money(F.mX-F.m350)}</b></div>`:''}</div>`;}
+function fsTable(F,X){if(!F.low.length)return '';return `<div class="fwrap"><table class="ftab"><thead><tr><th>School district below 90%</th><th class="n">Adequacy now</th><th class="n">Reaches 90% at ${fsM(350)}/yr</th>${X>350?`<th class="n">At ${fsM(X)}/yr</th>`:''}</tr></thead><tbody>${F.low.map(r=>`<tr><td>${esc(r.o.sd.name)}</td><td class="n">${(r.e[6]*100).toFixed(1)}%</td><td class="n">${fsFY(r.a)}</td>${X>350?`<td class="n"><b>${fsFY(r.b)}</b></td>`:''}</tr>`).join('')}</tbody></table></div>`;}
+function fsSection(){return `<section class="fsec" id="fsec"><h3>When will these schools be adequately funded?</h3>
+  <p class="meta">Estimated from ISBE's ${FY} Evidence-Based Funding numbers. Move the slider to see what a bigger yearly increase would do.</p>
+  <label class="fsl" for="fx">Yearly increase in Evidence-Based Funding: <b id="fxv"></b></label>
+  <input type="range" id="fx" min="350" max="1500" step="50" value="${FX}" aria-describedby="fxv"><div class="fsr"><span>$350M (today)</span><span>$1.5B</span></div>
+  <div id="fout"></div>
+  <div class="fprint"><input id="fnote" type="text" maxlength="160" placeholder="Optional note for the printout, e.g. your name and union local" aria-label="Note to include on the printout"><button class="cp" id="fprintb">Print one-page summary</button></div>
+  <details><summary>How this estimate works</summary><p>Each year's new money is divided the way the Evidence-Based Funding law does it: half to the furthest-behind districts (Tier 1) and almost all the rest to every district below 90% of adequacy (Tier 2), in proportion to how far each is from its target. The new money becomes part of each district's base the next year. About $50 million of each year's increase goes to Property Tax Relief Grants first, as it does now. Checked against ISBE's actual ${FY} allocations, it matches each district's new money closely.</p>
+  <p>Like ISBE's own estimate of how long full funding will take, it holds each district's ${FY} adequacy target and local resources constant. Costs rise every year — the statewide gap grew by $1.05 billion in FY 2027 — so real timelines are likely longer. "New state money" for this legislative district counts each school district's new money in proportion to how many of its residents live here.</p></details></section>`;}
+function fsRender(c,n){const L=LD[c][n],out=$('fout');if(!L||!out)return;$('fxv').textContent=fsM(FX)+' a year';const F=fsLeg(L,FX);out.innerHTML=fsHead(F,FX)+fsTable(F,FX);}
+function fsBind(c,n){const s=$('fx');if(!s)return;let raf=0;s.addEventListener('input',()=>{FX=+s.value;cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>fsRender(c,n));});
+  $('fprintb').addEventListener('click',()=>fsPrint(c,n));fsRender(c,n);}
+function fsPrint(c,n){const L=LD[c][n],r=CH[c].rep[n],F=fsLeg(L,FX),X=FX;let ps=$('printsheet');if(!ps){ps=document.createElement('div');ps.id='printsheet';document.body.appendChild(ps);}
+  const note=($('fnote')||{}).value||'';const top=F.low.slice().sort((p,q)=>q.o.p-p.o.p).slice(0,14).sort((p,q)=>p.e[6]-q.e[6]);
+  const title=c==='H'?'Rep.':'Sen.';const url=location.origin+location.pathname+'#'+c+'-'+n;
+  ps.innerHTML=`<div class="ps-top">${r.ct&&r.ct.ph?`<img src="${esc(r.ct.ph)}" alt="">`:''}<div><h1>School funding in Illinois ${CHN[c]} District ${n}</h1><p class="ps-sub">${title} ${esc(r.name)} (${PARTY[r.p]}) · ${fmt(L.pop)} residents · ${new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}</p></div></div>
+  <div class="ps-stats"><div><b>${L.main.length}</b>school districts serve this district's residents</div><div><b>${L.adq!=null?(L.adq*100).toFixed(1)+'%':'—'}</b>average adequacy of residents' schools (${FY})</div><div><b>${L.b90} of ${L.nE}</b>school districts below 90% of adequacy</div><div><b>${money(L.gap)}</b>estimated share of the statewide adequacy gap</div></div>
+  <h2>When will these schools be adequately funded?</h2>
+  ${F.low.length?`<p>At <b>${fsM(350)} a year</b>, this year's increase and the minimum in the 2017 law, the last of the ${F.low.length} school districts here below 90% of adequacy gets there in <b>${fsFY(F.la)}</b>.${X>350?` At <b>${fsM(X)} a year</b> it happens in <b>${fsFY(F.lb)}</b>.`:''}</p>`:'<p>All of these school districts are at or above 90% of adequacy.</p>'}
+  <p>New state money next year for the schools serving this district's residents: <b>${money(F.m350)}</b> at ${fsM(350)} a year${X>350?`; <b>${money(F.mX)}</b> at ${fsM(X)} a year (+${money(F.mX-F.m350)})`:''}.</p>
+  ${top.length?`<table><thead><tr><th>School district</th><th class="n">Adequacy now</th><th class="n">Residents here</th><th class="n">90% at ${fsM(350)}/yr</th>${X>350?`<th class="n">At ${fsM(X)}/yr</th>`:''}</tr></thead><tbody>${top.map(t=>`<tr><td>${esc(t.o.sd.name)}</td><td class="n">${(t.e[6]*100).toFixed(1)}%</td><td class="n">${fmt(t.o.p)}</td><td class="n">${fsFY(t.a)}</td>${X>350?`<td class="n">${fsFY(t.b)}</td>`:''}</tr>`).join('')}</tbody></table>${F.low.length>top.length?`<p style="font-size:9pt">${F.low.length-top.length} more school district${F.low.length-top.length>1?'s':''} below 90% are listed on the website.</p>`:''}`:''}
+  <div class="ps-ask"><b>The ask:</b> ${X>350?`Increase Evidence-Based Funding by ${fsM(X)} a year, not just the ${fsM(350)} minimum, so the schools in ${CHN[c]} District ${n} reach adequate funding years sooner.`:`Increase Evidence-Based Funding by more than the ${fsM(350)} minimum each year so the schools in ${CHN[c]} District ${n} reach adequate funding sooner.`}</div>
+  ${note?`<p>${esc(note)}</p>`:''}
+  <p class="ps-foot">Sources: Illinois State Board of Education, ${FY} Evidence-Based Funding full calculation; 2020 Census. Timelines are estimates that divide each year's increase the way the EBF law does and hold ${FY} adequacy targets constant; rising costs would make them longer. Details and every school district: ${esc(url)}</p>`;
+  window.print();}
 /* ---------- legislative district → school districts ---------- */
 function buildLD(){
   for(const c of ['H','S','C'])LD[c]={};
@@ -432,14 +512,14 @@ function showLeg(){if(cur.c==='C'){showLegC();return;}
     <div class="tile"><b>${L.b90} of ${L.nE}</b>districts below 90% of adequacy · ${pctf(L.low)} of residents</div>
     <div class="tile"><b style="color:var(--r)">${money(L.gap)}</b>estimated share of the adequacy gap</div>
   </div>
-  <p class="meta" style="margin:4px 0 0">${fmt(L.pop)} residents (2020 Census)</p>
+  <p class="meta" style="margin:4px 0 0">${fmt(L.pop)} residents (2020 Census)</p>${Object.keys(EBF).length?fsSection():''}
   <h3>School districts in this district <small>${tfilter?TYPE[tfilter].toLowerCase()+' only':'all types'}</small></h3>
   <div class="tools"><select id="sortk" aria-label="Sort school districts"><option value="in">Most residents here first</option><option value="adq">Lowest adequacy first</option><option value="gap">Largest gap share first</option><option value="name">A–Z</option></select>
   <button class="cp" id="copytab">Copy table</button><button class="cp" id="csv">Download CSV</button></div>
   <div id="sdwrap">${sdListHTML()}</div>${cpsSection(c,n)}
   <a class="photo" href="${esc(r.url)}" target="_blank" rel="noopener">${r.url.includes('ilga.gov')?'See official photo &amp; profile on ilga.gov':r.photo?'See photo &amp; profile on Ballotpedia':'Profile on Ballotpedia (no photo posted yet)'} ↗</a>${ctFull(r)}
   <div class="vsec" id="vsec"><h3>Education &amp; labor votes</h3><p class="meta">Loading voting record…</p></div>`;
-  $('sortk').value=sortKey;
+  $('sortk').value=sortKey;fsBind(c,n);
   loadVotes().then(()=>renderVotes(c,n)).catch(()=>{const b=$('vsec');if(b)b.innerHTML='<p class="meta">The voting record could not load.</p>';});
 }
 function selectLeg(c,n,zoom=true){if(!CH[c].rep[n])return;
