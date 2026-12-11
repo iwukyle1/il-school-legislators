@@ -53,8 +53,21 @@ td.n{white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}
 .src{font-size:13px;color:var(--mute);padding-left:18px}.src li{margin:4px 0}
 details.card summary{cursor:pointer;font-size:22px;font-weight:700;list-style-position:outside}details.card summary span{font-weight:400;color:var(--mute);font-size:15px}
 details.card[open] summary{margin-bottom:6px}
+.who{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}@media (max-width:720px){.who{grid-template-columns:1fr}}
+.who .cta{margin:0}.who h3{margin:0 0 4px;font-size:19px}.who .kick{margin:0;font-size:14px;color:var(--mute)}
 .credit{font-size:14px;margin:30px 0 0;padding-top:12px;border-top:1px solid var(--line)}
 </style>
+<script>
+(function(){const q=new URLSearchParams(location.search);if(q.get('for')!=='district')return;
+  const sd=(q.get('sd')||'').replace(/[^0-9A-Za-z]/g,'');document.documentElement.classList.add('fd');
+  document.addEventListener('DOMContentLoaded',()=>{const L=document.getElementById('forleg'),D=document.getElementById('fordist'),b=document.querySelector('a.back');
+    if(L)L.hidden=true;if(D)D.hidden=false;
+    document.querySelectorAll('[data-dq]').forEach(a=>{a.href=a.getAttribute('data-dq')+(a.getAttribute('data-dq').includes('?')?'&':'?')+'for=district&sd='+sd;});
+    if(b){b.href='index.html'+(sd?'#sd-'+sd:'');b.textContent='← Back to the school district';}
+    if(!sd)return;fetch('data/ebf.json').then(r=>r.ok?r.json():null).then(j=>{if(!j)return;const e=j.d[sd]||j.d[j.p&&j.p[sd]];if(!e)return;
+      const nm=String(e[1]).toLowerCase().replace(/\b([a-z])/g,m=>m.toUpperCase()).replace(/\bComm\b/g,'Community').replace(/\bSch\b/g,'School').replace(/\bDist\b/g,'District').replace(/\bCusd\b/g,'CUSD').replace(/\bSd\b/g,'SD');
+      if(b)b.textContent='← Back to '+nm;document.querySelectorAll('.sdname').forEach(x=>x.textContent=nm);}).catch(()=>{});});})();
+</script>
 </head>
 <body>
 <main class="wrap">
@@ -102,6 +115,7 @@ details.card[open] summary{margin-bottom:6px}
   <p class="note">The estimates cover different groups of workers and different years, so they compare sizes, not exact totals. The college and university share is included only in the first row. ISBE counted only workers now paid below the minimum.</p>
 </div>
 
+<div id="forleg">
 <h2>What legislators should do for school support staff</h2>
 <div class="cta">
   <p style="margin:0;font-size:17px"><b>To members of the Illinois General Assembly:</b> the paraprofessionals, secretaries, custodians, cafeteria workers and bus drivers in the schools you represent can work full time all school year and still fall short of a living wage, then go without a paycheck every summer. Here is what you can do in the 105th General Assembly.</p>
@@ -115,6 +129,36 @@ details.card[open] summary{margin-bottom:6px}
     <li><b>Hear from support staff.</b> Meet with the paraprofessionals, bus drivers, custodians and cafeteria workers in the school districts you represent. Ask what they earn, how many hours they get, and how they get through the summer.</li>
   </ol>
   <a class="btn" href="legislators.html">See the school districts you represent →</a><a class="btn" href="pensions.html?s=imrf" style="background:var(--bg);color:var(--ink);border:1px solid var(--line)">Tier 1 vs. Tier 2 for support staff →</a>
+</div>
+</div>
+<div id="fordist" hidden>
+<h2>What you can do</h2>
+<p class="sub" style="margin:0">For the support staff in <b class="sdname">this school district</b>, and the people who work beside them.</p>
+<div class="who">
+<div class="cta">
+  <h3>Union members</h3><p class="kick">Support staff, teachers and everyone in your local</p>
+  <ol>
+    <li><b>Check your own pay.</b> Set the slider above to your hourly rate and hours. Share the result with coworkers, so everyone knows how far below a living wage the pay falls.</li>
+    <li><b>Bring it to the bargaining table.</b> Use the living wage for your county to argue for higher starting pay, more paid hours, full-time positions with benefits, paid summer work, and an option to spread pay over 12 months.</li>
+    <li><b>Speak at a school board meeting.</b> Tell the board what support staff earn, how many hours they get and how they get through the summer. Teachers standing with support staff make the message stronger.</li>
+    <li><b>File witness slips.</b> When the support staff minimum wage, the Unemployment Equity Act (summer unemployment) or full Evidence-Based Funding gets a committee hearing, file a slip as a proponent on <a href="https://www.ilga.gov" target="_blank" rel="noopener">ilga.gov</a>. It takes about two minutes and lawmakers count them.</li>
+    <li><b>Contact your state representative and senator.</b> Ask them to sponsor a state-paid minimum wage for support staff and summer unemployment. The school district page lists everyone who represents this district.</li>
+    <li><b>Organize.</b> Get the support staff who aren't members to join the local, and get involved with your union's legislative and political action work.</li>
+  </ol>
+  <a class="btn" data-dq="pensions.html?s=imrf" href="pensions.html?s=imrf" style="background:var(--bg);color:var(--ink);border:1px solid var(--line)">Tier 1 vs. Tier 2 for support staff →</a>
+</div>
+<div class="cta">
+  <h3>School administrators</h3><p class="kick">Superintendents, business managers, principals and board members</p>
+  <ol>
+    <li><b>Know what your support staff earn.</b> Compare the salary schedule with the living wage for your county above, and look at how many positions are part time or unfilled.</li>
+    <li><b>Offer summer work and 12-month pay.</b> Give support staff paid summer work, such as summer school, building cleaning, transportation, food programs and records, and offer to spread school-year pay over 12 months so the paycheck doesn't stop in June.</li>
+    <li><b>Raise starting pay as funding grows.</b> Put part of each year's Evidence-Based Funding increase toward support staff pay and hours, and work with the union on hiring and keeping paraprofessionals, bus drivers, custodians and food service staff.</li>
+    <li><b>File witness slips on two bills.</b> When they get a committee hearing, file a slip as a proponent on <a href="https://www.ilga.gov" target="_blank" rel="noopener">ilga.gov</a> for full Evidence-Based Funding, and for a minimum wage for support staff that the state pays for.</li>
+    <li><b>Push for state funding if summer unemployment passes.</b> If the Unemployment Equity Act becomes law, ask your legislators, IASB and IASA to have the state cover the cost, so it doesn't come out of school budgets.</li>
+  </ol>
+  <a class="btn" data-dq="pensions.html" href="pensions.html" style="background:var(--bg);color:var(--ink);border:1px solid var(--line)">Tier 1 vs. Tier 2 →</a>
+</div>
+</div>
 </div>
 
 <details class="card" id="watchbox" style="margin-top:34px"><summary>Bills that would help PSRPs <span id="wcount"></span></summary><p class="note" style="margin:0 0 4px">Bills that would raise support staff pay or let them collect unemployment in the summer, checked on ilga.gov every night<span id="wchecked"></span>.</p><div id="watchlist"></div></details>
