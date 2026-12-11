@@ -36,6 +36,10 @@ h2{font-size:22px;line-height:1.2;margin:34px 0 8px}
 .tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;border:1px solid var(--line);margin-right:6px;vertical-align:2px}
 .tag.bi{border-color:var(--sch);color:var(--sch)}
 .il{font-size:14px;padding-top:6px;margin-top:8px;border-top:1px solid var(--line)}
+.live{margin-top:10px;display:grid;gap:8px}
+.lv{font-size:14px;line-height:1.45;padding:8px 10px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
+.lv .stage{display:inline-block;margin:0 0 2px 6px;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid var(--line);background:var(--bg)}
+.lv .stage.exp{border-color:var(--r);color:var(--r)}
 .cta{border:2px solid var(--ink);border-radius:14px;padding:18px 20px;margin:12px 0;background:var(--bg)}
 .cta ol{margin:8px 0 0;padding-left:22px}.cta li{margin:9px 0}
 .btn{display:inline-flex;align-items:center;min-height:44px;padding:10px 16px;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:700;font-size:15px;text-decoration:none;margin:12px 8px 0 0}
@@ -71,9 +75,9 @@ h2{font-size:22px;line-height:1.2;margin:34px 0 8px}
 </div>
 
 <h2>Bills in Congress that would help school support staff</h2>
-<p class="sub" style="margin:0 0 4px">All of these were introduced in the 119th Congress (2025–2026). Bills that don't pass by January 3, 2027 must be introduced again in the 120th Congress, and cosponsors must sign on again.</p>
+<p class="sub" style="margin:0 0 4px">All of these were introduced in the 119th Congress (2025–2026). Bills that don't pass by January 3, 2027 must be introduced again in the 120th Congress, and cosponsors must sign on again. Each bill's status, cosponsors and Illinois cosponsors are checked every night from congress.gov data<span id="fchecked"></span>.</p>
 
-<div class="bill">
+<div class="bill" data-k="119-HRES-297,119-SRES-158">
   <h3>Paraprofessionals and Education Support Staff Bill of Rights</h3>
   <p class="num"><span class="tag">Resolution</span>H.Res. 297 (Rep. Jahana Hayes) · S.Res. 158 (Sen. Ed Markey) · introduced April 7, 2025</p>
   <p>States that support staff should have:</p>
@@ -84,10 +88,11 @@ h2{font-size:22px;line-height:1.2;margin:34px 0 8px}
     <li>safe, healthy and fully staffed workplaces;</li>
     <li>year-round job security and chances to grow.</li>
   </ul>
-  <p>Backed by the AFT, NEA, SEIU, AFSCME and disability and education groups. The House version has more than 50 cosponsors.</p>
+  <p>Backed by the AFT, NEA, SEIU, AFSCME and disability and education groups.</p>
+  <div class="live"></div>
 </div>
 
-<div class="bill">
+<div class="bill" data-k="119-HR-7032,119-S-2451,119-S-2481">
   <h3>Pay Paraprofessionals and Education Support Staff Act</h3>
   <p class="num"><span class="tag">Bill</span>H.R. 7032 (Rep. Chuy García, Illinois) · S. 2451 (Sen. Ed Markey) · House version introduced January 13, 2026</p>
   <ul>
@@ -95,10 +100,11 @@ h2{font-size:22px;line-height:1.2;margin:34px 0 8px}
     <li>Provides <b>$25 billion</b> in federal money in the first year, shared among states like Title I funds, with at least 98% passed through to school districts and extra help for high-poverty districts.</li>
     <li>Gives states four years to reach the floor, and covers contracted staff too.</li>
   </ul>
-  <p class="il"><b>Illinois:</b> led by Rep. García (IL-4), with Reps. Danny Davis (IL-7), Raja Krishnamoorthi (IL-8) and Nikki Budzinski (IL-13) as original cosponsors. The same pay floor is also part of the Senate's Pay Teachers Act (S. 2481).</p>
+  <p>Led in the House by Illinois Rep. Chuy García. The same pay floor is also part of the Senate's Pay Teachers Act (S. 2481).</p>
+  <div class="live"></div>
 </div>
 
-<div class="bill">
+<div class="bill" data-k="119-HR-5476,119-S-2330">
   <h3>Preparing and Retaining All (PARA) Educators Act</h3>
   <p class="num"><span class="tag bi">Bipartisan</span>H.R. 5476 (Reps. Lucy McBath and Brian Fitzpatrick) · S. 2330 (Sen. Ed Markey) · 2025</p>
   <ul>
@@ -106,10 +112,10 @@ h2{font-size:22px;line-height:1.2;margin:34px 0 8px}
     <li>Grants can raise wages, improve working conditions, and pay for training, credentials and a path into teaching.</li>
     <li>Puts high-need rural and urban districts first.</li>
   </ul>
-  <p class="il"><b>Illinois:</b> Rep. Eric Sorensen (IL-17) is an original cosponsor.</p>
+  <div class="live"></div>
 </div>
 
-<div class="bill">
+<div class="bill" data-k="119-HR-2598,119-S-1277">
   <h3>IDEA Full Funding Act</h3>
   <p class="num"><span class="tag bi">Bipartisan</span>H.R. 2598 (Reps. Jared Huffman and Glenn Thompson) · S. 1277 (Sen. Chris Van Hollen) · introduced April 3, 2025</p>
   <ul>
@@ -117,7 +123,7 @@ h2{font-size:22px;line-height:1.2;margin:34px 0 8px}
     <li>The bill puts federal special education funding on a path to the full 40% over 10 years.</li>
     <li>Schools report shortages of special education paraprofessionals. Full funding would let districts hire and pay them without cutting other programs.</li>
   </ul>
-  <p class="il"><b>Illinois:</b> Sen. Dick Durbin is an original cosponsor.</p>
+  <div class="live"></div>
 </div>
 
 <h2>What members of Congress should do</h2>
@@ -142,8 +148,28 @@ h2{font-size:22px;line-height:1.2;margin:34px 0 8px}
   <li>PARA Educators Act: <a href="https://www.govinfo.gov/content/pkg/BILLS-119hr5476ih/html/BILLS-119hr5476ih.htm" target="_blank" rel="noopener">H.R. 5476 text</a>; <a href="https://fitzpatrick.house.gov/2025/9/fitzpatrick-leads-bipartisan-initiative-to-increase-recruitment-and-retainment-of-educators" target="_blank" rel="noopener">Rep. Fitzpatrick announcement</a>; <a href="https://www.markey.senate.gov/news/press-releases/07/17/2025/senator-markey-introduces-legislation-to-support-recruitment-and-retention-of-paraeducators-in-schools" target="_blank" rel="noopener">Sen. Markey announcement</a>.</li>
   <li>IDEA Full Funding Act: <a href="https://www.govinfo.gov/app/details/BILLS-119s1277is" target="_blank" rel="noopener">S. 1277</a>; <a href="https://www.govinfo.gov/app/details/BILLS-119hr2598ih" target="_blank" rel="noopener">H.R. 2598</a>; <a href="https://www.bluntrochester.senate.gov/news/press-releases/coons-blunt-rochester-join-in-introducing-bill-to-fully-fund-special-education/" target="_blank" rel="noopener">funding level (Congressional Research Service figure)</a>.</li>
 </ul>
-<p class="note">Cosponsor lists change. Check congress.gov for the latest list and status of each bill.</p>
+<p class="note">Bill status and cosponsors come from the official bill status data that congress.gov publishes on govinfo.gov, checked every night. Each bill number links to its congress.gov page.</p>
 <p class="credit">Created and maintained by <b>Kyle Stern</b>, President of West Suburban Teachers Union, Local 571. Thanks to <b>Troy Swanson</b> and <b>Nick Christen</b> for their help with ideas for this site, and to <b>Elaine Bernal</b> for giving me a problem to solve.</p>
 </main>
+<script>
+(function(){
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const D=s=>{if(!s)return '';return new Date(s+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});};
+const PN={D:'Democrats',R:'Republicans',I:'independents',ID:'independents'};
+fetch('data/fed_status.json?v='+Math.floor(Date.now()/36e5)).then(r=>r.ok?r.json():null).catch(()=>null).then(w=>{
+  if(!w||!w.b)return;const by={};for(const b of w.b)by[b.k]=b;
+  if(w.checked)document.getElementById('fchecked').textContent=' (last checked '+D(w.checked)+')';
+  document.querySelectorAll('.bill[data-k]').forEach(card=>{
+    const html=card.dataset.k.split(',').map(k=>by[k]).filter(Boolean).map(b=>{
+      const ps=Object.entries(b.parties||{}).sort((a,c)=>c[1]-a[1]).map(([p,n])=>n+' '+(n===1?(PN[p]||p).replace(/s$/,''):(PN[p]||p))).join(', ');
+      const exp=/^Expired/.test(b.stage);
+      return `<div class="lv"><b><a href="${esc(b.url)}" target="_blank" rel="noopener">${esc(b.bill)}</a></b><span class="stage${exp?' exp':''}">${esc(b.stage)}</span>
+        <br>Sponsor: ${esc(b.sponsor)} · ${b.cos} cosponsor${b.cos===1?'':'s'}${ps?' ('+esc(ps)+')':''}
+        <br><b>Illinois cosponsors:</b> ${b.il&&b.il.length?esc(b.il.join(', ')):'none yet'}
+        <br><span class="note">Latest action: ${esc(D(b.last[0]))} · ${esc(b.last[1])}</span></div>`;}).join('');
+    const box=card.querySelector('.live');if(box)box.innerHTML=html;});
+});
+})();
+</script>
 </body>
 </html>
