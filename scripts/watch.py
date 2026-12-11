@@ -174,7 +174,8 @@ def fed_member(it):
     dist = g("district")
     name = " ".join(x for x in (g("firstName"), g("middleName"), g("lastName")) if x) or g("fullName")
     where = f"{g('party')}-{g('state')}" + (f"-{dist}" if dist else "")
-    return {"name": f"{'Rep.' if dist else 'Sen.'} {name} ({where})", "party": g("party"), "state": g("state")}
+    return {"name": f"{'Rep.' if dist else 'Sen.'} {name} ({where})", "party": g("party"), "state": g("state"),
+            "bg": g("bioguideId"), "orig": g("isOriginalCosponsor").lower() == "true"}
 
 
 def parse_fed(xml):
@@ -185,12 +186,13 @@ def parse_fed(xml):
     la = b.find("latestAction")
     last = [(la.findtext("actionDate") or "").strip(), re.sub(r"\s+", " ", (la.findtext("text") or "")).strip()] if la is not None else ["", ""]
     sp = b.find("sponsors/item")
-    sponsor = fed_member(sp)["name"] if sp is not None else ""
+    spm = fed_member(sp) if sp is not None else None
+    sponsor = spm["name"] if spm else ""
     cos = [fed_member(it) for it in b.findall("cosponsors/item") if not (it.findtext("sponsorshipWithdrawnDate") or "").strip()]
     acts = [((a.findtext("actionDate") or "").strip(), re.sub(r"\s+", " ", (a.findtext("text") or "")).strip())
             for a in b.findall("actions/item")]
     acts.sort(key=lambda a: a[0])
-    return {"title": title, "last": last, "sponsor": sponsor, "cos": cos, "acts": acts,
+    return {"title": title, "last": last, "sponsor": sponsor, "spm": spm, "cos": cos, "acts": acts,
             "introduced": (b.findtext("introducedDate") or "").strip()}
 
 
@@ -243,7 +245,9 @@ def update_fed(meta, dry, H):
         rec = {"k": k, "bill": bill, "congress": c, "title": s["title"], "note": note,
                "url": FED_PAGE.format(c=c, kind=FED_KIND[t], n=n), "sponsor": s["sponsor"],
                "introduced": s["introduced"], "last": s["last"], "stage": fed_stage(s["acts"], s["last"], c, now_c),
-               "cos": len(s["cos"]), "parties": parties, "il": [x["name"] for x in s["cos"] if x["state"] == "IL"]}
+               "cos": len(s["cos"]), "parties": parties, "il": [x["name"] for x in s["cos"] if x["state"] == "IL"],
+               "ilm": ([[s["spm"]["bg"], "Sponsor"]] if s["spm"] and s["spm"]["state"] == "IL" and s["spm"]["bg"] else [])
+                      + [[x["bg"], "Original co-sponsor" if x["orig"] else "Co-sponsor"] for x in s["cos"] if x["state"] == "IL" and x["bg"]]}
         prev = old.get(k)
         if not prev:
             changes.append(f"now tracking {bill}: {rec['stage']}")
