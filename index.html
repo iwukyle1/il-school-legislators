@@ -421,12 +421,12 @@ const usd=n=>'$'+Math.round(n).toLocaleString('en-US');
 function lwLoad(){return LWP||(LWP=fetch('data/living_wage.json?v='+Math.floor(Date.now()/36e5)).then(r=>r.ok?r.json():null).then(j=>{if(j){LWD={j,by:{}};for(const f in j.c)LWD.by[lwKey(j.c[f][0])]=j.c[f];}return LWD;}).catch(()=>null));}
 function psCounties(list){const w={};let t=0;for(const [cty,p] of list){const k=lwKey(cty);if(!LWD.by[k])continue;w[k]=(w[k]||0)+p;t+=p;}
   return Object.entries(w).sort((a,b)=>b[1]-a[1]).map(([k,p])=>[LWD.by[k],t?p/t:0]);}
-function psHTML(cs,legDistrict){if(!cs.length)return '';const [c,share]=cs[0];const lw1=c[1]*2080,y=22*PSH,pct=Math.round(y/lw1*100);
+function psHTML(cs,legDistrict,sdId){const dq=sdId?'for=district&sd='+encodeURIComponent(sdId):'';if(!cs.length)return '';const [c,share]=cs[0];const lw1=c[1]*2080,y=22*PSH,pct=Math.round(y/lw1*100);
   return `<section class="fsec" id="psec"><h3>Do you care about support staff at public schools?</h3>
   <p class="fhead" style="margin:6px 0 10px">In ${esc(c[0])} County a single adult needs <b>$${c[1].toFixed(2)} an hour</b> year-round to earn a living wage (${usd(lw1)} a year). A paraprofessional, custodian or bus driver paid $22 an hour for the school year earns <b>${usd(y)}</b>, just <b>${pct}%</b> of that.</p>
-  <a style="display:inline-flex;align-items:center;min-height:44px;padding:10px 16px;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:700;font-size:15px;text-decoration:none" href="psrp.html?county=${encodeURIComponent(c[0])}">What support staff earn, and what it would cost to fix →</a><br><a style="display:inline-flex;align-items:center;min-height:44px;margin-top:8px;padding:10px 16px;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:700;font-size:15px;text-decoration:none" href="pensions.html">Tier 1 vs. Tier 2: an unfair pension that drives teachers and staff away →</a></section>`;}
+  <a style="display:inline-flex;align-items:center;min-height:44px;padding:10px 16px;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:700;font-size:15px;text-decoration:none" href="psrp.html?county=${encodeURIComponent(c[0])}${dq?'&'+dq:''}">What support staff earn, and what it would cost to fix →</a><br><a style="display:inline-flex;align-items:center;min-height:44px;margin-top:8px;padding:10px 16px;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:700;font-size:15px;text-decoration:none" href="pensions.html${dq?'?'+dq:''}">Tier 1 vs. Tier 2: an unfair pension that drives teachers and staff away →</a></section>`;}
 function psBind(){}
-function psSD(id){const el=$('psrp');if(!el)return;lwLoad().then(D=>{const x=ebfOf(id);if(!D||!x||!$('psrp'))return;$('psrp').innerHTML=psHTML(psCounties([[x.e[2],1]]),false);psBind();});}
+function psSD(id){const el=$('psrp');if(!el)return;lwLoad().then(D=>{const x=ebfOf(id);if(!D||!x||!$('psrp'))return;$('psrp').innerHTML=psHTML(psCounties([[x.e[2],1]]),false,id);psBind();});}
 /* legislator card (from map click or list) */
 function showLeg(c,n,extra=''){if(c==='C'){showCong('C'+n,extra);return;}
   const r=CH[c].rep[n];if(!r)return;const d=CH[c].geo[n-1];
