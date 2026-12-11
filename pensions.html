@@ -78,8 +78,21 @@ h3.sh{font-size:18px;margin:22px 0 4px}
 .cta{border:2px solid var(--ink);border-radius:14px;padding:18px 20px;margin:12px 0;background:var(--bg)}
 .cta ol{margin:6px 0 0;padding-left:22px}.cta li{margin:9px 0}
 .cta .btn{display:inline-flex;align-items:center;min-height:44px;padding:10px 16px;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:700;font-size:15px;text-decoration:none;margin:12px 8px 0 0}
+.who{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}@media (max-width:720px){.who{grid-template-columns:1fr}}
+.who .cta{margin:0}.who h3{margin:0 0 4px;font-size:19px}.who .kick{margin:0;font-size:14px;color:var(--mute)}
 .credit{font-size:14px;margin:30px 0 0;padding-top:12px;border-top:1px solid var(--line)}
 </style>
+<script>
+(function(){const q=new URLSearchParams(location.search);if(q.get('for')!=='district')return;
+  const sd=(q.get('sd')||'').replace(/[^0-9A-Za-z]/g,'');document.documentElement.classList.add('fd');
+  document.addEventListener('DOMContentLoaded',()=>{const L=document.getElementById('forleg'),D=document.getElementById('fordist'),b=document.querySelector('a.back');
+    if(L)L.hidden=true;if(D)D.hidden=false;
+    document.querySelectorAll('[data-dq]').forEach(a=>{a.href=a.getAttribute('data-dq')+(a.getAttribute('data-dq').includes('?')?'&':'?')+'for=district&sd='+sd;});
+    if(b){b.href='index.html'+(sd?'#sd-'+sd:'');b.textContent='← Back to the school district';}
+    if(!sd)return;fetch('data/ebf.json').then(r=>r.ok?r.json():null).then(j=>{if(!j)return;const e=j.d[sd]||j.d[j.p&&j.p[sd]];if(!e)return;
+      const nm=String(e[1]).toLowerCase().replace(/\b([a-z])/g,m=>m.toUpperCase()).replace(/\bComm\b/g,'Community').replace(/\bSch\b/g,'School').replace(/\bDist\b/g,'District').replace(/\bCusd\b/g,'CUSD').replace(/\bSd\b/g,'SD');
+      if(b)b.textContent='← Back to '+nm;document.querySelectorAll('.sdname').forEach(x=>x.textContent=nm);}).catch(()=>{});});})();
+</script>
 </head>
 <body>
 <main class="wrap">
@@ -207,6 +220,7 @@ h3.sh{font-size:18px;margin:22px 0 4px}
 </ol>
 </div>
 
+<div id="forleg">
 <h2>What legislators should do</h2>
 <div class="cta">
   <p style="margin:0;font-size:17px"><b>To members of the Illinois General Assembly:</b> Tier 2 is now the pension for most of the teachers, paraprofessionals, bus drivers and cafeteria workers in the schools you represent. It charges them more than their own pensions cost, fails the federal safe harbor test, and is driving people out of the profession. The General Assembly created Tier 2 in 2010, and only the General Assembly can fix it. Here is what to do in the 105th General Assembly.</p>
@@ -226,6 +240,33 @@ h3.sh{font-size:18px;margin:22px 0 4px}
     <li><b>Hear from the people affected.</b> Meet with Tier 2 teachers and support staff in the school districts you represent. Ask them how many years they have left before 67, and whether they plan to stay.</li>
   </ol>
   <a class="btn" href="legislators.html">See the school districts you represent →</a>
+</div>
+</div>
+<div id="fordist" hidden>
+<h2>What you can do</h2>
+<p class="sub" style="margin:0">For the teachers and support staff in <b class="sdname">this school district</b>.</p>
+<div class="who">
+<div class="cta">
+  <h3>Union members</h3><p class="kick">Teachers, support staff and everyone in your local</p>
+  <ol>
+    <li><b>Know your tier.</b> If you first joined TRS or IMRF on or after January 1, 2011, you are in Tier 2. Try the calculator above with your own age and salary, and get an official estimate from TRS or IMRF.</li>
+    <li><b>Talk with coworkers in both tiers.</b> Tier 1 members work beside Tier 2 members and pay the same share of every paycheck. A fix for Tier 2 needs everyone pushing for it.</li>
+    <li><b>File witness slips.</b> When the Tier 2 fix (SB 1937 and HB 4673, to be filed again in 2027) gets a committee hearing, file a slip as a proponent on <a href="https://www.ilga.gov" target="_blank" rel="noopener">ilga.gov</a>.</li>
+    <li><b>Contact your state representative and senator.</b> Ask them to sponsor the Tier 2 fix. Tell them how many years you have left before 67 and whether you plan to stay. The school district page lists everyone who represents this district.</li>
+    <li><b>Get involved with your union's legislative work.</b> The IFT and the We Are One Illinois coalition are pushing the fix. Lobby days and phone banks are where it gets votes.</li>
+  </ol>
+  <a class="btn" data-dq="psrp.html" href="psrp.html" style="background:var(--bg);color:var(--ink);border:1px solid var(--line)">What support staff earn →</a>
+</div>
+<div class="cta">
+  <h3>School administrators</h3><p class="kick">Superintendents, business managers, principals and board members</p>
+  <ol>
+    <li><b>Count the cost to your district.</b> Find out how many of your teachers and support staff are in Tier 2, and ask staff who leave whether the pension was part of the reason.</li>
+    <li><b>Watch the safe harbor risk.</b> If Tier 2 still fails the federal safe harbor test when its members retire, school districts could owe Social Security costs. Raising the pay cap to the Social Security wage base removes that risk.</li>
+    <li><b>File a witness slip for the Tier 2 fix.</b> When it gets a committee hearing, file a slip as a proponent on <a href="https://www.ilga.gov" target="_blank" rel="noopener">ilga.gov</a>, and ask IASB, IASA and the principals' association to support it.</li>
+    <li><b>Help staff plan.</b> Host TRS and IMRF information sessions so new staff understand Tier 2, and make the district's 403(b) and 457 plans easy to join.</li>
+  </ol>
+</div>
+</div>
 </div>
 
 <h2>What lawmakers have proposed</h2>
