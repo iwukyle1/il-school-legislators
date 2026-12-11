@@ -210,7 +210,7 @@ def fed_stage(acts, last, congress, now_congress):
     for d, a in reversed(acts + [tuple(last)]):
         m = re.search(r"(?i)referred to the (.+?)\.?$", a)
         if m:
-            return f"In the {m.group(1)}"
+            return "In the " + re.sub(r"\s*\(.*?\)\s*$", "", m.group(1)).rstrip(".")
     return last[1] or "Introduced"
 
 
