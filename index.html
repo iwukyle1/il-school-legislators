@@ -194,6 +194,7 @@ details{margin-top:8px;font-size:14px;color:var(--mute)}summary{cursor:pointer;m
 .psb{display:flex;flex-direction:column;gap:8px;margin:10px 0 6px}.psr{font-size:13px;line-height:1.3}.psr span{display:flex;justify-content:space-between;gap:8px}.psr b{font-variant-numeric:tabular-nums;white-space:nowrap}
 .psr .bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:3px}.psr .bar i{display:block;height:100%;border-radius:5px}
 .pdef{font-size:13px;line-height:1.45;margin:8px 0 4px;padding:8px 10px;border-left:3px solid var(--line);background:var(--bg);border-radius:0 8px 8px 0}
+.ffl{margin:10px 0 0;font-size:14px;line-height:1.45;padding:8px 10px;border-radius:10px;border:1px solid var(--line)}.ffl:empty{display:none}.ffl a{font-weight:700}.ffy{font-weight:700;color:light-dark(#1f7a4d,#5cc18e)}.ffn{font-weight:700}
 </style>
 </head>
 <body>
@@ -246,6 +247,28 @@ const $=id=>document.getElementById(id);
 const svg=$('map'),g=$('g'),box=$('mapbox'),tip=$('tip'),panel=$('panel'),labels=$('labels');
 const NS='http://www.w3.org/2000/svg';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* ---------- sponsorship of bills to fully fund public schools (live, from the nightly bill checks) ---------- */
+const FFB={st:[['104-HB-5409','HB 5409','requires the state to fully fund the school funding formula'],['104-HB-5845','HB 5845','adds $400 million to school funding this year'],['104-SB-3701','SB 3701','requires the state to fully fund the school funding formula'],['104-SB-4248','SB 4248','adds $400 million to school funding this year']],
+  us:[['119-HR-2598','H.R. 2598','IDEA Full Funding Act'],['119-HR-869','H.R. 869','Keep Our PACT Act: full funding for Title I and special education'],['119-S-1277','S. 1277','IDEA Full Funding Act'],['119-S-343','S. 343','Keep Our PACT Act: full funding for Title I and special education']]};
+let FFP=null;const ffLoad=()=>FFP||(FFP=Promise.all(['watch_status','fed_status'].map(f=>fetch('data/'+f+'.json?v='+Math.floor(Date.now()/36e5)).then(r=>r.ok?r.json():null).catch(()=>null))).then(([w,f])=>{const by={};for(const d of [w,f])for(const b of (d&&d.b)||[])by[b.k]=b;return by;}));
+const ffTok=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/["“”'.,()]/g,' ').split(/\s+/).filter(t=>t&&!/^(jr|sr|ii|iii|iv|rep|sen)$/.test(t));
+const ffSame=(a,b)=>{const x=ffTok(a),y=ffTok(b);if(!x.length||!y.length||x[x.length-1]!==y[y.length-1])return false;const fx=x.slice(0,-1),fy=new Set(y.slice(0,-1));return fx.some(t=>fy.has(t));};
+function ffSponsors(s){s=String(s||'').replace(/^\s*(Rep|Sen)\.\s*/,'');if(!s)return [];const chief=s.split(' - ');const tail=chief.pop();const parts=[];
+  for(const p of tail.split(/, | and /)){if(/^(Jr\.?|Sr\.?|II|III|IV)$/.test(p.trim())&&parts.length)parts[parts.length-1]+=', '+p;else parts.push(p);}
+  const out=chief.map((n,i)=>({n,r:i?'Chief co-sponsor':'Sponsor'}));parts.forEach((n,i)=>out.push({n,r:i===0?(chief.length?'Chief co-sponsor':'Sponsor'):'Co-sponsor'}));return out;}
+function ffTag(c,r){return `<p class="ffl" data-ffc="${c}" data-ffn="${esc(r.name||'')}" data-ffb="${esc(r.bg||'')}"></p>`;}
+function ffFill(){const els=[...document.querySelectorAll('.ffl:not([data-done])')];if(!els.length)return;ffLoad().then(by=>{for(const el of els){if(el.dataset.done)continue;el.dataset.done='1';
+  const c=el.dataset.ffc,name=el.dataset.ffn,bg=el.dataset.ffb,fed=c==='C'||c==='U';
+  const list=(fed?FFB.us:FFB.st).filter(([k])=>fed?(c==='C'?/-HR-/.test(k):/-S-/.test(k)):(c==='H'?/-HB-/.test(k):/-SB-/.test(k)));
+  const hits=[];let known=0;
+  for(const [k,lab,what] of (fed?FFB.us:FFB.st)){const b=by[k];if(!b)continue;known++;let role='';
+    if(fed){if(bg){const m=(b.ilm||[]).find(x=>x[0]===bg);if(m)role=m[1];}}
+    else{for(const s of [...ffSponsors(b.house),...ffSponsors(b.senate)])if(ffSame(s.n,name)){role=s.r;break;}}
+    if(role)hits.push(`${role} of <a href="${esc(b.url)}" target="_blank" rel="noopener">${lab}</a> (${what})`);}
+  if(!known){el.remove();continue;}
+  const lnk=list.filter(([k])=>by[k]).map(([k,lab])=>`<a href="${esc(by[k].url)}" target="_blank" rel="noopener">${lab}</a>`);
+  el.innerHTML=hits.length?`<span class="ffy">✓ Fully funding public schools:</span> ${hits.join('; ')}`:`<span class="ffn">Fully funding public schools:</span> not a sponsor or co-sponsor${lnk.length?' of '+lnk.join(' or '):''} yet`;}});}
+new MutationObserver(()=>ffFill()).observe(document.body,{childList:true,subtree:true});
 const K=Math.cos(40*Math.PI/180);
 const pr=(x,y)=>[x*K,-y];
 const decodeRaw=s=>{const pts=[];let i=0,x=0,y=0;while(i<s.length){for(const k of [0,1]){let r=0,sh=0,b;do{b=s.charCodeAt(i++)-63;r|=(b&31)<<sh;sh+=5}while(b>=32);const v=(r&1)?~(r>>1):(r>>1);if(k===0)x+=v;else y+=v;}pts.push([x/1e4,y/1e4]);}return pts;};
@@ -414,7 +437,7 @@ function showLeg(c,n,extra=''){if(c==='C'){showCong('C'+n,extra);return;}
   const tf=tfilter?schools.filter(o=>o.sd.t===tfilter):schools;
   const st=r.st==='new'?(SEATED()?'First term — elected in 2026':'Newly elected in 2026 — first term'):r.st==='re'?'Re-elected in 2026':r.st==='cur'?'Current member':'Returning — not up for election in 2026';
   panel.innerHTML=`${extra}<p class="kick">Illinois ${c==='H'?'House':'Senate'} · District ${n}</p>
-  <div class="who">${r.ct&&r.ct.ph?`<img class="cph" src="${esc(r.ct.ph)}" alt="Official photo of ${esc(r.name)}" onerror="this.nextElementSibling.style.display='';this.remove()">`:''}<div class="mono" style="background:var(--${r.p.toLowerCase()})${r.ct&&r.ct.ph?';display:none':''}" aria-hidden="true">${esc(mono)}</div><div><p class="nm">${esc(r.name)}</p><p class="meta" style="margin:0">${PARTY[r.p]} · ${st}</p></div></div>
+  <div class="who">${r.ct&&r.ct.ph?`<img class="cph" src="${esc(r.ct.ph)}" alt="Official photo of ${esc(r.name)}" onerror="this.nextElementSibling.style.display='';this.remove()">`:''}<div class="mono" style="background:var(--${r.p.toLowerCase()})${r.ct&&r.ct.ph?';display:none':''}" aria-hidden="true">${esc(mono)}</div><div><p class="nm">${esc(r.name)}</p><p class="meta" style="margin:0">${PARTY[r.p]} · ${st}</p></div></div>${ffTag(c,r)}
   <a class="photo" href="${esc(r.url)}" target="_blank" rel="noopener">${r.url.includes('ilga.gov')?'See official photo &amp; profile on ilga.gov':r.photo?'See photo &amp; profile on Ballotpedia':'Profile on Ballotpedia (no photo posted yet)'} ↗</a>${ctFull(r)}<div class="vsec" id="vsec"><h3>Education &amp; labor votes</h3><p class="meta">Loading voting record…</p></div>
   <h3>School districts served <small>${tf.length}${tfilter?' '+TYPE[tfilter].toLowerCase():''}</small></h3>${legSummary(tf)}
   <ul class="slist">${tf.map(o=>{const x=ebfOf(o.sd.id);return `<li><button data-sd="${o.sd.id}"><span>${esc(o.sd.name)}<small>${pctf(o.f)} of the district's residents</small></span>${x?adqChip(x.e[6]):''}</button></li>`;}).join('')||'<li class="empty" style="padding:10px 0">None of this type.</li>'}</ul>`;
@@ -540,7 +563,7 @@ function congCard(r,extra='',mid=null){
     if(ks.length)kids=`<h3>School districts served <small>${ks.length} · share of each school district's residents</small></h3><ul class="slist">${ks.map(o=>{const x=ebfOf(o.sd.id);return `<li><button data-sd="${o.sd.id}"><span>${esc(o.sd.name)}<small>${pctf(o.f)} of the district's residents</small></span>${x?adqChip(x.e[6]):''}</button></li>`;}).join('')}</ul>`;}
   const links=[r.ct&&r.ct.web?`<a href="${esc(r.ct.web)}" target="_blank" rel="noopener">Official website ↗</a>`:'',r.wiki?`<a href="${esc(r.wiki)}" target="_blank" rel="noopener">Wikipedia ↗</a>`:''].filter(Boolean).join(' · ');
   return `${extra}<p class="kick">${r.c==='U'?'U.S. Senate · Illinois':'U.S. House · Illinois District '+r.n}</p>
-  <div class="who">${r.photo?`<img class="cph" src="${esc(r.photo)}" alt="Official photo of ${esc(r.name)}" loading="lazy" onerror="this.remove()">`:`<div class="mono" style="background:var(--${(r.p||'d').toLowerCase()})" aria-hidden="true">${esc(r.name.split(/\s+/).filter(w=>/^[A-Z]/.test(w)).map(w=>w[0]).slice(0,1).join('')+r.name.split(/\s+/).pop()[0])}</div>`}<div><p class="nm">${esc(r.name)}</p><p class="meta" style="margin:0">${CPN[r.p]||esc(r.p)} · ${cStatus(r)}</p>${links?`<p class="meta" style="margin:4px 0 0">${links}</p>`:''}</div></div>
+  <div class="who">${r.photo?`<img class="cph" src="${esc(r.photo)}" alt="Official photo of ${esc(r.name)}" loading="lazy" onerror="this.remove()">`:`<div class="mono" style="background:var(--${(r.p||'d').toLowerCase()})" aria-hidden="true">${esc(r.name.split(/\s+/).filter(w=>/^[A-Z]/.test(w)).map(w=>w[0]).slice(0,1).join('')+r.name.split(/\s+/).pop()[0])}</div>`}<div><p class="nm">${esc(r.name)}</p><p class="meta" style="margin:0">${CPN[r.p]||esc(r.p)} · ${cStatus(r)}</p>${links?`<p class="meta" style="margin:4px 0 0">${links}</p>`:''}</div></div>${ffTag(r.c,r)}
   ${mid||''}${r.c==='U'?`<p class="meta" style="margin-top:14px">U.S. senators represent all of Illinois — every school district in the state.</p>`:''}
   ${congFull(r)}${kids}
   <div class="vsec" id="cvsec"><h3>Education &amp; labor votes in Congress</h3><p class="meta">Loading voting record…</p></div>`;}
