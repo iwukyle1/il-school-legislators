@@ -143,4 +143,119 @@ def update_watch(meta, dry, H):
         if len(errs) == len(want) and want:
             raise RuntimeError("; ".join(errs))
         meta["errors"].append("watch: could not check " + "; ".join(errs))
+    try:
+        changes += update_fed(meta, dry, H)
+    except Exception as e:
+        meta["errors"].append(f"federal bills: {e}")
+    return changes
+
+
+# ---------- federal bills (Congress) ----------
+# data/fed_watch.json is edited by hand like watch.json. Keys are "CONGRESS-TYPE-NUMBER", for example
+# "119-HR-7032", "119-S-2451", "119-HRES-297" or "119-SRES-158". Every night this reads each bill's
+# BILLSTATUS file from govinfo.gov (the official bulk data behind congress.gov; no key needed) and writes
+# data/fed_status.json: title, sponsor, latest action, where the bill stands, and its cosponsors,
+# with the Illinois cosponsors named.
+FED_XML = "https://www.govinfo.gov/bulkdata/BILLSTATUS/{c}/{t}/BILLSTATUS-{c}{t}{n}.xml"
+FED_PAGE = "https://www.congress.gov/bill/{c}th-congress/{kind}/{n}"
+FED_KIND = {"HR": "house-bill", "S": "senate-bill", "HRES": "house-resolution", "SRES": "senate-resolution",
+            "HJRES": "house-joint-resolution", "SJRES": "senate-joint-resolution"}
+FED_LABEL = {"HR": "H.R.", "S": "S.", "HRES": "H.Res.", "SRES": "S.Res.", "HJRES": "H.J.Res.", "SJRES": "S.J.Res."}
+
+
+def current_congress(today=None):
+    d = today or dt.date.today()
+    y = d.year - (1 if (d.month == 1 and d.day < 3) else 0)
+    return (y - 1789) // 2 + 1
+
+
+def fed_member(it):
+    g = lambda tag: (it.findtext(tag) or "").strip()
+    dist = g("district")
+    name = " ".join(x for x in (g("firstName"), g("middleName"), g("lastName")) if x) or g("fullName")
+    where = f"{g('party')}-{g('state')}" + (f"-{dist}" if dist else "")
+    return {"name": f"{'Rep.' if dist else 'Sen.'} {name} ({where})", "party": g("party"), "state": g("state")}
+
+
+def parse_fed(xml):
+    import xml.etree.ElementTree as ET
+    root = ET.fromstring(xml)
+    b = root.find("bill") if root.find("bill") is not None else root
+    title = (b.findtext("title") or "").strip()
+    la = b.find("latestAction")
+    last = [(la.findtext("actionDate") or "").strip(), re.sub(r"\s+", " ", (la.findtext("text") or "")).strip()] if la is not None else ["", ""]
+    sp = b.find("sponsors/item")
+    sponsor = fed_member(sp)["name"] if sp is not None else ""
+    cos = [fed_member(it) for it in b.findall("cosponsors/item") if not (it.findtext("sponsorshipWithdrawnDate") or "").strip()]
+    acts = [((a.findtext("actionDate") or "").strip(), re.sub(r"\s+", " ", (a.findtext("text") or "")).strip())
+            for a in b.findall("actions/item")]
+    acts.sort(key=lambda a: a[0])
+    return {"title": title, "last": last, "sponsor": sponsor, "cos": cos, "acts": acts,
+            "introduced": (b.findtext("introducedDate") or "").strip()}
+
+
+def fed_stage(acts, last, congress, now_congress):
+    txt = " | ".join(a[1] for a in acts) + " | " + last[1]
+    if re.search(r"(?i)became public law", txt):
+        return "Became law"
+    passed = []
+    if re.search(r"(?i)passed (the )?house|agreed to in house|passed/agreed to in house", txt): passed.append("House")
+    if re.search(r"(?i)passed (the )?senate|agreed to in senate|passed/agreed to in senate", txt): passed.append("Senate")
+    if congress < now_congress:
+        return f"Expired when the {congress}th Congress ended" + (f" (had passed the {' and '.join(passed)})" if passed else "") + "; it must be introduced again"
+    if len(passed) == 2:
+        return "Passed both chambers"
+    if passed:
+        return f"Passed the {passed[0]}"
+    for d, a in reversed(acts + [tuple(last)]):
+        m = re.search(r"(?i)referred to the (.+?)\.?$", a)
+        if m:
+            return f"In the {m.group(1)}"
+    return last[1] or "Introduced"
+
+
+def update_fed(meta, dry, H):
+    p = H.DATA / "fed_watch.json"
+    want = H.load("fed_watch.json").get("bills", {}) if p.exists() else {}
+    if not want:
+        return []
+    sp = H.DATA / "fed_status.json"
+    old = {b["k"]: b for b in H.load("fed_status.json").get("b", [])} if sp.exists() else {}
+    now_c = current_congress()
+    out, changes, errs = [], [], []
+    for k, note in want.items():
+        m = re.match(r"(\d{2,3})-([A-Z]+)-(\d+)$", k.strip().upper())
+        if not m or m.group(2) not in FED_KIND:
+            errs.append(f"{k}: expected the form 119-HR-7032"); continue
+        c, t, n = int(m.group(1)), m.group(2), int(m.group(3))
+        bill = f"{FED_LABEL[t]} {n}"
+        try:
+            s = parse_fed(H.get(FED_XML.format(c=c, t=t.lower(), n=n)).content)
+            if not s["last"][0]:
+                raise RuntimeError("no latest action in the status file")
+        except Exception as e:
+            errs.append(f"{bill}: {e}")
+            if k in old: out.append({**old[k], "note": note})
+            continue
+        parties = {}
+        for x in s["cos"]:
+            parties[x["party"]] = parties.get(x["party"], 0) + 1
+        rec = {"k": k, "bill": bill, "congress": c, "title": s["title"], "note": note,
+               "url": FED_PAGE.format(c=c, kind=FED_KIND[t], n=n), "sponsor": s["sponsor"],
+               "introduced": s["introduced"], "last": s["last"], "stage": fed_stage(s["acts"], s["last"], c, now_c),
+               "cos": len(s["cos"]), "parties": parties, "il": [x["name"] for x in s["cos"] if x["state"] == "IL"]}
+        prev = old.get(k)
+        if not prev:
+            changes.append(f"now tracking {bill}: {rec['stage']}")
+        elif prev.get("last") != rec["last"]:
+            changes.append(f"{bill}: {rec['last'][1]} ({rec['last'][0]})")
+        elif prev.get("cos") != rec["cos"]:
+            changes.append(f"{bill}: now {rec['cos']} cosponsors")
+        out.append(rec)
+    if not dry:
+        H.save("fed_status.json", {"b": out, "checked": dt.date.today().isoformat(), "congress": now_c})
+    if errs:
+        if len(errs) == len(want):
+            raise RuntimeError("; ".join(errs))
+        meta["errors"].append("federal bills: could not check " + "; ".join(errs))
     return changes
