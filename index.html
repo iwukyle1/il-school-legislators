@@ -30,6 +30,15 @@ h1{font-size:clamp(28px,4vw,42px);line-height:1.05;margin:0 0 6px;font-weight:80
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:16px}
 .find{position:relative;flex:1 1 360px}
 .find label{font-weight:600;font-size:15px;display:block;margin-bottom:6px}
+.addr{margin:0 0 14px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.addr label{font-weight:700;font-size:16px;display:block;margin-bottom:6px}
+.addr .arow{display:flex;flex-wrap:wrap;gap:8px}
+.addr input{flex:1 1 300px;min-width:0;font:16px "Public Sans",sans-serif;padding:10px 14px;height:48px;border-radius:10px;border:2px solid var(--ink);background:var(--bg);color:var(--ink)}
+.addr button{font:700 15px "Public Sans",sans-serif;min-height:48px;padding:0 18px;border-radius:10px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.addr button.alt{background:var(--bg);color:var(--ink);border-color:var(--line)}
+.addr button:disabled{opacity:.6;cursor:wait}
+.addr .meta{margin:8px 0 0;font-size:13px}
+.addr .err{color:var(--r);font-weight:600}
 .find input{width:100%;font:16px "Public Sans",sans-serif;padding:10px 14px;height:48px;border-radius:10px;border:2px solid var(--ink);background:var(--bg);color:var(--ink)}
 .sug{position:absolute;z-index:5;left:0;right:0;top:100%;margin:4px 0 0;padding:0;list-style:none;background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);max-height:340px;overflow:auto;display:none}
 .sug button{width:100%;text-align:left;font:15px "Public Sans",sans-serif;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 14px;min-height:44px;color:var(--ink);cursor:pointer;display:flex;justify-content:space-between;gap:10px}
@@ -201,9 +210,14 @@ details{margin-top:8px;font-size:14px;color:var(--mute)}summary{cursor:pointer;m
 <div class="wrap">
 <p style="margin:0 0 6px;font-size:clamp(20px,3vw,28px);font-weight:800;line-height:1.15;color:var(--sch)">Let's Fully Fund Our Public Schools</p>
 <h1>Find the state legislators for any Illinois school district</h1>
-<p class="sub">Search for a school district to see its boundary and every state senator and representative — and member of Congress — who serves its residents from January 2027, with the share of the district's residents in each legislative district, alongside the district's <span class="fy">FY 2027</span> Evidence-Based Funding adequacy. <a href="legislators.html" style="color:var(--ink);font-weight:700">Looking up a legislator instead? →</a></p>
+<p class="sub">Search for a school district to see its boundary and every state senator and representative — and member of Congress — who serves its residents from January 2027, with the share of the district's residents in each legislative district, alongside the district's <span class="fy">FY 2027</span> Evidence-Based Funding adequacy. Or type your home address to find the school districts and legislators where you live. <a href="legislators.html" style="color:var(--ink);font-weight:700">Looking up a legislator instead? →</a></p>
 <p class="meta" id="meta" style="margin:-8px 0 14px;font-size:14px"></p>
 <div class="stats" id="stats"></div>
+<form class="addr" id="addrf" role="search" autocomplete="on">
+  <label for="addr">Find the school districts and legislators where you live</label>
+  <div class="arow"><input id="addr" name="address" type="text" autocomplete="street-address" placeholder="Street address, city and ZIP, e.g. 7329 W 63rd St, Summit, IL 60501"><button type="submit" id="addrgo">Find my districts</button><button type="button" class="alt" id="geoloc">Use my location</button></div>
+  <p class="meta" id="addrmsg">Your address is sent only to the U.S. Census Bureau's address lookup to find your districts. This site doesn't save it.</p>
+</form>
 <div class="bar">
   <div class="find"><label for="q">School district or CPS school</label>
     <input id="q" type="search" placeholder="e.g. Argo, Naperville, or a CPS school like Whitney Young" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sug">
@@ -526,6 +540,60 @@ function spot(px,py,distEl){
   else panel.innerHTML=chips||'<p class="empty">Nothing here — try clicking inside Illinois.</p>';
 }
 
+/* address lookup: U.S. Census Bureau geocoder (exact districts); falls back to the map's own boundaries */
+const CGU='https://geocoding.geo.census.gov/geocoder/geographies/';
+function jsonp(u,ms=20000){return new Promise((res,rej)=>{const cb='cg'+Math.random().toString(36).slice(2);const sc=document.createElement('script');let done=false;
+  const end=()=>{done=true;try{delete window[cb];}catch(_){window[cb]=undefined;}sc.remove();};
+  window[cb]=d=>{if(done)return;end();res(d);};sc.onerror=()=>{if(done)return;end();rej(new Error('network'));};
+  setTimeout(()=>{if(done)return;end();rej(new Error('timeout'));},ms);sc.src=u+'&format=jsonp&callback='+cb;document.head.appendChild(sc);});}
+const CGQ='&benchmark=Public_AR_Current&vintage=Current_Current&layers=all';
+function amsg(t,err){const m=$('addrmsg');m.innerHTML=t;m.classList.toggle('err',!!err);}
+function abusy(b){$('addrgo').disabled=b;$('geoloc').disabled=b;}
+const geoAt=(c,x,y)=>{const [px,py]=pr(x,y);const d=(CH[c]&&CH[c].geo||[]).find(d=>d.rings&&px>=d.bb[0]&&px<=d.bb[2]&&py>=d.bb[1]&&py<=d.bb[3]&&pip(d.rings,px,py));return d?d.n:null;};
+function addrLeg(c,n){const r=CH[c].rep[n];if(!r)return '';return `<li>${thumb(r.ct&&r.ct.ph,r.name,`var(--${r.p.toLowerCase()})`)}<span class="lname"><button class="lbtn" data-c="${c}" data-n="${n}">${esc(r.name)}</button></span><span class="pct"></span><span class="lsub">${c==='H'?'State Representative':'State Senator'} · ${c==='H'?'House':'Senate'} District ${n} · ${r.p}${r.st==='new'?' · newly elected':''} · <a href="${esc(r.url)}" target="_blank" rel="noopener">Profile ↗</a> · <button class="lbtn" data-c="${c}" data-n="${n}">Ed &amp; labor votes →</button></span>${ctCompact(r)}<div style="grid-column:1/-1">${ffTag(c,r)}</div></li>`;}
+function showAddr(o){/* o: {label,x,y,sds:[ids],h,s,c,approx} */
+  const [px,py]=pr(o.x,o.y);curSD=null;$('schsel').setAttribute('d','');$('schhalo').setAttribute('d','');highlight();
+  const n={H:o.h,S:o.s,C:o.c}[chamber],d=n&&CH[chamber].geo[n-1];$('selp').setAttribute('d',d?d.dp:'');
+  $('pin').innerHTML='';const p=mk('g',{'data-x':px,'data-y':py},$('pin'));mk('circle',{r:6,fill:'var(--sel)',stroke:'var(--halo)','stroke-width':2},p);
+  const w=0.09;fit([px-w,py-w*0.75,px+w,py+w*0.75],0);relabel();
+  const sds=o.sds.map(id=>SBY[id]).filter(Boolean).sort((a,b)=>'UES'.indexOf(a.t)-'UES'.indexOf(b.t));
+  const sdl=sds.length?`<ul class="slist" style="max-height:none">${sds.map(sd=>{const x=ebfOf(sd.id);return `<li><button data-sd="${sd.id}"><span>${esc(sd.name)}<small style="display:block;color:var(--mute)">${TYPE[sd.t]} · see its funding and all its legislators →</small></span>${x?adqChip(x.e[6]):''}</button></li>`;}).join('')}</ul>`:'<p class="meta">No public school district was found at this spot.</p>';
+  const cr=o.c&&CONG?cBy('C'+o.c):null;
+  panel.innerHTML=`<p class="kick">Where you live</p><p class="ttl">${esc(o.label)}</p>
+  <p class="meta">${[o.h?'House District '+o.h:'',o.s?'Senate District '+o.s:'',o.c?'Congressional District '+o.c:''].filter(Boolean).join(' · ')}</p>
+  <h3>Your school district${sds.length===1?'':'s'}</h3>${sdl}
+  <h3>Your state legislators</h3><ul class="leg">${o.s?addrLeg('S',o.s):''}${o.h?addrLeg('H',o.h):''}</ul>${o.h&&o.s?mailAll([{n:o.s,f:1}],[{n:o.h,f:1}]):''}
+  ${CONG?`<h3>Your members of Congress</h3><ul class="leg">${cr?congRow(cr,null,''):''}${cSens().map(x=>congRow(x,null,'')).join('')}</ul>`:''}
+  <p class="meta" style="margin-top:12px">${o.approx?'The U.S. Census Bureau\'s address lookup didn\'t respond, so these districts come from this map\'s simplified boundaries. If you live near a district line, check again later.':'Districts from the U.S. Census Bureau\'s address lookup (current boundaries).'} Your address is not saved.</p>`;
+  hist(location.pathname+location.search);$('q').value='';closeSug();
+  if(window.matchMedia('(max-width:900px)').matches)panel.scrollIntoView({behavior:'smooth',block:'start'});}
+function fromCensus(g,x,y,label){const L=k=>{const key=Object.keys(g).find(z=>k.test(z));return key?g[key]:[];};
+  const st=(L(/^States$/)[0]||{}).STUSAB;if(st&&st!=='IL'){amsg('That location is outside Illinois. This site covers Illinois school districts and legislators only.',true);return;}
+  const num=a=>a[0]?parseInt(a[0].BASENAME,10)||null:null;
+  let sds=[...L(/Unified School/),...L(/Elementary School/),...L(/Secondary School/)].map(z=>z.GEOID);
+  const [px,py]=pr(x,y);if(!sds.some(id=>SBY[id]))sds=SCH.filter(sd=>px>=sd.bb[0]&&px<=sd.bb[2]&&py>=sd.bb[1]&&py<=sd.bb[3]&&pip(sd.rings,px,py)).map(sd=>sd.id);
+  const h=num(L(/Legislative Districts - Lower/))||geoAt('H',x,y),s=num(L(/Legislative Districts - Upper/))||(h?senOf(h):geoAt('S',x,y)),c=num(L(/Congressional Districts/))||geoAt('C',x,y);
+  amsg('Showing the districts for <b>'+esc(label)+'</b>.');showAddr({label,x,y,sds,h,s,c});}
+function fromLocal(x,y,label){const [px,py]=pr(x,y);const sds=SCH.filter(sd=>px>=sd.bb[0]&&px<=sd.bb[2]&&py>=sd.bb[1]&&py<=sd.bb[3]&&pip(sd.rings,px,py)).map(sd=>sd.id);
+  const h=geoAt('H',x,y);if(!h&&!sds.length){amsg('That location doesn\'t appear to be in Illinois.',true);return;}
+  amsg('Showing approximate districts for <b>'+esc(label)+'</b>.');showAddr({label,x,y,sds,h,s:h?senOf(h):geoAt('S',x,y),c:geoAt('C',x,y),approx:true});}
+async function findAddr(a){a=a.trim();if(!a){amsg('Type your street address, city and ZIP code.',true);return;}if(!full){amsg('The map is still loading. Try again in a moment.',true);return;}
+  if(!/\bIL\b|illinois|\b6[0-2]\d{3}\b/i.test(a))a+=', IL';
+  abusy(true);amsg('Looking up your address…');
+  try{const d=await jsonp(CGU+'onelineaddress?address='+encodeURIComponent(a)+CGQ);const m=d&&d.result&&d.result.addressMatches||[];
+    if(!m.length){amsg('No match for that address. Check the spelling and include the house number, street, city and ZIP code.',true);return;}
+    fromCensus(m[0].geographies,m[0].coordinates.x,m[0].coordinates.y,m[0].matchedAddress.toLowerCase().replace(/\b[a-z]/g,ch=>ch.toUpperCase()).replace(/, Il, /,', IL '));}
+  catch(e){try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=us&q='+encodeURIComponent(a));const j=await r.json();
+      if(!j.length){amsg('The address lookup isn\'t responding right now, and no match was found. Try again in a minute.',true);return;}fromLocal(+j[0].lon,+j[0].lat,j[0].display_name.split(', ').slice(0,4).join(', '));}
+    catch(_){amsg('The address lookup isn\'t responding right now. Try again in a minute, or click your home on the map.',true);}}
+  finally{abusy(false);}}
+$('addrf').addEventListener('submit',e=>{e.preventDefault();findAddr($('addr').value);});
+$('geoloc').addEventListener('click',()=>{if(!navigator.geolocation){amsg('Your browser can\'t share your location. Type your address instead.',true);return;}if(!full){amsg('The map is still loading. Try again in a moment.',true);return;}
+  abusy(true);amsg('Finding your location…');
+  navigator.geolocation.getCurrentPosition(async pos=>{const x=pos.coords.longitude,y=pos.coords.latitude;
+    try{const d=await jsonp(CGU+'coordinates?x='+x+'&y='+y+CGQ);fromCensus(d.result.geographies,x,y,'Your current location');}catch(_){fromLocal(x,y,'Your current location');}finally{abusy(false);}},
+   err=>{abusy(false);amsg(err.code===1?'Location permission was turned off. Type your address instead.':'Your location could not be found. Type your address instead.',true);},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});});
+
 /* ---------- U.S. Congress: members, contacts, school districts and votes ---------- */
 let CONG=null,SDC={},CVOTES=null,cvs=null;
 const CPN={D:'Democrat',R:'Republican',I:'Independent'};
@@ -632,7 +700,7 @@ const files=['house_geo.json','senate_geo.json','house_reps.json','senate_reps.j
 (typeof INLINE!=='undefined'?Promise.resolve(INLINE):Promise.all([...files.map(u=>fetch(u).then(r=>r.json())),fetch('data/staff.json?v='+Math.floor(Date.now()/36e5)).then(r=>r.ok?r.json():null).catch(()=>null),fetch('data/cps.json?v='+Math.floor(Date.now()/36e5)).then(r=>r.ok?r.json():null).catch(()=>null),fetch('data/congress_reps.json?v='+Math.floor(Date.now()/36e5)).then(r=>r.ok?r.json():null).catch(()=>null),fetch('data/congress_geo.json?v='+Math.floor(Date.now()/36e5)).then(r=>r.ok?r.json():null).catch(()=>null),fetch('data/sd_congress.json?v='+Math.floor(Date.now()/36e5)).then(r=>r.ok?r.json():null).catch(()=>null)])).then(([hg,sg,hr,sr,sch,L,EB,MT,ST,CP,CR,CG,SDCJ])=>{EBF=EB.d;EBFP=EB.p;CPS=CP&&CP.s?CP:null;congInit(CR,SDCJ);staffInit(ST||(typeof INLINE_STAFF!=='undefined'?INLINE_STAFF:null));META=MT||{};FY='FY '+(META.ebf_fy||2027);document.querySelectorAll('.fy').forEach(x=>x.textContent=FY);showMeta();
   for(const [c,geo,reps] of [['H',hg,hr],['S',sg,sr]]){
     reps.forEach(([n,name,p,st,url,photo,ct])=>CH[c].rep[n]={name,p,st,url,photo,ct});
-    CH[c].geo=geo.map(([n,rings])=>{const rs=rings.map(decode);return {n,dp:rs.map(r=>dstr(r,1)).join(''),bb:bbox(rs)};}).sort((a,b)=>a.n-b.n);
+    CH[c].geo=geo.map(([n,rings])=>{const rs=rings.map(decode);return {n,dp:rs.map(r=>dstr(r,1)).join(''),bb:bbox(rs),rings:rs};}).sort((a,b)=>a.n-b.n);
   }
   SCH=sch.map(([id,name,t,lo,hi,pop,h,rings])=>{const rs=rings.map(decode);return {id,name,t,lo,hi,pop,h,rings:rs,bb:bbox(rs),key:name.toLowerCase()};});
   SCH.forEach(s=>SBY[s.id]=s);
@@ -653,7 +721,7 @@ const files=['house_geo.json','senate_geo.json','house_reps.json','senate_reps.j
   const seen=new Set();
   for(const sh of shields){const k=sh.kind+sh.num+Math.round(sh.x*4)+'_'+Math.round(sh.y*4);if(seen.has(k))continue;seen.add(k);const w=Math.max(20,sh.num.length*7+8);const el=mk('g',{class:'sh'+(sh.kind?' us':'')},labels);mk('rect',{x:-w/2,y:-8,width:w,height:16,rx:sh.kind===0?4:sh.kind===1?2:8},el);const t=mk('text',{y:3.5},el);t.textContent=sh.num;marks.push({kind:'sh',tier:sh.kind,x:sh.x,y:sh.y,el,w:w+4,h:20});}
   marks.sort((a,b)=>(b.kind==='city')-(a.kind==='city')||(b.pop||0)-(a.pop||0)||(a.tier||0)-(b.tier||0));
-  if(CONG&&Array.isArray(CG)&&CG.length){CH.C.geo=CG.map(([n,rings])=>{const rs=rings.map(decode);return {n,dp:rs.map(r=>dstr(r,1)).join(''),bb:bbox(rs)};}).sort((a,b)=>a.n-b.n);$('cselC').hidden=false;}
+  if(CONG&&Array.isArray(CG)&&CG.length){CH.C.geo=CG.map(([n,rings])=>{const rs=rings.map(decode);return {n,dp:rs.map(r=>dstr(r,1)).join(''),bb:bbox(rs),rings:rs};}).sort((a,b)=>a.n-b.n);$('cselC').hidden=false;}
   drawChamber();drawSchoolLines();drawEbf();drawStats();fit(B,0.03);full=vb.slice();relabel();
   const h=location.hash.match(/^#sd-(\d+)$/);if(h)selectSD(h[1]);const hc=location.hash.match(/^#cps-(\w+)$/);if(hc)showCPSi(hc[1]);const hk=location.hash.match(/^#cong-(\w+)$/);if(hk)showCong(hk[1]);
 }).catch(err=>{console.error(err);panel.innerHTML='<p class="empty">The map data could not load. Try reloading the page.</p>';});
