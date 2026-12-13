@@ -30,15 +30,58 @@ h1{font-size:clamp(28px,4vw,42px);line-height:1.05;margin:0 0 6px;font-weight:80
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:16px}
 .find{position:relative;flex:1 1 360px}
 .find label{font-weight:600;font-size:15px;display:block;margin-bottom:6px}
-.addr{margin:0 0 14px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
-.addr label{font-weight:700;font-size:16px;display:block;margin-bottom:6px}
-.addr .arow{display:flex;flex-wrap:wrap;gap:8px}
-.addr input{flex:1 1 300px;min-width:0;font:16px "Public Sans",sans-serif;padding:10px 14px;height:48px;border-radius:10px;border:2px solid var(--ink);background:var(--bg);color:var(--ink)}
-.addr button{font:700 15px "Public Sans",sans-serif;min-height:48px;padding:0 18px;border-radius:10px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
-.addr button.alt{background:var(--bg);color:var(--ink);border-color:var(--line)}
-.addr button:disabled{opacity:.6;cursor:wait}
-.addr .meta{margin:8px 0 0;font-size:13px}
-.addr .err{color:var(--r);font-weight:600}
+/* page header, stat cards, unified search, map toolbar */
+.hero{margin:4px 0 18px}
+.hero .kicker{margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.hero h1{font-size:clamp(30px,4.6vw,50px);line-height:1.04;margin:0 0 10px;font-weight:800;color:light-dark(#6a3fb5,#c8a6ff);letter-spacing:-.01em}
+.hero .lead{font-size:clamp(17px,1.6vw,20px);line-height:1.45;margin:0;max-width:60ch;color:var(--txt)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:0 0 18px}
+.stats .sc{border:1px solid var(--line);border-radius:14px;padding:14px 18px;background:var(--card);font-size:14px;color:var(--mute);line-height:1.35}
+.stats .sc b{display:block;font-size:clamp(28px,3.2vw,38px);font-weight:800;color:var(--ink);line-height:1.05;margin:0 0 4px;letter-spacing:-.01em}
+.stats .sc.hl{background:light-dark(#6a3fb5,#4b2a8a);border-color:transparent;color:rgba(255,255,255,.88)}.stats .sc.hl b{color:#fff}
+.srch{margin:0 0 16px;padding:14px 16px 12px;border:2px solid var(--ink);border-radius:14px;background:var(--bg)}
+.srch>label{font-weight:700;font-size:16px;display:block;margin-bottom:8px}
+.srch .srow{display:flex;flex-wrap:wrap;gap:8px}
+.srch .find{flex:1 1 320px}
+.srch button{font:700 15px "Public Sans",sans-serif;min-height:48px;padding:0 18px;border-radius:10px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.srch button.alt{background:var(--bg);color:var(--ink);border-color:var(--line)}
+.srch button:disabled{opacity:.6;cursor:wait}
+.srch .meta{margin:8px 0 0;font-size:13px}
+.srch .err{color:var(--r);font-weight:600}
+.sug .addropt{font-weight:700}
+.mapcol{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}
+.mapcol .mapbox{border:0;border-radius:0}
+.mtools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--bg)}
+.mt{display:flex;align-items:center;gap:5px}
+.mt>span{font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.mtools .seg{height:38px}.mtools .seg button{font-size:13px;padding:0 9px}
+.welcome .steps{margin:8px 0 4px;padding-left:20px}.welcome .steps li{margin:6px 0}
+.dmeta{font-size:13px;color:var(--mute);margin:14px 0 0}
+details.about{margin:14px 0 0;border:1px solid var(--line);border-radius:12px;padding:10px 16px;background:var(--card)}details.about>summary{font-weight:700;cursor:pointer;min-height:36px;display:flex;align-items:center}details.about .note{margin:8px 0 6px}
+details.lay{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+details.lay>summary{list-style:none;font:600 15px "Public Sans",sans-serif;height:44px;display:flex;align-items:center;gap:6px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+details.lay>summary::-webkit-details-marker{display:none}details.lay>summary::after{content:"▾";font-size:12px}details.lay[open]>summary::after{content:"▴"}
+details.lay .tog{margin-top:6px}
+@media(max-width:900px){.mtools .seg{height:44px}.mtools{gap:8px 12px}.grid.res aside{order:-1}.hero{margin-bottom:14px}}
+@media(max-width:600px){.stats{grid-template-columns:1fr 1fr;gap:8px}.stats .sc.hl{grid-column:1/-1}.stats .sc{padding:10px 12px;font-size:13px}.stats .sc b{font-size:24px}.mt>span{display:none}.hero .kicker{font-size:12px}}
+/* site menu + footer (shared by all pages) */
+.topnav{position:sticky;top:0;z-index:60;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(0,0,0,.02)}
+.topnav .tn{max-width:1280px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:0 max(4vw,16px);min-height:58px}
+.topnav .brand{flex:none;display:flex;align-items:center;gap:9px;font-weight:800;font-size:16px;color:var(--ink);text-decoration:none;white-space:nowrap;line-height:1.1}
+.topnav .brand svg{flex:none}
+.topnav .links{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin-left:auto;-webkit-overflow-scrolling:touch}
+.topnav .links::-webkit-scrollbar{display:none}
+.topnav .links a{flex:none;display:flex;align-items:center;min-height:40px;padding:0 13px;border-radius:999px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;white-space:nowrap}
+.topnav .links a:hover{background:var(--card)}
+.topnav .links a[aria-current=page]{background:light-dark(#6a3fb5,#4b2a8a);color:#fff}
+@media(max-width:760px){.topnav{position:static}.topnav .tn{flex-wrap:wrap;gap:4px;padding-top:10px;padding-bottom:8px}.topnav .links{margin:0 -4px;width:calc(100% + 8px);flex-wrap:wrap;overflow:visible;gap:4px}.topnav .links a{min-height:40px;padding:0 11px;font-size:14px;background:var(--card)}}
+.sitefoot{border-top:1px solid var(--line);margin-top:34px;background:var(--card)}
+.sitefoot .sf{max-width:1280px;margin:0 auto;padding:22px max(4vw,16px) 28px;font-size:14px;color:var(--mute);line-height:1.6}
+.sitefoot .sf p{margin:0 0 8px}.sitefoot .sf b{color:var(--ink)}
+.sitefoot .fl{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 10px}.sitefoot .fl a{color:var(--ink);font-weight:600}
+.sitefoot .slogan{font-weight:800;color:light-dark(#6a3fb5,#c8a6ff);font-size:16px}
+@media print{.topnav,.sitefoot{display:none!important}}
+
 .find input{width:100%;font:16px "Public Sans",sans-serif;padding:10px 14px;height:48px;border-radius:10px;border:2px solid var(--ink);background:var(--bg);color:var(--ink)}
 .sug{position:absolute;z-index:5;left:0;right:0;top:100%;margin:4px 0 0;padding:0;list-style:none;background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);max-height:340px;overflow:auto;display:none}
 .sug button{width:100%;text-align:left;font:15px "Public Sans",sans-serif;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 14px;min-height:44px;color:var(--ink);cursor:pointer;display:flex;justify-content:space-between;gap:10px}
@@ -139,8 +182,6 @@ details{margin-top:8px;font-size:14px;color:var(--mute)}summary{cursor:pointer;m
 .gapbar b{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink)}
 .adq{display:inline-block;min-width:3.6em;text-align:center;font-size:12px;font-weight:800;padding:2px 6px;border-radius:6px;color:#111}
 .adq small{display:block;font-size:9px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;line-height:1.2;white-space:nowrap}
-.stats{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0 0 16px;font-size:15px}
-.stats b{font-size:20px;font-weight:800;margin-right:4px}
 #ebfl path{stroke:var(--halo);stroke-width:.5;fill-rule:evenodd;pointer-events:none}
 .mode-ebf path.dist{fill-opacity:0!important}.mode-ebf path.dist:hover{fill-opacity:.15!important;fill:var(--ink)}
 .mode-ebf #bord{stroke-opacity:.35}
@@ -207,29 +248,26 @@ details{margin-top:8px;font-size:14px;color:var(--mute)}summary{cursor:pointer;m
 </style>
 </head>
 <body>
+<nav class="topnav" aria-label="Site"><div class="tn"><a class="brand" href="index.html"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#6a3fb5"/><path d="M9 22V11l7-3 7 3v11" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 22v-5h4v5" fill="none" stroke="#fff" stroke-width="2"/></svg><span>Fund Illinois Schools</span></a><div class="links"><a href="index.html" aria-current="page">School districts</a><a href="legislators.html">Legislators</a><a href="psrp.html">Support staff</a><a href="pensions.html">Pensions</a><a href="support-staff-congress.html">Congress</a></div></div></nav>
 <div class="wrap">
-<p style="margin:0 0 6px;font-size:clamp(20px,3vw,28px);font-weight:800;line-height:1.15;color:var(--sch)">Let's Fully Fund Our Public Schools</p>
-<h1>Find the state legislators for any Illinois school district</h1>
-<p class="sub">Search for a school district to see its boundary and every state senator and representative — and member of Congress — who serves its residents from January 2027, with the share of the district's residents in each legislative district, alongside the district's <span class="fy">FY 2027</span> Evidence-Based Funding adequacy. Or type your home address to find the school districts and legislators where you live. <a href="legislators.html" style="color:var(--ink);font-weight:700">Looking up a legislator instead? →</a></p>
-<p class="meta" id="meta" style="margin:-8px 0 14px;font-size:14px"></p>
+<header class="hero">
+<p class="kicker">Illinois school funding &amp; who represents your schools</p>
+<h1>Let's Fully Fund Our Public Schools</h1>
+<p class="lead">See how close every Illinois school district is to full funding, and who represents it in Springfield and Washington.</p>
+</header>
 <div class="stats" id="stats"></div>
-<form class="addr" id="addrf" role="search" autocomplete="on">
-  <label for="addr">Find the school districts and legislators where you live</label>
-  <div class="arow"><input id="addr" name="address" type="text" autocomplete="street-address" placeholder="Street address, city and ZIP, e.g. 7329 W 63rd St, Summit, IL 60501"><button type="submit" id="addrgo">Find my districts</button><button type="button" class="alt" id="geoloc">Use my location</button></div>
-  <p class="meta" id="addrmsg">Your address is sent only to the U.S. Census Bureau's address lookup to find your districts. This site doesn't save it.</p>
+<form class="srch" id="addrf" role="search">
+  <label for="q">Search by home address, school district or CPS school</label>
+  <div class="srow"><div class="find"><input id="q" type="search" placeholder="e.g. 7329 W 63rd St, Summit · Naperville 203 · Whitney Young" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sug"><ul class="sug" id="sug" role="listbox"></ul></div><button type="submit" id="addrgo">Search</button><button type="button" class="alt" id="geoloc">Use my location</button></div>
+  <p class="meta" id="addrmsg">Addresses are sent only to the U.S. Census Bureau's address lookup to find your districts. This site doesn't save them.</p>
 </form>
-<div class="bar">
-  <div class="find"><label for="q">School district or CPS school</label>
-    <input id="q" type="search" placeholder="e.g. Argo, Naperville, or a CPS school like Whitney Young" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sug">
-    <ul class="sug" id="sug" role="listbox"></ul></div>
-  <div class="grp"><span>Type</span><div class="seg" id="tsel">
-    <button data-t="" aria-pressed="true">All</button><button data-t="U" aria-pressed="false">Unit</button><button data-t="E" aria-pressed="false">Elementary</button><button data-t="S" aria-pressed="false">High school</button></div></div>
-  <div class="grp"><span>Color by</span><div class="seg" id="msel">
-    <button data-m="party" aria-pressed="true">Party</button><button data-m="ebf" aria-pressed="false">Funding adequacy</button></div></div>
-  <div class="grp"><span>Legislative map</span><div class="seg" id="csel">
-    <button data-c="H" aria-pressed="true">House</button><button data-c="S" aria-pressed="false">Senate</button><button data-c="C" aria-pressed="false" id="cselC" hidden>U.S. House</button></div></div>
-</div>
-<div class="grid">
+<div class="grid" id="grid">
+  <div class="mapcol">
+  <div class="mtools" role="toolbar" aria-label="Map options">
+    <div class="mt"><span>Map</span><div class="seg" id="csel"><button data-c="H" aria-pressed="true">House</button><button data-c="S" aria-pressed="false">Senate</button><button data-c="C" aria-pressed="false" id="cselC" hidden>U.S. House</button></div></div>
+    <div class="mt"><span>Color</span><div class="seg" id="msel"><button data-m="party" aria-pressed="true">Party</button><button data-m="ebf" aria-pressed="false">Funding</button></div></div>
+    <div class="mt"><span>Show</span><div class="seg" id="tsel"><button data-t="" aria-pressed="true">All</button><button data-t="U" aria-pressed="false">Unit</button><button data-t="E" aria-pressed="false">Elementary</button><button data-t="S" aria-pressed="false">High school</button></div></div>
+  </div>
   <div class="mapbox" id="mapbox">
     <svg id="map" class="z0" role="img" aria-label="Road map of Illinois with legislative and school districts">
       <path id="lake"></path><path id="land" class="landfill"></path><g id="ebfl"></g><g id="g"></g><path id="wat" class="wat"></path>
@@ -238,22 +276,29 @@ details{margin-top:8px;font-size:14px;color:var(--mute)}summary{cursor:pointer;m
     <div class="ctl"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zreset" aria-label="Show whole state">⤢</button></div>
     <div class="tr">
       <button class="chi" id="chi">Chicago area</button>
+      <details class="lay" id="lay"><summary>Layers</summary>
       <label class="tog"><input type="checkbox" id="tschl"> School district lines</label>
       <label class="tog"><input type="checkbox" id="tbase" checked> Roads &amp; places</label>
       <label class="tog"><input type="checkbox" id="tshade" checked> Party shading</label>
+      </details>
     </div>
     <div class="tip" id="tip"></div>
     <div class="hint">Click anywhere to see who covers that spot · drag to pan · scroll or pinch to zoom</div>
     <div class="key lgd" id="lgd" style="display:none"></div>
     <div class="key" id="rkey"><span><i style="background:var(--sch)"></i>School district</span><span><i style="background:var(--i)"></i>Interstate</span><span><i style="background:var(--hwc)"></i>U.S./state route</span></div>
   </div>
+  </div>
   <aside>
-    <div class="card" id="panel" aria-live="polite"><p class="empty">Search for a school district above, or click a spot on the map.</p></div>
+    <div class="card" id="panel" aria-live="polite"><div class="welcome"><p class="empty">Loading the map…</p></div></div>
   </aside>
 </div>
+<p class="dmeta" id="meta"></p>
+<details class="about"><summary>About this map and where the data comes from</summary>
+<p class="note"><b>About this map.</b> Search for a school district to see its boundary and every state senator and representative, and member of Congress, who serves its residents from January 2027, with the share of the district's residents in each legislative district, alongside the district's <span class="fy">FY 2027</span> Evidence-Based Funding adequacy. Or type a home address to find the school districts and legislators for that address.</p>
 <p class="note">How the shares are calculated: each of Illinois's 278,166 populated 2020 Census blocks was placed in its school district(s) and House district, and residents were added up; Senate shares combine the two House districts that make up each Senate district. Legislators covering under 1% of a district's residents are listed separately, since these are often boundary slivers. School district boundaries are the Census Bureau's January 2026 vintage (TIGERweb); legislative boundaries, roads, water and towns also from TIGERweb, simplified for display. Legislators are those serving in the 105th General Assembly (sworn in January 13, 2027): 2026 winners as reported by Ballotpedia, and senators not up in 2026 from the General Assembly's member list. Funding figures are from ISBE's latest Evidence-Based Funding Full Calculation (<span class="fy">FY 2027</span>): percent of adequacy is Final Resources ÷ Final Adequacy Target, and the adequacy funding gap is the dollar shortfall (or, when negative, the amount above adequacy). ISBE district IDs were matched to Census boundaries using the NCES Common Core of Data crosswalk (2024); all 850 districts matched. Office addresses, phone numbers and emails are from each member's ilga.gov page; most senators list no public email, so their official website's contact form is linked where available. Education &amp; labor votes: every recorded floor and committee roll call since 2003, on bills assigned to an education, higher education, early childhood, education appropriations, labor, or pension committee, from Open States (Plural Policy) bulk data, which digitizes the General Assembly's roll calls; members were matched by name and dated service on ilga.gov, and each vote links to its official roll-call PDF. Votes before 2003 aren't available in that data. This page refreshes itself nightly: roster and contacts from ilga.gov, new roll calls from Open States, and new funding years from ISBE. Photo links go to official ilga.gov pages for current members and to Ballotpedia for newly elected ones.</p>
-<p class="credit" style="font-size:14px;margin:18px 0 0;padding-top:12px;border-top:1px solid var(--line);color:var(--ink)">Created and maintained by <b>Kyle Stern</b>, President of West Suburban Teachers Union, Local 571. Thanks to <b>Troy Swanson</b> and <b>Nick Christen</b> for their help with ideas for this site, and to <b>Elaine Bernal</b> for giving me a problem to solve.</p>
+</details>
 </div>
+<footer class="sitefoot"><div class="sf"><p class="slogan">Let's Fully Fund Our Public Schools</p><p class="fl"><a href="index.html">School districts</a> <a href="legislators.html">Legislators</a> <a href="psrp.html">Support staff</a> <a href="pensions.html">Pensions</a> <a href="support-staff-congress.html">Congress</a></p><p>Created and maintained by <b>Kyle Stern</b>, President of West Suburban Teachers Union, Local 571. Thanks to <b>Troy Swanson</b> and <b>Nick Christen</b> for their help with ideas for this site, and to <b>Elaine Bernal</b> for giving me a problem to solve.</p></div></footer>
 <script>
 {
 const thumb=(src,name,col)=>src?`<button type="button" class="thumb" style="--pc:${col}" data-big="${esc(src)}" data-name="${esc(name)}" aria-label="Show a larger photo of ${esc(name)}"><img src="${esc(src)}" alt="" loading="lazy" onerror="this.parentNode.classList.add('nop')"></button>`:`<i class="dot" style="background:${col}"></i>`;
@@ -565,8 +610,7 @@ function showAddr(o){/* o: {label,x,y,sds:[ids],h,s,c,approx} */
   <h3>Your state legislators</h3><ul class="leg">${o.s?addrLeg('S',o.s):''}${o.h?addrLeg('H',o.h):''}</ul>${o.h&&o.s?mailAll([{n:o.s,f:1}],[{n:o.h,f:1}]):''}
   ${CONG?`<h3>Your members of Congress</h3><ul class="leg">${cr?congRow(cr,null,''):''}${cSens().map(x=>congRow(x,null,'')).join('')}</ul>`:''}
   <p class="meta" style="margin-top:12px">${o.approx?'The U.S. Census Bureau\'s address lookup didn\'t respond, so these districts come from this map\'s simplified boundaries. If you live near a district line, check again later.':'Districts from the U.S. Census Bureau\'s address lookup (current boundaries).'} Your address is not saved.</p>`;
-  hist(location.pathname+location.search);$('q').value='';closeSug();
-  if(window.matchMedia('(max-width:900px)').matches)panel.scrollIntoView({behavior:'smooth',block:'start'});}
+  hist(location.pathname+location.search);closeSug();}
 function fromCensus(g,x,y,label){const L=k=>{const key=Object.keys(g).find(z=>k.test(z));return key?g[key]:[];};
   const st=(L(/^States$/)[0]||{}).STUSAB;if(st&&st!=='IL'){amsg('That location is outside Illinois. This site covers Illinois school districts and legislators only.',true);return;}
   const num=a=>a[0]?parseInt(a[0].BASENAME,10)||null:null;
@@ -587,7 +631,9 @@ async function findAddr(a){a=a.trim();if(!a){amsg('Type your street address, cit
       if(!j.length){amsg('The address lookup isn\'t responding right now, and no match was found. Try again in a minute.',true);return;}fromLocal(+j[0].lon,+j[0].lat,j[0].display_name.split(', ').slice(0,4).join(', '));}
     catch(_){amsg('The address lookup isn\'t responding right now. Try again in a minute, or click your home on the map.',true);}}
   finally{abusy(false);}}
-$('addrf').addEventListener('submit',e=>{e.preventDefault();findAddr($('addr').value);});
+const looksAddr=v=>/^\d+[a-z]?\s+\S/i.test(v.trim());
+$('addrf').addEventListener('submit',e=>{e.preventDefault();const v=q.value.trim();if(!v){amsg('Type a home address, a school district or a CPS school.',true);return;}
+  if(looksAddr(v)){closeSug();findAddr(v);return;}runSug();const o=cur.find(x=>!x.addr);if(o){closeSug();if(o.cps)showCPSi(o.cps[0]);else selectSD(o.id);}else{closeSug();findAddr(v);}});
 $('geoloc').addEventListener('click',()=>{if(!navigator.geolocation){amsg('Your browser can\'t share your location. Type your address instead.',true);return;}if(!full){amsg('The map is still loading. Try again in a moment.',true);return;}
   abusy(true);amsg('Finding your location…');
   navigator.geolocation.getCurrentPosition(async pos=>{const x=pos.coords.longitude,y=pos.coords.latitude;
@@ -723,7 +769,7 @@ const files=['house_geo.json','senate_geo.json','house_reps.json','senate_reps.j
   marks.sort((a,b)=>(b.kind==='city')-(a.kind==='city')||(b.pop||0)-(a.pop||0)||(a.tier||0)-(b.tier||0));
   if(CONG&&Array.isArray(CG)&&CG.length){CH.C.geo=CG.map(([n,rings])=>{const rs=rings.map(decode);return {n,dp:rs.map(r=>dstr(r,1)).join(''),bb:bbox(rs),rings:rs};}).sort((a,b)=>a.n-b.n);$('cselC').hidden=false;}
   drawChamber();drawSchoolLines();drawEbf();drawStats();fit(B,0.03);full=vb.slice();relabel();
-  const h=location.hash.match(/^#sd-(\d+)$/);if(h)selectSD(h[1]);const hc=location.hash.match(/^#cps-(\w+)$/);if(hc)showCPSi(hc[1]);const hk=location.hash.match(/^#cong-(\w+)$/);if(hk)showCong(hk[1]);
+  welcome();const h=location.hash.match(/^#sd-(\d+)$/);if(h)selectSD(h[1]);const hc=location.hash.match(/^#cps-(\w+)$/);if(hc)showCPSi(hc[1]);const hk=location.hash.match(/^#cong-(\w+)$/);if(hk)showCong(hk[1]);
 }).catch(err=>{console.error(err);panel.innerHTML='<p class="empty">The map data could not load. Try reloading the page.</p>';});
 
 function drawChamber(){const geo=CH[chamber].geo;g.innerHTML=geo.map(d=>`<path class="dist ${CH[chamber].rep[d.n]?.p||''}" data-n="${d.n}" d="${d.dp}"></path>`).join('');$('bord').setAttribute('d',geo.map(d=>d.dp).join(''));$('selp').setAttribute('d','');highlight();}
@@ -732,9 +778,19 @@ function drawEbf(){const L=$('ebfl');if(mode!=='ebf'){L.innerHTML='';return;}
   L.innerHTML=list.map(s=>{const x=ebfOf(s.id);return `<path d="${s.rings.map(r=>dstr(r,1)).join('')}" fill="${x?acol(x.e[6]):'var(--out)'}" fill-opacity=".72"></path>`;}).join('');
   $('lgd').innerHTML=`<span>Adequacy:</span>`+[['<60%',0],['60–70',1],['70–80',2],['80–90',3],['90–100',4],['100%+',5]].map(([t,i])=>`<span><i style="background:${BK[i][1]};height:10px;width:14px"></i>${t}</span>`).join('')+(tfilter?'':'<span>unit + elementary shown</span>');}
 function drawStats(){const all=Object.values(EBF);const gap=all.reduce((a,e)=>a+(e[7]>0?e[7]:0),0);
-  $('stats').innerHTML=`<span><b>${money(gap)}</b>statewide adequacy gap (${FY})</span><span><b>${all.filter(e=>e[6]<0.9).length}</b>districts below 90% of adequacy</span><span><b>${all.filter(e=>e[6]<1).length}</b>below 100%</span><span><b>${all.length}</b>districts</span>`;}
+  $('stats').innerHTML=`<div class="sc hl"><b>${money(gap)}</b>short of full funding for Illinois school districts, statewide (${FY})</div><div class="sc"><b>${all.filter(e=>e[6]<0.9).length} of ${all.length}</b>school districts get less than 90% of what the state says they need</div><div class="sc"><b>${all.filter(e=>e[6]<1).length}</b>school districts are still below 100% of full funding</div>`;}
 function drawSchoolLines(){$('schl').setAttribute('d',SCH.filter(s=>!tfilter||s.t===tfilter).map(s=>s.rings.map(r=>dstr(r,1)).join('')).join(''));}
 new ResizeObserver(()=>{if(full&&!raf)raf=requestAnimationFrame(relabel);}).observe(svg);
+
+/* welcome panel and results-first layout on phones */
+if(window.matchMedia('(min-width:901px)').matches)$('lay').open=true;
+function welcome(){const low=SCH.map(sd=>({sd,x:ebfOf(sd.id)})).filter(o=>o.x&&!o.x.part).sort((a,b)=>a.x.e[6]-b.x.e[6]).slice(0,10);
+  panel.innerHTML=`<div class="welcome"><p class="kick">Start here</p><p class="ttl" style="font-size:22px">Three ways to look up schools</p>
+  <ol class="steps"><li><b>Type a home address</b> to see its school districts and everyone who represents it.</li><li><b>Search for a school district</b> to see its funding and every legislator who serves its residents.</li><li><b>Click anywhere on the map</b> to see who covers that spot.</li></ol>
+  <p class="meta" style="margin:12px 0 0">Try it:</p><div class="chips"><button data-sd="1704020">Argo Community High School 217</button><button data-sd="1709930">Chicago Public Schools 299</button></div>
+  <h3 style="margin-top:22px">The 10 least-funded school districts <small>${FY} share of full funding</small></h3><ul class="slist" style="max-height:none">${low.map(o=>`<li><button data-sd="${o.sd.id}"><span>${esc(o.sd.name)}<small style="display:block;color:var(--mute)">${TYPE[o.sd.t]} · ${esc(o.x.e[2])} County</small></span>${adqChip(o.x.e[6])}</button></li>`).join('')}</ul></div>`;}
+{let first=true;new MutationObserver(()=>{const res=!panel.querySelector('.welcome');$('grid').classList.toggle('res',res);
+  if(res&&!first&&window.matchMedia('(max-width:900px)').matches){const t=panel.getBoundingClientRect().top;if(t<0||t>innerHeight*0.4)panel.scrollIntoView({behavior:'smooth',block:'start'});}first=false;}).observe(panel,{childList:true});}
 
 /* search */
 const q=$('q'),sug=$('sug');let act=-1,cur=[];
@@ -742,13 +798,13 @@ function closeSug(){sug.style.display='none';q.setAttribute('aria-expanded','fal
 function runSug(){const v=q.value.trim().toLowerCase();if(!v){closeSug();return;}
   const words=v.split(/\s+/);cur=SCH.filter(s=>(!tfilter||s.t===tfilter)&&words.every(w=>s.key.includes(w))).sort((a,b)=>(b.key.startsWith(v))-(a.key.startsWith(v))||a.name.localeCompare(b.name)).slice(0,30);
   const cps=CPS&&!tfilter?CPS.s.filter(s=>{const k=s[1].toLowerCase();return words.every(w=>k.includes(w));}).slice(0,8).map(s=>({cps:s})):[];
-  const nsd=cur.length;cur=cur.concat(cps);
-  sug.innerHTML=(cur.slice(0,nsd).map((s,i)=>`<li><button role="option" data-sd="${s.id}" class="${i===act?'act':''}"><span>${esc(s.name)}</span><small>${TYPE[s.t]} ${(x=>x?adqChip(x.e[6]):'')(ebfOf(s.id))}</small></button></li>`).join('')+
-    (cps.length?'<li style="font-size:12px;font-weight:700;color:var(--mute);padding:8px 14px 4px;border-bottom:1px solid var(--line);text-transform:uppercase;letter-spacing:.04em">Chicago Public Schools</li>'+cps.map((o,j)=>`<li><button role="option" data-cps="${esc(o.cps[0])}" class="${nsd+j===act?'act':''}"><span>${esc(o.cps[1])}</span><small>CPS school · House ${o.cps[4]} · Senate ${senOf(o.cps[4])}</small></button></li>`).join(''):''))||'<li class="empty" style="padding:12px 14px">No matching school district or CPS school.</li>';
+  const ad=looksAddr(q.value)?[{addr:true}]:[];const nsd=cur.length;cur=ad.concat(cur,cps);
+  sug.innerHTML=(ad.length?`<li><button role="option" data-addr="1" class="addropt ${act<=0?'act':''}"><span>Find the districts for this address: ${esc(q.value.trim())}</span><small>Enter ↵</small></button></li>`:'')+(cur.slice(ad.length,ad.length+nsd).map((s,i)=>`<li><button role="option" data-sd="${s.id}" class="${i+ad.length===act?'act':''}"><span>${esc(s.name)}</span><small>${TYPE[s.t]} ${(x=>x?adqChip(x.e[6]):'')(ebfOf(s.id))}</small></button></li>`).join('')+
+    ((cps.length&&!ad.length)||(cps.length&&ad.length)?'<li style="font-size:12px;font-weight:700;color:var(--mute);padding:8px 14px 4px;border-bottom:1px solid var(--line);text-transform:uppercase;letter-spacing:.04em">Chicago Public Schools</li>'+cps.map((o,j)=>`<li><button role="option" data-cps="${esc(o.cps[0])}" class="${ad.length+nsd+j===act?'act':''}"><span>${esc(o.cps[1])}</span><small>CPS school · House ${o.cps[4]} · Senate ${senOf(o.cps[4])}</small></button></li>`).join(''):''))||'<li class="empty" style="padding:12px 14px">No matching school district or CPS school.</li>';
   sug.style.display='block';q.setAttribute('aria-expanded','true');}
 q.addEventListener('input',()=>{act=-1;runSug();});
-q.addEventListener('keydown',e=>{if(sug.style.display!=='block')return;if(e.key==='ArrowDown'){act=Math.min(cur.length-1,act+1);runSug();e.preventDefault();}else if(e.key==='ArrowUp'){act=Math.max(0,act-1);runSug();e.preventDefault();}else if(e.key==='Enter'){const s=cur[act<0?0:act];if(s){if(s.cps)showCPSi(s.cps[0]);else selectSD(s.id);}e.preventDefault();}else if(e.key==='Escape')closeSug();});
-sug.addEventListener('click',e=>{const c=e.target.closest('button[data-cps]');if(c){showCPSi(c.dataset.cps);return;}const b=e.target.closest('button[data-sd]');if(b)selectSD(b.dataset.sd);});
+q.addEventListener('keydown',e=>{if(sug.style.display!=='block')return;if(e.key==='ArrowDown'){act=Math.min(cur.length-1,act+1);runSug();e.preventDefault();}else if(e.key==='ArrowUp'){act=Math.max(0,act-1);runSug();e.preventDefault();}else if(e.key==='Enter'){const s=cur[act<0?0:act];e.preventDefault();if(s){if(s.addr){closeSug();findAddr(q.value);}else if(s.cps)showCPSi(s.cps[0]);else selectSD(s.id);}else{closeSug();findAddr(q.value);}}else if(e.key==='Escape')closeSug();});
+sug.addEventListener('click',e=>{if(e.target.closest('button[data-addr]')){closeSug();findAddr(q.value);return;}const c=e.target.closest('button[data-cps]');if(c){showCPSi(c.dataset.cps);return;}const b=e.target.closest('button[data-sd]');if(b)selectSD(b.dataset.sd);});
 document.addEventListener('click',e=>{if(!e.target.closest('.find'))closeSug();});
 $('tsel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tfilter=b.dataset.t;$('tsel').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawSchoolLines();drawEbf();if(q.value&&(!curSD||q.value!==curSD.name))runSug();});
 $('msel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;$('msel').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));svg.classList.toggle('mode-ebf',mode==='ebf');box.classList.toggle('mode-ebf',mode==='ebf');$('lgd').style.display=mode==='ebf'?'flex':'none';drawEbf();});
