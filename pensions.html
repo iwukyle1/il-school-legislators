@@ -80,7 +80,24 @@ h3.sh{font-size:18px;margin:22px 0 4px}
 .cta .btn{display:inline-flex;align-items:center;min-height:44px;padding:10px 16px;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:700;font-size:15px;text-decoration:none;margin:12px 8px 0 0}
 .who{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}@media (max-width:720px){.who{grid-template-columns:1fr}}
 .who .cta{margin:0}.who h3{margin:0 0 4px;font-size:19px}.who .kick{margin:0;font-size:14px;color:var(--mute)}
-.credit{font-size:14px;margin:30px 0 0;padding-top:12px;border-top:1px solid var(--line)}
+.credit{font-size:14px;margin:30px 0 0;padding-top:12px;border-top:1px solid var(--line)}/* site menu + footer (shared by all pages) */
+.topnav{position:sticky;top:0;z-index:60;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(0,0,0,.02)}
+.topnav .tn{max-width:1280px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:0 max(4vw,16px);min-height:58px}
+.topnav .brand{flex:none;display:flex;align-items:center;gap:9px;font-weight:800;font-size:16px;color:var(--ink);text-decoration:none;white-space:nowrap;line-height:1.1}
+.topnav .brand svg{flex:none}
+.topnav .links{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin-left:auto;-webkit-overflow-scrolling:touch}
+.topnav .links::-webkit-scrollbar{display:none}
+.topnav .links a{flex:none;display:flex;align-items:center;min-height:40px;padding:0 13px;border-radius:999px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;white-space:nowrap}
+.topnav .links a:hover{background:var(--card)}
+.topnav .links a[aria-current=page]{background:light-dark(#6a3fb5,#4b2a8a);color:#fff}
+@media(max-width:760px){.topnav{position:static}.topnav .tn{flex-wrap:wrap;gap:4px;padding-top:10px;padding-bottom:8px}.topnav .links{margin:0 -4px;width:calc(100% + 8px);flex-wrap:wrap;overflow:visible;gap:4px}.topnav .links a{min-height:40px;padding:0 11px;font-size:14px;background:var(--card)}}
+.sitefoot{border-top:1px solid var(--line);margin-top:34px;background:var(--card)}
+.sitefoot .sf{max-width:1280px;margin:0 auto;padding:22px max(4vw,16px) 28px;font-size:14px;color:var(--mute);line-height:1.6}
+.sitefoot .sf p{margin:0 0 8px}.sitefoot .sf b{color:var(--ink)}
+.sitefoot .fl{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 10px}.sitefoot .fl a{color:var(--ink);font-weight:600}
+.sitefoot .slogan{font-weight:800;color:light-dark(#6a3fb5,#c8a6ff);font-size:16px}
+@media print{.topnav,.sitefoot{display:none!important}}
+.slogan-k{margin:0 0 6px;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:light-dark(#6a3fb5,#c8a6ff)}
 </style>
 <script>
 (function(){const q=new URLSearchParams(location.search);if(q.get('for')!=='district')return;
@@ -95,8 +112,10 @@ h3.sh{font-size:18px;margin:22px 0 4px}
 </script>
 </head>
 <body>
+<nav class="topnav" aria-label="Site"><div class="tn"><a class="brand" href="index.html"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#6a3fb5"/><path d="M9 22V11l7-3 7 3v11" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 22v-5h4v5" fill="none" stroke="#fff" stroke-width="2"/></svg><span>Fund Illinois Schools</span></a><div class="links"><a href="index.html">School districts</a><a href="legislators.html">Legislators</a><a href="psrp.html">Support staff</a><a href="pensions.html" aria-current="page">Pensions</a><a href="support-staff-congress.html">Congress</a></div></div></nav>
 <main class="wrap">
 <a class="back" href="legislators.html">← Back to the legislator lookup</a>
+<p class="slogan-k">Let's Fully Fund Our Public Schools</p>
 <h1>Tier 1 vs. Tier 2: two pensions for the same job</h1>
 <p class="lede">Every Illinois teacher and school employee hired on or after January 1, 2011 is in <b>Tier 2</b>. They teach the same students, drive the same buses and pay the same share of every paycheck into the pension system as colleagues hired before 2011. In return they must work years longer, and they get a smaller pension that loses value every year.</p>
 <p class="sub">Tier 2 was passed in 2010 to cut the state's pension costs. It did nothing to pay down the debt the state had already built up by skipping payments for decades. Instead, it shifted the cost onto the newest employees. More than half of the union members in Illinois's public pension plans are now in Tier 2.</p>
@@ -294,8 +313,8 @@ h3.sh{font-size:18px;margin:22px 0 4px}
   <li>Committee vote, union support and the governor's response: <a href="https://capitolnewsillinois.com/news/tier-2-pension-reform-bill-moves-forward-but-pritzker-says-theres-a-lot-more-work-to-do/" target="_blank" rel="noopener">Capitol News Illinois</a>; <a href="https://capitolfax.com/2025/10/30/pritzker-on-tier-2-pension-bill-whole-lot-more-work-that-needs-to-be-done/" target="_blank" rel="noopener">Capitol Fax</a>; <a href="https://www.iasb.com/advocacy/legislative-issues/end-of-session-report" target="_blank" rel="noopener">IASB 2026 end-of-session report</a>.</li>
 </ul>
 <p class="note">The calculator is an estimate for comparison, not a benefit statement. It assumes steady raises, no breaks in service, no unused sick leave or purchased service, and a pension paid through age 85. It leaves out IMRF Tier 1's yearly 13th payment and the TRS limit on raises above 6% near retirement. Members can get an official estimate from TRS or IMRF.</p>
-<p class="credit">Created and maintained by <b>Kyle Stern</b>, President of West Suburban Teachers Union, Local 571. Thanks to <b>Troy Swanson</b> and <b>Nick Christen</b> for their help with ideas for this site, and to <b>Elaine Bernal</b> for giving me a problem to solve.</p>
 </main>
+<footer class="sitefoot"><div class="sf"><p class="slogan">Let's Fully Fund Our Public Schools</p><p class="fl"><a href="index.html">School districts</a> <a href="legislators.html">Legislators</a> <a href="psrp.html">Support staff</a> <a href="pensions.html">Pensions</a> <a href="support-staff-congress.html">Congress</a></p><p>Created and maintained by <b>Kyle Stern</b>, President of West Suburban Teachers Union, Local 571. Thanks to <b>Troy Swanson</b> and <b>Nick Christen</b> for their help with ideas for this site, and to <b>Elaine Bernal</b> for giving me a problem to solve.</p></div></footer>
 <script>
 (function(){
 const $=id=>document.getElementById(id);
