@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%236a3fb5'/%3E%3Cpath d='M9 22V11l7-3 7 3v11' fill='none' stroke='white' stroke-width='2.5'/%3E%3C/svg%3E">
+<title>Busing and special education: the shortfall the state leaves to schools</title>
+<meta name="description" content="How Illinois underfunds mandated categoricals (busing and special education costs), what it costs school districts, and how lawmakers can fix it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1115);--ink:light-dark(#14171c,#eceef2);--mute:light-dark(#5b6270,#9aa1ad);
+--line:light-dark(#e2e4e8,#262a31);--card:light-dark(#f6f7f9,#171a20);
+--r:light-dark(#c9473d,#e0675d);--t1:light-dark(#6a3fb5,#a07ae8);--sch:light-dark(#6a3fb5,#c8a6ff)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px)}
+a{color:inherit;text-underline-offset:2px}
+.back{font-size:14px;color:var(--mute);display:inline-block;margin-bottom:14px}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.05;margin:0 0 10px;font-weight:800;text-wrap:balance}
+.lede{font-size:18px;max-width:65ch;margin:0 0 8px}
+.sub{color:var(--mute);margin:0 0 22px;max-width:70ch}
+h2{font-size:22px;line-height:1.2;margin:34px 0 8px}
+.card{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:16px 18px;margin:12px 0}
+.same{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0 6px}
+@media (max-width:620px){.same{grid-template-columns:1fr}}
+.same div{border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--mute);line-height:1.4}
+.same b{display:block;font-size:19px;color:var(--ink);line-height:1.2;margin-bottom:4px}
+.same .bad b{color:var(--r)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:4px 0 10px}
+.seg button{font:600 15px "Public Sans",sans-serif;border:0;background:var(--bg);color:var(--ink);padding:0 16px;min-height:44px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
+th,td{text-align:left;padding:9px 6px;border-top:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.t2{color:var(--ink)}td.t2 strong{color:var(--r)}
+.ctl{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;margin:4px 0 6px}
+@media (max-width:620px){.ctl{grid-template-columns:1fr}}
+.sl label{display:block;font-weight:600;font-size:15px;margin:10px 0 2px}.sl label b{font-size:18px}
+input[type=range]{width:100%;accent-color:var(--ink);height:34px}
+.rg{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:-6px}
+select{width:100%;font:16px "Public Sans",sans-serif;height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.lab{display:block;font-weight:600;font-size:15px;margin:10px 0 4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+@media (max-width:620px){.two{grid-template-columns:1fr}}
+.tile{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--mute);line-height:1.4;border-top:4px solid var(--t1)}
+.tile.t2{border-top-color:var(--r)}
+.tile h3{margin:0 0 6px;font-size:15px;color:var(--ink)}
+.tile b{display:block;font-size:28px;line-height:1.1;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;margin-bottom:2px}
+.tile p{margin:6px 0 0}
+.big{font-size:18px;line-height:1.5;margin:12px 0 4px}.big b{white-space:nowrap}
+.loss{font-size:clamp(26px,4vw,36px);font-weight:800;color:var(--r);line-height:1.1;font-variant-numeric:tabular-nums}
+.chart{position:relative;margin:10px 0 0}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart .gl{stroke:var(--line);stroke-width:1}
+.chart .ax{fill:var(--mute);font-size:12px;font-family:"Public Sans",sans-serif}
+.chart .ln{fill:none;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.chart .dl{font-size:13px;font-weight:700;fill:var(--ink);font-family:"Public Sans",sans-serif}
+.chart .xh{stroke:var(--mute);stroke-width:1;stroke-dasharray:3 3}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:13px;line-height:1.4;box-shadow:0 2px 8px rgba(0,0,0,.15);white-space:nowrap;display:none}
+.tip i{display:inline-block;width:10px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.lgd{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:8px 0 0}.lgd i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.pts{margin:0;padding-left:20px}.pts li{margin:10px 0}
+.note{font-size:13px;color:var(--mute);line-height:1.5}
+.bill{padding:12px 0;border-top:1px solid var(--line)}.bill:first-child{border-top:0}
+.bill h3{font-size:16px;margin:0}.bill p{margin:4px 0;font-size:14px}
+.stage{display:inline-block;margin:4px 0;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:700;background:var(--bg);border:1px solid var(--line)}
+.src{font-size:13px;color:var(--mute);padding-left:18px}.src li{margin:4px 0}
+details summary{cursor:pointer;font-weight:600;min-height:32px}
+.ex{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
+@media (max-width:620px){.ex{grid-template-columns:1fr}}
+.exc{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.45}
+.exc h4{margin:0 0 6px;font-size:15px}.exc p{margin:4px 0}.exc .r{color:var(--r);font-weight:700}.exc .t{color:var(--t1);font-weight:700}
+.exc .bot{margin-top:8px;padding-top:6px;border-top:1px solid var(--line);font-weight:700}
+h3.sh{font-size:18px;margin:22px 0 4px}
+.cta{border:2px solid var(--ink);border-radius:14px;padding:18px 20px;margin:12px 0;background:var(--bg)}
+.cta ol{margin:6px 0 0;padding-left:22px}.cta li{margin:9px 0}
+.cta .btn{display:inline-flex;align-items:center;min-height:44px;padding:10px 16px;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:700;font-size:15px;text-decoration:none;margin:12px 8px 0 0}
+.who{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}@media (max-width:720px){.who{grid-template-columns:1fr}}
+.who .cta{margin:0}.who h3{margin:0 0 4px;font-size:19px}.who .kick{margin:0;font-size:14px;color:var(--mute)}
+.rt{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0}.rt th,.rt td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right}.rt th:first-child,.rt td:first-child{text-align:left}.rt thead th{font-size:13px;color:var(--mute);font-weight:700}.rt .lo{color:var(--r);font-weight:800}
+.calc input{font:16px "Public Sans",sans-serif;width:100%;padding:8px 12px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.credit{font-size:14px;margin:30px 0 0;padding-top:12px;border-top:1px solid var(--line)}/* site menu + footer (shared by all pages) */
+.topnav{position:sticky;top:0;z-index:60;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(0,0,0,.02)}
+.topnav .tn{max-width:1280px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:0 max(4vw,16px);min-height:58px}
+.topnav .brand{flex:none;display:flex;align-items:center;gap:9px;font-weight:800;font-size:16px;color:var(--ink);text-decoration:none;white-space:nowrap;line-height:1.1}
+.topnav .brand svg{flex:none}
+.topnav .links{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin-left:auto;-webkit-overflow-scrolling:touch}
+.topnav .links::-webkit-scrollbar{display:none}
+.topnav .links a{flex:none;display:flex;align-items:center;min-height:40px;padding:0 13px;border-radius:999px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;white-space:nowrap}
+.topnav .links a:hover{background:var(--card)}
+.topnav .links a[aria-current=page]{background:light-dark(#6a3fb5,#4b2a8a);color:#fff}
+@media(max-width:760px){.topnav{position:static}.topnav .tn{flex-wrap:wrap;gap:4px;padding-top:10px;padding-bottom:8px}.topnav .links{margin:0 -4px;width:calc(100% + 8px);flex-wrap:wrap;overflow:visible;gap:4px}.topnav .links a{min-height:40px;padding:0 11px;font-size:14px;background:var(--card)}}
+.sitefoot{border-top:1px solid var(--line);margin-top:34px;background:var(--card)}
+.sitefoot .sf{max-width:1280px;margin:0 auto;padding:22px max(4vw,16px) 28px;font-size:14px;color:var(--mute);line-height:1.6}
+.sitefoot .sf p{margin:0 0 8px}.sitefoot .sf b{color:var(--ink)}
+.sitefoot .fl{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 10px}.sitefoot .fl a{color:var(--ink);font-weight:600}
+.sitefoot .slogan{font-weight:800;color:light-dark(#6a3fb5,#c8a6ff);font-size:16px}
+@media print{.topnav,.sitefoot{display:none!important}}
+.slogan-k{margin:0 0 6px;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:light-dark(#6a3fb5,#c8a6ff)}
+</style>
+<script>
+(function(){const q=new URLSearchParams(location.search);if(q.get('for')!=='district')return;
+  const sd=(q.get('sd')||'').replace(/[^0-9A-Za-z]/g,'');document.documentElement.classList.add('fd');
+  document.addEventListener('DOMContentLoaded',()=>{const L=document.getElementById('forleg'),D=document.getElementById('fordist'),b=document.querySelector('a.back');
+    if(L)L.hidden=true;if(D)D.hidden=false;
+    document.querySelectorAll('[data-dq]').forEach(a=>{a.href=a.getAttribute('data-dq')+(a.getAttribute('data-dq').includes('?')?'&':'?')+'for=district&sd='+sd;});
+    if(b){b.href='index.html'+(sd?'#sd-'+sd:'');b.textContent='← Back to the school district';}
+    if(!sd)return;fetch('data/ebf.json').then(r=>r.ok?r.json():null).then(j=>{if(!j)return;const e=j.d[sd]||j.d[j.p&&j.p[sd]];if(!e)return;
+      const nm=String(e[1]).toLowerCase().replace(/\b([a-z])/g,m=>m.toUpperCase()).replace(/\bComm\b/g,'Community').replace(/\bSch\b/g,'School').replace(/\bDist\b/g,'District').replace(/\bCusd\b/g,'CUSD').replace(/\bSd\b/g,'SD');
+      if(b)b.textContent='← Back to '+nm;document.querySelectorAll('.sdname').forEach(x=>x.textContent=nm);}).catch(()=>{});});})();
+</script>
+</head>
+<body>
+<nav class="topnav" aria-label="Site"><div class="tn"><a class="brand" href="index.html"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#6a3fb5"/><path d="M9 22V11l7-3 7 3v11" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 22v-5h4v5" fill="none" stroke="#fff" stroke-width="2"/></svg><span>Fund Illinois Schools</span></a><div class="links"><a href="index.html">School districts</a><a href="legislators.html">Legislators</a><a href="psrp.html">Support staff</a><a href="pensions.html">Pensions</a><a href="mcats.html" aria-current="page">Busing &amp; Special Ed</a><a href="support-staff-congress.html">Congress</a></div></div></nav>
+<main class="wrap">
+<a class="back" href="legislators.html">← Back to the legislator lookup</a>
+<p class="slogan-k">Let's Fully Fund Our Public Schools</p>
+<h1>Busing and special education: the bill the state leaves to schools</h1>
+<p class="lede">Illinois law requires school districts to bus students and to pay for special education placements their students need. The state promises to pay back a set share of those costs through grants called <b>mandated categoricals</b>. For years it hasn't paid in full.</p>
+<p class="sub">These grants sit outside the Evidence-Based Funding (EBF) formula, so they don't show up in a district's EBF adequacy percentage or gap. When the state pays only part of what it owes, districts cover the rest from local money, and that money comes out of classrooms, staffing and pay.</p>
+
+<div class="same">
+  <div class="bad"><b>55%</b>Share of special education busing costs the state expects to pay in FY 2027</div>
+  <div class="bad"><b>63%</b>Share of special education private facility tuition it expects to pay</div>
+  <div class="bad"><b>About $530 million</b>Left unpaid on those two costs alone this year (our estimate)</div>
+</div>
+
+<h2>What the mandated categoricals are</h2>
+<div class="card">
+  <p style="margin:0 0 6px">Illinois has six mandated categorical grants, paid by the Illinois State Board of Education (ISBE) on districts' claims for the year before:</p>
+  <ul class="pts" style="margin-top:4px">
+    <li><b>Regular and vocational transportation:</b> busing students who live 1.5 miles or more from school, or face a safety hazard on the way.</li>
+    <li><b>Special education transportation:</b> busing students with disabilities whose IEPs require it, often door to door or to programs outside the district. The state owes 80% of these costs.</li>
+    <li><b>Special education private facility tuition:</b> tuition for students placed in approved private or public special education day and residential schools, above what the district must pay itself.</li>
+    <li><b>Special education orphanage tuition</b> and <b>regular orphanage tuition:</b> the cost of educating students living in state-supported residential facilities and foster care placements.</li>
+    <li><b>Free breakfast and lunch:</b> the state's share of school meals.</li>
+  </ul>
+  <p class="note" style="margin:6px 0 0">The two orphanage lines are funded at 100%. Busing and special education tuition are the ones the state keeps shorting.</p>
+</div>
+
+<h2>How much the state actually pays</h2>
+<div class="card">
+<p style="margin:0 0 6px">When the legislature appropriates less than districts' claims add up to, ISBE prorates: every district gets the same reduced share. That share has been dropping.</p>
+<table class="rt">
+  <thead><tr><th>Share of each claim the state pays</th><th>FY 2024</th><th>FY 2026</th><th>FY 2027 (estimate)</th></tr></thead>
+  <tbody>
+    <tr><td>Regular and vocational busing</td><td>85%</td><td class="lo">75%</td><td>not yet published</td></tr>
+    <tr><td>Special education busing</td><td>71%</td><td class="lo">60%</td><td class="lo">55%</td></tr>
+    <tr><td>Special education private facility tuition</td><td>—</td><td class="lo">64%</td><td class="lo">63%</td></tr>
+  </tbody>
+</table>
+<p class="note" style="margin:6px 0 0">For FY 2027, ISBE asked for $151.5 million more to keep these shares from falling. The governor proposed $51 million more ($20 million each for special education busing and tuition, $10 million for regular busing), and the final budget added about $17 million beyond that through the school lunch line. That wasn't enough to keep payments at FY 2026 levels, so the shares kept falling.</p>
+</div>
+
+<h2>What it costs school districts</h2>
+<div class="card">
+  <p style="margin:0 0 8px">The FY 2027 budget sets aside $487.4 million for special education busing and $222.7 million for special education private tuition. If those amounts cover only 55% and 63% of districts' claims, districts are left to pay about <b>$399 million</b> and <b>$131 million</b> on their own: <b>about $530 million</b>. If regular busing stays at last year's 75%, add roughly $117 million more.</p>
+  <ul class="pts">
+    <li><b>It hits the districts with the fewest resources hardest.</b> A rural district with long bus routes, or a district with several students in specialized placements, can owe hundreds of thousands of dollars the state promised to cover.</li>
+    <li><b>It quietly cancels out EBF gains.</b> A district that gets a few hundred thousand dollars of new EBF money can lose much of it to a lower busing and special education reimbursement the same year.</li>
+    <li><b>It lands on local taxpayers and on staff.</b> Districts fill the hole with property taxes, reserves or cuts, and every dollar spent covering the state's share is a dollar not spent on smaller classes, support staff hours or fair pay.</li>
+    <li><b>It doesn't show in the EBF numbers.</b> The adequacy percentages and gaps on this site count only the EBF formula, so most districts' real shortfall is larger than the gap shown.</li>
+  </ul>
+</div>
+
+<h2>Estimate your district's unpaid amount</h2>
+<div class="card calc">
+  <p style="margin:0 0 8px">Enter what your district claimed (its business office or its claims to ISBE will have these numbers). The calculator applies this year's payment rates.</p>
+  <div class="two" style="margin:6px 0">
+    <label>Special education busing claim ($)<input id="c1" type="number" min="0" step="1000" inputmode="numeric" placeholder="e.g. 500000"></label>
+    <label>Special education private tuition claim ($)<input id="c2" type="number" min="0" step="1000" inputmode="numeric" placeholder="e.g. 200000"></label>
+    <label>Regular busing claim ($)<input id="c3" type="number" min="0" step="1000" inputmode="numeric" placeholder="e.g. 300000"></label>
+  </div>
+  <p class="big" id="cout" aria-live="polite">Enter one or more claims to see what the state leaves unpaid.</p>
+  <p class="note" style="margin:0">Uses 55% for special education busing and 63% for private tuition (ISBE's FY 2027 estimates), and 75% for regular busing (FY 2026). Actual payments depend on final claims statewide.</p>
+</div>
+
+<div id="forleg">
+<h2>What legislators should do</h2>
+<div class="cta">
+  <p style="margin:0;font-size:17px"><b>To members of the Illinois General Assembly:</b> these are costs the state requires schools to pay and promised to share. Paying only part of them shifts the state's bill onto local property taxpayers and the students and staff in the districts you represent.</p>
+  <ol>
+    <li><b>Fund the mandated categoricals at 100%, by law.</b> HB 5409 and SB 3701 would require the state to pay every mandated categorical in full, without proration, along with full Evidence-Based Funding. They expire when the 104th General Assembly ends in January 2027, so sign on as a sponsor when they are filed again.</li>
+    <li><b>Stop the slide in the FY 2028 budget.</b> At a minimum, appropriate what ISBE says it takes to keep payment rates from falling again. Then adopt a plan to reach 100% within three years and stick to it.</li>
+    <li><b>Pass a supplemental this year.</b> HB 5845 and SB 4248 would add $400 million for Evidence-Based Funding plus more for mandated categoricals in FY 2027. Pass them, or a version of them, when the new General Assembly convenes.</li>
+    <li><b>Don't pay for it out of EBF.</b> Fixing the categoricals can't come out of the yearly EBF increase. Districts need both: EBF moving toward adequacy, and the state paying its share of busing and special education.</li>
+    <li><b>Study a long-term fix.</b> Ask ISBE and the EBF Professional Review Panel to report on folding these costs into the formula or funding them in a way that can't be prorated, so districts can plan.</li>
+    <li><b>Ask your school districts what this costs them.</b> Your superintendents can tell you how much the state left unpaid last year. Put those numbers in front of your caucus and the appropriations committees.</li>
+  </ol>
+  <a class="btn" href="legislators.html">See the school districts you represent →</a>
+</div>
+</div>
+<div id="fordist" hidden>
+<h2>What you can do</h2>
+<p class="sub" style="margin:0">For the people who work in and run <b class="sdname">this school district</b>.</p>
+<div class="who">
+<div class="cta">
+  <h3>Union members</h3><p class="kick">Teachers, support staff and everyone in your local</p>
+  <ol>
+    <li><b>Find out what your district is owed.</b> Ask the business office for last year's busing and special education claims and what the state actually paid, or request them under FOIA. Put them in the calculator above.</li>
+    <li><b>Use the numbers at the bargaining table and at board meetings.</b> When the district says money is tight, point to the share of the shortfall that comes from the state not paying what it owes, and push the board to join you in demanding it.</li>
+    <li><b>File witness slips.</b> When the full-funding bills (HB 5409 / SB 3701, to be filed again in 2027) or a supplemental budget get a committee hearing, file a slip as a proponent on <a href="https://www.ilga.gov" target="_blank" rel="noopener">ilga.gov</a>.</li>
+    <li><b>Contact your state representative and senator.</b> Ask them to fund busing and special education at 100%. The school district page lists everyone who represents this district.</li>
+  </ol>
+  <a class="btn" data-dq="pensions.html" href="pensions.html" style="background:var(--bg);color:var(--ink);border:1px solid var(--line)">Tier 1 vs. Tier 2 →</a>
+</div>
+<div class="cta">
+  <h3>School administrators</h3><p class="kick">Superintendents, business managers, principals and board members</p>
+  <ol>
+    <li><b>Show your legislators the gap.</b> Send them last year's busing and special education claims, what the state paid, and what the district covered locally.</li>
+    <li><b>Say it in your budget.</b> When you present the budget, show the unpaid state share as its own line, so the board and community see where the hole comes from.</li>
+    <li><b>File witness slips for full funding.</b> When HB 5409 / SB 3701 or a supplemental budget gets a hearing, file a slip as a proponent on <a href="https://www.ilga.gov" target="_blank" rel="noopener">ilga.gov</a>, and ask IASB and IASA to keep pressing for it.</li>
+  </ol>
+</div>
+</div>
+</div>
+
+<h2>Full-funding bills to watch</h2>
+<div class="card" id="mbills"><p class="note" style="margin:0">Loading the latest status…</p></div>
+
+<h2>Sources</h2>
+<ul class="src">
+  <li>FY 2027 payment estimates (55% and 63%) and appropriations: ISBE, <a href="https://www.isbe.net/Documents/FY27-State-Sped-Funding-IDEA-Part-B-Allocations.pdf" target="_blank" rel="noopener">FY 2027 State Special Education Funding and IDEA Part B Allocations</a>; <a href="https://isbe.net/Documents/FY2027-Budget-PassedGA.pdf" target="_blank" rel="noopener">FY 2027 budget as passed</a>.</li>
+  <li>FY 2024 and FY 2026 payment rates: Capitol News Illinois via <a href="https://www.cbsnews.com/chicago/news/illinois-education-board-oks-budget-request" target="_blank" rel="noopener">CBS Chicago</a> (January 2026); ISBE, <a href="https://www.isbe.net/Documents/mcat-history.pdf" target="_blank" rel="noopener">mandated categorical history</a>.</li>
+  <li>ISBE's $151.5 million request and the six mandated categoricals: ISBE, <a href="https://www.isbe.net/Documents/FY2027-Budget-Book.pdf" target="_blank" rel="noopener">FY 2027 budget book</a>.</li>
+  <li>The governor's proposal and the final budget: Illinois Association of School Boards, <a href="https://www.iasb.com/advocacy/legislative-reports/iasb-legislative-alert/iasb-report-governor-s-budget-address" target="_blank" rel="noopener">budget address report</a> and <a href="https://www.iasb.com/advocacy/legislative-reports/iasb-legislative-alert/iasb-legislative-report-end-of-session-recap" target="_blank" rel="noopener">end of session recap</a>.</li>
+  <li>Full funding without proration: <a href="https://www.ilga.gov/Legislation/BillStatus?DocNum=5409&GAID=18&DocTypeID=HB" target="_blank" rel="noopener">HB 5409</a>; supplemental budget: <a href="https://www.ilga.gov/Legislation/BillStatus?DocNum=5845&GAID=18&DocTypeID=HB" target="_blank" rel="noopener">HB 5845</a>.</li>
+</ul>
+<p class="note">The unpaid amounts are estimates: the appropriation divided by the payment rate, minus the appropriation. ISBE does not publish each district's unpaid amount.</p>
+</main>
+<footer class="sitefoot"><div class="sf"><p class="slogan">Let's Fully Fund Our Public Schools</p><p class="fl"><a href="index.html">School districts</a> <a href="legislators.html">Legislators</a> <a href="psrp.html">Support staff</a> <a href="pensions.html">Pensions</a> <a href="mcats.html">Busing &amp; Special Ed</a> <a href="support-staff-congress.html">Congress</a></p><p>Created and maintained by <b>Kyle Stern</b>, President of West Suburban Teachers Union, Local 571. Thanks to <b>Troy Swanson</b> and <b>Nick Christen</b> for their help with ideas for this site, and to <b>Elaine Bernal</b> for giving me a problem to solve.</p></div></footer>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
+function calc(){const v=[['c1',.55],['c2',.63],['c3',.75]].map(([id,r])=>{const x=parseFloat($(id).value)||0;return [x,x*(1-r)];});
+  const claim=v.reduce((a,b)=>a+b[0],0),un=v.reduce((a,b)=>a+b[1],0);
+  $('cout').innerHTML=claim>0?`The state would leave about <b style="color:var(--r)">${fmt(un)}</b> of your district's <b>${fmt(claim)}</b> in claims unpaid this year.`:'Enter one or more claims to see what the state leaves unpaid.';}
+['c1','c2','c3'].forEach(id=>$(id).addEventListener('input',calc));
+const KEYS=[['104-HB-5409','HB 5409','Full funding of EBF and all mandated categoricals'],['104-SB-3701','SB 3701','Senate version of HB 5409'],['104-HB-5845','HB 5845','Supplemental budget: more for EBF and mandated categoricals'],['104-SB-4248','SB 4248','Senate version of HB 5845']];
+fetch('data/watch_status.json?x='+Date.now()).then(r=>r.ok?r.json():null).then(j=>{const by={};(j&&j.b||[]).forEach(b=>by[b.k]=b);
+  $('mbills').innerHTML=KEYS.map(([k,n,w])=>{const b=by[k];const url=b&&b.url||('https://www.ilga.gov/Legislation/BillStatus?DocNum='+n.split(' ')[1]+'&GAID=18&DocTypeID='+n.split(' ')[0]);
+    const last=b&&b.last?`${b.last[0]}: ${b.last[2]}`:'';return `<div class="bill"><h3><a href="${url}" target="_blank" rel="noopener" style="color:var(--ink)">${n}</a></h3><p>${w}</p>${b&&b.stage?`<span class="stage">${b.stage}</span>`:''}${last?`<p class="note" style="margin:4px 0 0">Latest: ${last}</p>`:''}</div>`;}).join('')+(j&&j.checked?`<p class="note" style="margin:8px 0 0">Checked ${j.checked}. These bills expire when the 104th General Assembly ends in January 2027 unless they pass; they will need to be filed again.</p>`:'');
+}).catch(()=>{$('mbills').innerHTML='<p class="note" style="margin:0">Status unavailable right now.</p>';});
+})();
+</script>
+</body>
+</html>
