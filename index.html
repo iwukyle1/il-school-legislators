@@ -123,6 +123,7 @@ path.sel{fill:none;stroke:var(--sel);stroke-width:2.6;stroke-dasharray:6 4;point
 .us rect{fill:#fff;stroke:#333;stroke-width:1.2}.us text{fill:#222}
 .hide-base #roads,.hide-base #labels,.hide-base .wat{display:none}
 .noschl #schl{display:none}
+#wstup{fill:#6a3fb5;fill-opacity:.13;fill-rule:evenodd;stroke:#6a3fb5;stroke-width:2;stroke-opacity:.9;pointer-events:none}.nowstu #wstup{display:none}.wb{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:6px;background:#6a3fb5;color:#fff;font-size:11px;font-weight:800;letter-spacing:.04em;vertical-align:middle}
 .ctl{position:absolute;top:12px;left:12px;display:flex;flex-direction:column;gap:6px}
 .ctl button,.chi{font:600 15px "Public Sans",sans-serif;min-width:44px;height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .tr{position:absolute;top:12px;right:12px;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
@@ -272,15 +273,16 @@ details{margin-top:8px;font-size:14px;color:var(--mute)}summary{cursor:pointer;m
   <div class="mapbox" id="mapbox">
     <svg id="map" class="z0" role="img" aria-label="Road map of Illinois with legislative and school districts">
       <path id="lake"></path><path id="land" class="landfill"></path><g id="ebfl"></g><g id="g"></g><path id="wat" class="wat"></path>
-      <g id="roads"></g><path id="bord"></path><path id="schl"></path><path id="schhalo"></path><path id="schsel"></path><path id="selp" class="sel"></path><g id="pin"></g><g id="labels"></g>
+      <g id="roads"></g><path id="bord"></path><path id="schl"></path><path id="wstup"></path><path id="schhalo"></path><path id="schsel"></path><path id="selp" class="sel"></path><g id="pin"></g><g id="labels"></g>
     </svg>
     <div class="ctl"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zreset" aria-label="Show whole state">⤢</button></div>
     <div class="tr">
-      <button class="chi" id="chi">Chicago area</button>
+      <button class="chi" id="chi">Chicago area</button><button class="chi" id="wstub" style="margin-top:6px">WSTU districts</button>
       <details class="lay" id="lay"><summary>Layers</summary>
       <label class="tog"><input type="checkbox" id="tschl"> School district lines</label>
       <label class="tog"><input type="checkbox" id="tbase" checked> Roads &amp; places</label>
       <label class="tog"><input type="checkbox" id="tshade" checked> Party shading</label>
+      <label class="tog"><input type="checkbox" id="twstu" checked> WSTU districts</label>
       </details>
     </div>
     <div class="tip" id="tip"></div>
@@ -510,7 +512,7 @@ function showLeg(c,n,extra=''){if(c==='C'){showCong('C'+n,extra);return;}
   <div class="who">${r.ct&&r.ct.ph?`<img class="cph" src="${esc(r.ct.ph)}" alt="Official photo of ${esc(r.name)}" onerror="this.nextElementSibling.style.display='';this.remove()">`:''}<div class="mono" style="background:var(--${r.p.toLowerCase()})${r.ct&&r.ct.ph?';display:none':''}" aria-hidden="true">${esc(mono)}</div><div><p class="nm">${esc(r.name)}</p><p class="meta" style="margin:0">${PARTY[r.p]} · ${st}</p></div></div>${ffTag(c,r)}
   <a class="photo" href="${esc(r.url)}" target="_blank" rel="noopener">${r.url.includes('ilga.gov')?'See official photo &amp; profile on ilga.gov':r.photo?'See photo &amp; profile on Ballotpedia':'Profile on Ballotpedia (no photo posted yet)'} ↗</a>${ctFull(r)}<div class="vsec" id="vsec"><h3>Education &amp; labor votes</h3><p class="meta">Loading voting record…</p></div>
   <h3>School districts served <small>${tf.length}${tfilter?' '+TYPE[tfilter].toLowerCase():''}</small></h3>${legSummary(tf)}
-  <ul class="slist">${tf.map(o=>{const x=ebfOf(o.sd.id);return `<li><button data-sd="${o.sd.id}"><span>${esc(o.sd.name)}<small>${pctf(o.f)} of the district's residents</small></span>${x?adqChip(x.e[6]):''}</button></li>`;}).join('')||'<li class="empty" style="padding:10px 0">None of this type.</li>'}</ul>`;
+  <ul class="slist">${tf.map(o=>{const x=ebfOf(o.sd.id);return `<li><button data-sd="${o.sd.id}"><span>${esc(o.sd.name)}${WSTU[o.sd.id]?'<span class="wb">WSTU</span>':''}<small>${pctf(o.f)} of the district's residents</small></span>${x?adqChip(x.e[6]):''}</button></li>`;}).join('')||'<li class="empty" style="padding:10px 0">None of this type.</li>'}</ul>`;
   loadVotes().then(()=>renderVotes(c,n)).catch(()=>{const b=document.getElementById('vsec');if(b)b.innerHTML='<p class="meta">The voting record could not load.</p>';});
 }
 
@@ -685,7 +687,7 @@ function cpsCong(s){if(!CONG)return '';const r=s[9]?cBy('C'+s[9]):null;
   return `<h3>Members of Congress</h3><ul class="leg">${r?congRow(r,null,''):''}${cSens().map(x=>congRow(x,null,'')).join('')}</ul>`;}
 function congCard(r,extra='',mid=null){
   let kids='';if(mid===null&&r.c==='C'&&typeof SBY!=='undefined'){const ks=Object.entries(SDC).map(([id,a])=>{const x=a.find(([n])=>n===r.n),sd=SBY[id];return x&&sd?{sd,p:x[1],f:x[1]/sd.pop}:null;}).filter(o=>o&&o.f>=0.01).sort((a,b)=>b.p-a.p);
-    if(ks.length)kids=`<h3>School districts served <small>${ks.length} · share of each school district's residents</small></h3><ul class="slist">${ks.map(o=>{const x=ebfOf(o.sd.id);return `<li><button data-sd="${o.sd.id}"><span>${esc(o.sd.name)}<small>${pctf(o.f)} of the district's residents</small></span>${x?adqChip(x.e[6]):''}</button></li>`;}).join('')}</ul>`;}
+    if(ks.length)kids=`<h3>School districts served <small>${ks.length} · share of each school district's residents</small></h3><ul class="slist">${ks.map(o=>{const x=ebfOf(o.sd.id);return `<li><button data-sd="${o.sd.id}"><span>${esc(o.sd.name)}${WSTU[o.sd.id]?'<span class="wb">WSTU</span>':''}<small>${pctf(o.f)} of the district's residents</small></span>${x?adqChip(x.e[6]):''}</button></li>`;}).join('')}</ul>`;}
   const links=[r.ct&&r.ct.web?`<a href="${esc(r.ct.web)}" target="_blank" rel="noopener">Official website ↗</a>`:'',r.wiki?`<a href="${esc(r.wiki)}" target="_blank" rel="noopener">Wikipedia ↗</a>`:''].filter(Boolean).join(' · ');
   return `${extra}<p class="kick">${r.c==='U'?'U.S. Senate · Illinois':'U.S. House · Illinois District '+r.n}</p>
   <div class="who">${r.photo?`<img class="cph" src="${esc(r.photo)}" alt="Official photo of ${esc(r.name)}" loading="lazy" onerror="this.remove()">`:`<div class="mono" style="background:var(--${(r.p||'d').toLowerCase()})" aria-hidden="true">${esc(r.name.split(/\s+/).filter(w=>/^[A-Z]/.test(w)).map(w=>w[0]).slice(0,1).join('')+r.name.split(/\s+/).pop()[0])}</div>`}<div><p class="nm">${esc(r.name)}</p><p class="meta" style="margin:0">${CPN[r.p]||esc(r.p)} · ${cStatus(r)}</p>${links?`<p class="meta" style="margin:4px 0 0">${links}</p>`:''}</div></div>${ffTag(r.c,r)}
@@ -779,8 +781,8 @@ const files=['house_geo.json','senate_geo.json','house_reps.json','senate_reps.j
   for(const sh of shields){const k=sh.kind+sh.num+Math.round(sh.x*4)+'_'+Math.round(sh.y*4);if(seen.has(k))continue;seen.add(k);const w=Math.max(20,sh.num.length*7+8);const el=mk('g',{class:'sh'+(sh.kind?' us':'')},labels);mk('rect',{x:-w/2,y:-8,width:w,height:16,rx:sh.kind===0?4:sh.kind===1?2:8},el);const t=mk('text',{y:3.5},el);t.textContent=sh.num;marks.push({kind:'sh',tier:sh.kind,x:sh.x,y:sh.y,el,w:w+4,h:20});}
   marks.sort((a,b)=>(b.kind==='city')-(a.kind==='city')||(b.pop||0)-(a.pop||0)||(a.tier||0)-(b.tier||0));
   if(CONG&&Array.isArray(CG)&&CG.length){CH.C.geo=CG.map(([n,rings])=>{const rs=rings.map(decode);return {n,dp:rs.map(r=>dstr(r,1)).join(''),bb:bbox(rs),rings:rs};}).sort((a,b)=>a.n-b.n);$('cselC').hidden=false;}
-  drawChamber();drawSchoolLines();drawEbf();drawStats();fit(B,0.03);full=vb.slice();relabel();
-  welcome();const h=location.hash.match(/^#sd-(\d+)$/);if(h)selectSD(h[1]);const hc=location.hash.match(/^#cps-(\w+)$/);if(hc)showCPSi(hc[1]);const hk=location.hash.match(/^#cong-(\w+)$/);if(hk)showCong(hk[1]);
+  drawChamber();drawSchoolLines();drawWstu();drawEbf();drawStats();fit(B,0.03);full=vb.slice();relabel();
+  welcome();if(location.hash==='#wstu')setTimeout(showWstu,0);const h=location.hash.match(/^#sd-(\d+)$/);if(h)selectSD(h[1]);const hc=location.hash.match(/^#cps-(\w+)$/);if(hc)showCPSi(hc[1]);const hk=location.hash.match(/^#cong-(\w+)$/);if(hk)showCong(hk[1]);
 }).catch(err=>{console.error(err);panel.innerHTML='<p class="empty">The map data could not load. Try reloading the page.</p>';});
 
 function drawChamber(){const geo=CH[chamber].geo;g.innerHTML=geo.map(d=>`<path class="dist ${CH[chamber].rep[d.n]?.p||''}" data-n="${d.n}" d="${d.dp}"></path>`).join('');$('bord').setAttribute('d',geo.map(d=>d.dp).join(''));$('selp').setAttribute('d','');highlight();}
@@ -790,6 +792,12 @@ function drawEbf(){const L=$('ebfl');if(mode!=='ebf'){L.innerHTML='';return;}
   $('lgd').innerHTML=`<span>Adequacy:</span>`+[['<60%',0],['60–70',1],['70–80',2],['80–90',3],['90–100',4],['100%+',5]].map(([t,i])=>`<span><i style="background:${BK[i][1]};height:10px;width:14px"></i>${t}</span>`).join('')+(tfilter?'':'<span>unit + elementary shown</span>');}
 function drawStats(){const all=Object.values(EBF);const gap=all.reduce((a,e)=>a+(e[7]>0?e[7]:0),0);
   $('stats').innerHTML=`<div class="sc hl"><b>${money(gap)}</b>short of full funding for Illinois school districts, statewide (${FY})</div><div class="sc"><b>${all.filter(e=>e[6]<0.9).length} of ${all.length}</b>school districts get less than 90% of what the state says they need</div><div class="sc"><b>${all.filter(e=>e[6]<1).length}</b>school districts are still below 100% of full funding</div>`;}
+function drawWstu(){$('wstup').setAttribute('d',Object.keys(WSTU).map(id=>SBY[id]).filter(Boolean).map(s=>s.rings.map(r=>dstr(r,1)).join('')).join(''));}
+function showWstu(){const L=Object.keys(WSTU).map(id=>SBY[id]).filter(Boolean);if(!L.length)return;const b=L.reduce((b,s)=>[Math.min(b[0],s.bb[0]),Math.min(b[1],s.bb[1]),Math.max(b[2],s.bb[2]),Math.max(b[3],s.bb[3])],[1e9,1e9,-1e9,-1e9]);fit(b,0.06);
+  $('twstu').checked=true;svg.classList.remove('nowstu');
+  let gap=0,bus=0;const rows=L.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(s=>{const e=ebfOf(s.id);if(e&&!e.part&&e.e[7]>0)gap+=e.e[7];const m=MC&&MC.d[s.id];if(m)bus+=m[4]+m[6]-m[5]-m[7];
+    return `<li><a href="#sd-${s.id}" style="display:block;padding:8px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none"><b>${esc(s.name)}</b><small style="display:block;color:var(--mute)">${WSTU[s.id].map(esc).join(' · ')}${e?` · ${Math.round(e.e[6]*100)}% funded`:''}</small></a></li>`;}).join('');
+  panel.innerHTML=`<p class="kick">West Suburban Teachers Union, Local 571 (IFT/AFT)</p><p class="ttl">WSTU districts</p><p class="note" style="margin:4px 0 8px">Local President: Kyle Stern · ${L.length} school districts, plus PAEC (Proviso Area for Exceptional Children). Together they are ${money(gap)} short of full state funding, and the state left ${MC?mcUSD(bus):'—'} of their FY 2026 busing costs unpaid.</p><ul style="list-style:none;margin:0;padding:0">${rows}</ul>`;}
 function drawSchoolLines(){$('schl').setAttribute('d',SCH.filter(s=>!tfilter||s.t===tfilter).map(s=>s.rings.map(r=>dstr(r,1)).join('')).join(''));}
 new ResizeObserver(()=>{if(full&&!raf)raf=requestAnimationFrame(relabel);}).observe(svg);
 
@@ -844,8 +852,9 @@ $('zreset').onclick=()=>setVB(full.slice());
 $('chi').onclick=()=>{const a=pr(-88.35,42.2),b=pr(-87.5,41.45);fit([a[0],a[1],b[0],b[1]],0.02);};
 $('tbase').onchange=e=>svg.classList.toggle('hide-base',!e.target.checked);
 $('tshade').onchange=e=>svg.classList.toggle('noshade',!e.target.checked);
+$('twstu').onchange=e=>svg.classList.toggle('nowstu',!e.target.checked);$('wstub').onclick=showWstu;
 $('tschl').onchange=e=>svg.classList.toggle('noschl',!e.target.checked);svg.classList.add('noschl');
-window.addEventListener('hashchange',()=>{const h=location.hash.match(/^#sd-(\d+)$/);if(h)selectSD(h[1]);const hc=location.hash.match(/^#cps-(\w+)$/);if(hc)showCPSi(hc[1],false);const hk=location.hash.match(/^#cong-(\w+)$/);if(hk)showCong(hk[1]);});
+window.addEventListener('hashchange',()=>{if(location.hash==='#wstu'){showWstu();return;}const h=location.hash.match(/^#sd-(\d+)$/);if(h)selectSD(h[1]);const hc=location.hash.match(/^#cps-(\w+)$/);if(hc)showCPSi(hc[1],false);const hk=location.hash.match(/^#cong-(\w+)$/);if(hk)showCong(hk[1]);});
 }
 </script>
 <dialog id="pbox" aria-label="Legislator photo"><img id="pboximg" alt=""><p><span id="pboxname"></span><button type="button" id="pboxclose">Close</button></p></dialog>
