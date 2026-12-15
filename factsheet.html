@@ -37,10 +37,11 @@ th{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.03e
 .ask{margin:4px 0 0;padding-left:20px;font-size:13px}.ask li{margin:3px 0}
 .src{margin:12px 0 0;font-size:10.5px;color:var(--mute);line-height:1.4;border-top:1px solid var(--line);padding-top:6px}
 .tw{overflow-x:auto}.more{color:var(--mute);font-size:12px}
+.wstu{margin:6px 0 0;padding:6px 10px;border-left:4px solid var(--p);background:#f1ebfb;border-radius:6px;font-size:12.5px;line-height:1.4}.wstu b{color:var(--p)}.wstu span{color:var(--mute);font-size:12px}
 .err{padding:30px;text-align:center;color:var(--mute)}
 @media (max-width:640px){.sheet{padding:18px 14px;min-height:0}.tiles{grid-template-columns:1fr}.top{flex-direction:column}.brand{text-align:left}h1{font-size:23px}}
-@page{size:letter;margin:.4in}
-@media print{body{background:#fff;font-size:13px}h1{font-size:24px}.tiles{gap:8px;margin:10px 0}.tile{padding:7px 10px}.tile .n{font-size:22px}.tile p{font-size:11.5px}h3{margin:10px 0 4px;font-size:14px}th,td{padding:3px 5px;font-size:11px}.ask{font-size:11.5px}.ask li{margin:2px 0}.src{font-size:9.5px}.tw{overflow:visible}.bar,.topnav,.sitefoot{display:none!important}.sheet{box-shadow:none;margin:0;padding:0;width:auto;min-height:0}.tile,.top{break-inside:avoid}a{color:inherit;text-decoration:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@page{size:letter;margin:.3in .4in}
+@media print{body{background:#fff;font-size:13px}.wstu{font-size:10.5px;padding:4px 8px}.wstu span{font-size:10px}.top{padding-bottom:6px}.tiles{margin:8px 0}.ask li{margin:1px 0}h1{font-size:24px}.tiles{gap:8px;margin:10px 0}.tile{padding:7px 10px}.tile .n{font-size:22px}.tile p{font-size:11px}h3{margin:10px 0 4px;font-size:14px}th,td{padding:3px 5px;font-size:11px}.ask{font-size:11.5px}.ask li{margin:2px 0}.src{font-size:9.5px}.tw{overflow:visible}.bar,.topnav,.sitefoot{display:none!important}.sheet{box-shadow:none;margin:0;padding:0;width:auto;min-height:0}.tile,.top{break-inside:avoid}a{color:inherit;text-decoration:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 /* site menu + footer (shared by all pages) */
 .topnav{position:sticky;top:0;z-index:60;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(0,0,0,.02)}
 .topnav .tn{max-width:1280px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:0 max(4vw,16px);min-height:58px}
@@ -94,6 +95,8 @@ Promise.all(['schools.json','ebf.json','mcat.json','house_reps.json','senate_rep
     if(c){const lw=c[1]*2080,y=22*7.5*183;tiles.push(`<div class="tile"><h2>Support staff pay, ${esc(c[0])} County</h2><span class="n">${Math.round(y/lw*100)}% of a living wage</span><p>A para, custodian or bus driver at $22 an hour for the school year earns ${U(y)}. One adult needs ${U(lw)} a year ($${c[1].toFixed(2)}/hr) to get by here.</p></div>`);}}
   tiles.push(`<div class="tile"><h2>Pensions for newer staff</h2><span class="n">Tier 2</span><p>Teachers and staff hired since 2011 pay the same share as Tier 1 but must wait until 67 for a full pension, and their raises don't keep up with inflation.</p></div>`);
   // legislators
+  const WSTU={"1704020":["Argo High School PSRP","Argo High School Teachers"],"1704050":["Argo-Summit Teachers"],"1706450":["Bloomingdale Paraprofessionals","Bloomingdale Teachers"],"1710200":["Cicero PSRP-Secretaries-Teachers"],"1713940":["DuPage District 88 High School Clerical and Technical Staff","DuPage District 88 High School PSRP","DuPage District 88 High School Teachers"],"1713970":["Elmhurst Unit District PSRP","Elmhurst Unit District Teachers"],"1714100":["Elmwood Park Unit District PSRP"],"1715780":["Franklin Park Custodians","Franklin Park Teachers"],"1707170":["Indian Springs Custodians","Indian Springs PSRP","Indian Springs Teachers"],"1722740":["Leyden High School PSRP-Teachers"],"1723850":["Lyons Teachers"],"1724330":["Mannheim Teachers"],"1726880":["Morton High School Clerical-Teachers"],"1732910":["Proviso High School Support Staff","Proviso High School Teachers"],"1733990":["Riverside PSRP-Teachers"],"1734770":["Rosemont Teachers"]};
+  const wc=WSTU[id];
   const senOf=h=>Math.ceil(h/2);const H=hs.map(([h,p])=>({n:h,f:p/pop}));const sm={};for(const x of H){const k=senOf(x.n);sm[k]=(sm[k]||0)+x.f;}
   const Ss=Object.entries(sm).map(([n,f])=>({n:+n,f}));
   const row=(lab,r,n,f)=>{if(!r)return '';const c=r[6]||{};const ph=(c.d&&c.d[0]&&c.d[0].slice(-1)[0])||(c.s&&c.s.slice(-1)[0])||'';const em=(c.e||[])[0]||'';
@@ -106,7 +109,7 @@ Promise.all(['schools.json','ebf.json','mcat.json','house_reps.json','senate_rep
   for(const o of cds.slice(0,MAX)){const r=(CR||[]).find(x=>x.c==='C'&&x.n===o.n);if(r)rows+=`<tr><td>U.S. House ${o.n}</td><td><span class="pty ${esc(r.p)}">${esc(r.p)}</span>${esc(r.name)}${r.st==='new'?' <span style="color:var(--mute)">(new)</span>':''}</td><td>${Math.round(o.f*100)||'<1'}%</td><td></td></tr>`;}
   if(cds.length>MAX){extra+=cds.length-MAX;}
   const swear=META&&META.swearing_in?` Members elected in November 2026 take office ${new Date(META.swearing_in+'T12:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}.`:'';
-  $('sheet').innerHTML=`<div class="top"><div><p class="kick">School district fact sheet</p><h1>${esc(name)}</h1><p class="meta">${esc(kind)} · grades ${esc(g1)}–${esc(g2)}${county?' · '+esc(county)+' County':''} · ${pop.toLocaleString('en-US')} residents</p></div><div class="brand"><b>Let's Fully Fund Our Public Schools</b>iwukyle1.github.io/il-school-legislators</div></div>
+  $('sheet').innerHTML=`<div class="top"><div><p class="kick">School district fact sheet</p><h1>${esc(name)}</h1><p class="meta">${esc(kind)} · grades ${esc(g1)}–${esc(g2)}${county?' · '+esc(county)+' County':''} · ${pop.toLocaleString('en-US')} residents</p>${wc?`<p class="wstu"><b>WSTU District</b> · West Suburban Teachers Union, Local 571 (IFT/AFT) · Local President: Kyle Stern<br><span>${wc.length===1?'Council':'Councils'}: ${wc.map(esc).join(' · ')}</span></p>`:''}</div><div class="brand"><b>Let's Fully Fund Our Public Schools</b>iwukyle1.github.io/il-school-legislators</div></div>
   <div class="tiles">${tiles.join('')}</div>
   <h3>Who represents this district</h3>
   <div class="tw"><table><thead><tr><th>Seat</th><th>Member</th><th>Share of district residents</th><th>District office</th></tr></thead><tbody>${rows||'<tr><td colspan="4">No legislators found.</td></tr>'}</tbody></table></div>
@@ -118,7 +121,7 @@ Promise.all(['schools.json','ebf.json','mcat.json','house_reps.json','senate_rep
    <li><b>Set a state-funded minimum wage for school support staff</b>, phasing in $20 and then $22 an hour, and let them collect summer unemployment.</li>
    <li><b>Fix Tier 2</b> for teachers and support staff: a full pension before 67, a pay cap tied to Social Security, and yearly increases that keep up with inflation.</li>
   </ol>
-  <p class="src">Sources: ISBE FY ${META&&META.ebf_fy||2027} Evidence-Based Funding calculations; ISBE Pupil Transportation Claim Reimbursement System, Final Computation Summaries for FY 2025 and FY 2026 ("owed" is each claim paid at 100%; special education private tuition not included); MIT Living Wage Calculator (2026, one adult, no children; school-year pay assumes 7.5 hours × 183 days); Illinois General Assembly and U.S. House district maps with 2020 Census population. Printed ${new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}. Created by Kyle Stern, President, West Suburban Teachers Union, Local 571.</p>`;
+  <p class="src">Sources: ISBE FY ${META&&META.ebf_fy||2027} Evidence-Based Funding calculations; ISBE busing claim summaries, FY 2025–26 (owed = claim paid at 100%; private tuition not included); MIT Living Wage Calculator 2026 (one adult; school year = 7.5 hrs × 183 days); district maps with 2020 Census population. Printed ${new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}. Created by Kyle Stern, President, West Suburban Teachers Union, Local 571.</p>`;
 });
 })();
 </script>
