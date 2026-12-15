@@ -265,7 +265,7 @@ fetch('data/mcat.json?v='+Math.floor(Date.now()/36e5)).then(r=>r.ok?r.json():nul
   <tr><td>FY 2025 total</td><td>${U(o25)}</td><td>${U(p25)}</td><td class="s">${U(o25-p25)}</td></tr></tbody></table>
   <p class="note" style="margin:4px 0 0">From the district's own claims to ISBE. Special education private tuition is not included.</p>`;
   const h=document.querySelector('.same');h.parentNode.insertBefore(box,h);
-  const nm=document.querySelector('.sdname');if(nm&&nm.textContent!=='this school district')box.querySelector('.sdname').textContent=nm.textContent;
+  const setNm=()=>{const nm=document.querySelector('#fordist .sdname');if(nm&&nm.textContent!=='this school district'){box.querySelector('.sdname').textContent=nm.textContent;return true;}};let tries=0;const iv=setInterval(()=>{if(setNm()||++tries>20)clearInterval(iv);},250);
   [...document.querySelectorAll('.sdname')].length;}).catch(()=>{});
 const KEYS=[['104-HB-5409','HB 5409','Full funding of EBF and all mandated categoricals'],['104-SB-3701','SB 3701','Senate version of HB 5409'],['104-HB-5845','HB 5845','Supplemental budget: more for EBF and mandated categoricals'],['104-SB-4248','SB 4248','Senate version of HB 5845']];
 fetch('data/watch_status.json?x='+Date.now()).then(r=>r.ok?r.json():null).then(j=>{const by={};(j&&j.b||[]).forEach(b=>by[b.k]=b);
