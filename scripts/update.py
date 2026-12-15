@@ -552,34 +552,46 @@ def read_rc_general(xlsx_bytes):
             miss = [h for h in need if h not in hdr]
             if miss: raise RuntimeError(f"Report Card workbook: columns not found: {miss}")
             want = {h: hdr[h] for h in need}
+            # student demographics: every "% Student Enrollment - ..." column (race/ethnicity, low income, EL, IEP, homeless)
+            demo = {h: k for h, k in hdr.items() if re.match(r"%\s*Student Enrollment\s*-\s*\S", h)}
+            DEMO_COLS[:] = list(demo)
             continue
         if vals.get(want["Level"]) != "District": continue
-        rows.append({h: vals.get(k) for h, k in want.items()})
+        row = {h: vals.get(k) for h, k in want.items()}
+        row["__demo"] = [vals.get(demo[h]) for h in DEMO_COLS]
+        rows.append(row)
     return rows
+
+DEMO_COLS = []   # filled in by read_rc_general from the workbook's own headers
 
 def update_staff(meta, dry, xlsx_bytes=None, year=None):
     if xlsx_bytes is None:
         links = rc_links(get(ISBE_RC_PAGE).text)
         if not links: raise RuntimeError("no Report Card Public Data Set link found on ISBE's Report Card Data Library page")
         year = max(links)
-        if year <= meta.get("staff_year", 0): return []
+        if year <= meta.get("staff_year", 0) and meta.get("demo_year") == meta.get("staff_year"): return []
         xlsx_bytes = get(links[year]).content
     xw = load("crosswalk.json")
     def num(v):
         """ISBE suppresses small counts (e.g. '*n<10'); anything that is not a number is kept as unknown."""
         try: return round(float(str(v).replace(",", "")), 2)
         except (TypeError, ValueError): return None
-    d, missing = {}, []
+    d, dm, missing = {}, {}, []
     for r in read_rc_general(xlsx_bytes):
         rc = re.sub(r"[^0-9A-Z]", "", (r["RCDTS"] or "").upper())[:13]      # district codes can hold letters, e.g. 200U
         g = xw.get(rc)
         if not g: missing.append(f"{rc} {r['District']}"); continue
         d[g] = [num(r[c]) for c in STAFF_COLS]
+        if DEMO_COLS: dm[g] = [num(v) for v in r["__demo"]]
     if len(d) < 800: raise RuntimeError(f"Report Card workbook: only {len(d)} districts matched; not replacing {meta.get('staff_year')} data")
     if not dry:
         save("staff.json", {"y": year, "c": STAFF_COLS, "d": d})
+        if dm:
+            save("demo.json", {"y": year, "c": [re.sub(r"^%\s*Student Enrollment\s*-\s*", "", c) for c in DEMO_COLS], "d": dm})
     meta["staff_year"] = year
+    if dm: meta["demo_year"] = year
     out = [f"Staffing ratios updated to the {year} Report Card ({len(d)} districts)"]
+    out.append(f"Student demographics: {len(DEMO_COLS)} columns" if dm else "Student demographics: no '% Student Enrollment' columns found")
     if missing: out.append(f"Report Card: {len(missing)} districts not on the map: " + "; ".join(missing[:8]))
     return out
 
