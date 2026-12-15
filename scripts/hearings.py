@@ -11,6 +11,11 @@ Never fails the nightly job.
 import json, re, sys, html, datetime as dt
 from pathlib import Path
 import requests
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+try:  # reuse the nightly update's downloader: it fixes ilga.gov's missing intermediate certificate
+    import update as H
+except Exception:
+    H = None
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -52,8 +57,9 @@ def main():
     found = {}
     for chamber, url in PAGES.items():
         try:
-            r = requests.get(url, headers=UA, timeout=40)
-            r.raise_for_status()
+            r = H.get(url) if H else requests.get(url, headers=UA, timeout=40)
+            if not H:
+                r.raise_for_status()
         except Exception as e:
             log("could not read", url, e)
             return
