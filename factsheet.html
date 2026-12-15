@@ -6,6 +6,15 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%236a3fb5'/%3E%3Cpath d='M9 22V11l7-3 7 3v11' fill='none' stroke='white' stroke-width='2.5'/%3E%3C/svg%3E">
 <title>School district fact sheet · Fund Illinois Schools</title>
 <meta name="description" content="A printable one-page fact sheet for an Illinois school district: state funding gap, busing shortfall, support staff pay and legislators.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Fund Illinois Schools">
+<meta property="og:title" content="School district fact sheet · Fund Illinois Schools">
+<meta property="og:description" content="A printable one-page fact sheet for an Illinois school district: state funding gap, busing shortfall, support staff pay and legislators.">
+<meta property="og:url" content="https://iwukyle1.github.io/il-school-legislators/factsheet.html">
+<meta property="og:image" content="https://iwukyle1.github.io/il-school-legislators/og/site.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -29,7 +38,7 @@ h1{margin:2px 0 2px;font-size:28px;line-height:1.1;font-weight:800}
 .tile p{margin:0;font-size:12.5px;color:var(--ink)}
 .tile.ok{border-top-color:#2e7d4f}.tile.ok .n{color:#2e7d4f}
 h3{font-size:15px;margin:14px 0 6px;padding-bottom:3px;border-bottom:1px solid var(--line)}
-table{width:100%;border-collapse:collapse;font-size:12.5px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}@media screen and (max-width:600px){table{display:block;overflow-x:auto}}
 th,td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.03em}
 .pty{display:inline-block;width:18px;text-align:center;font-weight:800;border-radius:4px;color:#fff;font-size:11px;margin-right:4px}
@@ -132,5 +141,6 @@ Promise.all(['tax.json','staff.json','schools.json','ebf.json','mcat.json','hous
 });
 })();
 </script>
+<script src="site.js" defer></script>
 </body>
 </html>
