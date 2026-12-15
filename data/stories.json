@@ -1,0 +1,4 @@
+{
+ "how_to": "Add a story by copying this inside the [ ] below (separate stories with commas): {\"sd\": \"1710200\", \"who\": \"Teacher, Cicero School District 99\", \"text\": \"The story, in the person's words.\", \"date\": \"Dec 2026\"}. sd is the district's 7-digit id from the site address (index.html#sd-1710200). Get permission before posting anyone's story; first names or job titles only.",
+ "stories": []
+}
