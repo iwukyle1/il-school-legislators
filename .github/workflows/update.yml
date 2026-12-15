@@ -53,6 +53,7 @@ jobs:
             echo "No data changes."
           else
             git commit -m "Data update $(date -u +%Y-%m-%d)"
+            git pull --rebase origin main || git pull --rebase origin main
             git push
           fi
       - name: Email an alert when a watched bill gets a hearing (opens a GitHub issue)
