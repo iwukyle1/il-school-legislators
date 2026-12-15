@@ -106,7 +106,10 @@ def stage(acts, pa):
 
 def update_watch(meta, dry, H):
     p = H.DATA / "watch.json"
-    want = H.load("watch.json").get("bills", {}) if p.exists() else {}
+    wj = H.load("watch.json") if p.exists() else {}
+    want = dict(wj.get("bills", {}))
+    for k, v in (wj.get("full_funding") or {}).items():  # full-funding bills are always checked
+        want.setdefault(k, v)
     sp = H.DATA / "watch_status.json"
     old = {b["k"]: b for b in H.load("watch_status.json").get("b", [])} if sp.exists() else {}
     out, changes, errs = [], [], []
@@ -218,7 +221,10 @@ def fed_stage(acts, last, congress, now_congress):
 
 def update_fed(meta, dry, H):
     p = H.DATA / "fed_watch.json"
-    want = H.load("fed_watch.json").get("bills", {}) if p.exists() else {}
+    wj = H.load("fed_watch.json") if p.exists() else {}
+    want = dict(wj.get("bills", {}))
+    for k, v in (wj.get("full_funding") or {}).items():  # full-funding bills are always checked
+        want.setdefault(k, v)
     if not want:
         return []
     sp = H.DATA / "fed_status.json"
