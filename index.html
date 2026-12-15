@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%236a3fb5'/%3E%3Cpath d='M9 22V11l7-3 7 3v11' fill='none' stroke='white' stroke-width='2.5'/%3E%3C/svg%3E">
 <title>Illinois School District Legislators</title>
+<meta name="description" content="How close every Illinois school district is to full state funding, what the state owes it, and who represents it in Springfield and Washington. Look up your district or address.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Fund Illinois Schools">
+<meta property="og:title" content="Let's Fully Fund Our Public Schools: every Illinois school district and who represents it">
+<meta property="og:description" content="How close every Illinois school district is to full state funding, what the state owes it, and who represents it in Springfield and Washington. Look up your district or address.">
+<meta property="og:url" content="https://iwukyle1.github.io/il-school-legislators/">
+<meta property="og:image" content="https://iwukyle1.github.io/il-school-legislators/og/site.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -194,7 +204,8 @@ details{margin-top:8px;font-size:14px;color:var(--mute)}summary{cursor:pointer;m
 .offices{display:grid;gap:12px;margin-top:14px;font-size:15px}
 .off h4{margin:0 0 2px;font-size:13px;color:var(--mute);font-weight:600}.off p{margin:0;line-height:1.45}
 .off a{color:var(--ink);font-weight:700}
-.mailall{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.steps{display:flex;flex-wrap:wrap;gap:6px 18px;list-style:none;counter-reset:st;padding:0;margin:12px 0 0;font-size:15px;color:var(--mute)}.steps li{counter-increment:st}.steps li::before{content:counter(st);display:inline-grid;place-items:center;width:22px;height:22px;margin-right:7px;border-radius:50%;background:#6a3fb5;color:#fff;font-weight:800;font-size:13px;vertical-align:1px}@media(max-width:620px){.steps{flex-direction:column}}.steps b{color:var(--ink)}.shr{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:700 15px inherit;font-family:inherit;cursor:pointer;margin-left:6px}
+.wbox{margin:16px 0 0;padding:12px 14px;border:2px solid var(--ink);border-radius:12px}.wbox>b{display:block;font-size:17px}.wbox textarea{width:100%;font:14px/1.45 inherit;font-family:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}.mailall{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
 .mailall a,.mailall button{font:600 14px "Public Sans",sans-serif;display:inline-flex;align-items:center;min-height:40px;padding:8px 12px;border-radius:8px;border:1px solid var(--ink);color:var(--ink);background:var(--bg);text-decoration:none;cursor:pointer}
 .mailall a{background:var(--ink);color:var(--bg)}
 .vsec{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
@@ -256,13 +267,15 @@ details{margin-top:8px;font-size:14px;color:var(--mute)}summary{cursor:pointer;m
 <p class="kicker">Illinois school funding &amp; who represents your schools</p>
 <h1>Let's Fully Fund Our Public Schools</h1>
 <p class="lead">See how close every Illinois school district is to full funding, and who represents it in Springfield and Washington.</p>
+<ol class="steps"><li><b>Find your school district</b> by address or name</li><li><b>See what it's owed</b> by the state</li><li><b>Write to your legislators</b> with a message that's ready to send</li></ol>
 </header>
-<div class="stats" id="stats"></div>
 <form class="srch" id="addrf" role="search">
   <label for="q">Search by home address, school district or CPS school</label>
   <div class="srow"><div class="find"><input id="q" type="search" placeholder="e.g. 7329 W 63rd St, Summit · Naperville 203 · Whitney Young" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="sug"><ul class="sug" id="sug" role="listbox"></ul></div><button type="submit" id="addrgo">Search</button><button type="button" class="alt" id="geoloc">Use my location</button></div>
   <p class="meta" id="addrmsg">Addresses are sent only to the U.S. Census Bureau's address lookup to find your districts. This site doesn't save them.</p>
 </form>
+<div class="stats" id="stats"></div>
+
 <div class="grid" id="grid">
   <div class="mapcol">
   <div class="mtools" role="toolbar" aria-label="Map options">
@@ -390,8 +403,8 @@ function taxHTML(id){const k=dkey(TAX&&TAX.d,id);if(!k)return '';const sd=SBY[id
 function newsHTML(id){if(!NEWS||!NEWS.items)return '';const k=dkey(Object.fromEntries((NEWS.items||[]).flatMap(n=>n.sd||[]).map(x=>[x,1])),id)||id;
   const it=NEWS.items.filter(n=>(n.sd||[]).includes(id)||(n.sd||[]).includes(k)).slice(0,5);if(!it.length)return '';
   return `<div class="newsb"><b>In the news</b><ul>${it.map(n=>`<li><a href="${esc(n.u)}" target="_blank" rel="noopener">${esc(n.t)}</a><small>${esc(n.s||'')}${n.d?' · '+esc(n.d):''}</small></li>`).join('')}</ul><p class="src">Found automatically each night from news sources that mention this district.</p></div>`;}
-function storiesHTML(id){const S=STORIES&&STORIES.stories||[];const k=EBFP[id]||id;const it=S.filter(s=>s.sd===id||s.sd===k);if(!it.length)return '';
-  return `<div class="storyb"><b>From people who work here</b>${it.map(s=>`<blockquote>“${esc(s.text)}”<cite>${esc(s.who||'')}${s.date?' · '+esc(s.date):''}</cite></blockquote>`).join('')}</div>`;}
+function storiesHTML(id){const S=STORIES&&STORIES.stories||[];const k=EBFP[id]||id;const it=S.filter(s=>s.sd===id||s.sd===k);const nm=(SBY[id]||SBY[k]||{}).name||'';const add=`<p class="meta" style="margin:8px 0 0"><a href="why.html?district=${encodeURIComponent(nm)}#storyform">Share a story from ${nm?esc(nm):'this district'} →</a></p>`;if(!it.length)return add;
+  return `<div class="storyb"><b>From people who work here</b>${it.map(s=>`<blockquote>“${esc(s.text)}”<cite>${esc(s.who||'')}${s.date?' · '+esc(s.date):''}</cite></blockquote>`).join('')}${add}</div>`;}
 const DYN={tax:taxHTML,stories:storiesHTML,news:newsHTML};
 function dynSlots(sd){return ['tax','stories','news'].map(k=>`<div data-dyn="${k}" data-sd="${sd.id}">${DYN[k](sd.id)}</div>`).join('');}
 function dynFill(){document.querySelectorAll('[data-dyn]').forEach(el=>{el.innerHTML=DYN[el.dataset.dyn](el.dataset.sd);});}
@@ -440,6 +453,24 @@ function office(title,lines){const p=phoneOf(lines);const addr=lines.filter(l=>!
 function ctFull(r){const c=r.ct;if(!c)return `<p class="meta" style="margin-top:14px">${SEATED()?'Office addresses, phone numbers and email have not been posted on ilga.gov yet.':'Office addresses, phone numbers and email are posted on ilga.gov after new members are sworn in on January 13, 2027.'}</p>`;
   return `<div class="offices">${c.e.length?`<div class="off"><h4>Email</h4><p>${c.e.map(mailA).join('<br>')}</p></div>`:c.w?`<div class="off"><h4>Email</h4><p>No public email listed. <a href="${esc(c.w)}" target="_blank" rel="noopener">Use the contact form on their website ↗</a></p></div>`:`<div class="off"><h4>Email</h4><p style="color:var(--mute)">No public email listed — call an office below.</p></div>`}
   ${c.s.length?office('Springfield office',c.s):''}${c.d.map((d,i)=>office(c.d.length>1?'District office '+(i+1):'District office',d)).join('')}</div>`;}
+/* ---------- write to your legislators: a ready-to-send message with this district's numbers ---------- */
+function wbBills(){const l=(typeof FFB!=='undefined'&&FFB.st||[]).map(x=>x[1]);return l.length>1?l.slice(0,-1).join(', ')+' and '+l[l.length-1]:(l[0]||'the full-funding bills');}
+function wbText(sd,people,home){const L=[];const T=r=>(r.c==='S'?'Senator ':'Representative ')+r.name;
+  L.push(people.length&&people.length<=4?'Dear '+people.map(T).join(' and ')+',':'Dear Illinois legislators,');L.push('');
+  L.push(home?`I live in your district${sd?`, in ${sd.name}`:''}, and I am writing to ask you to fully fund our public schools.`:`I am writing about ${sd?sd.name:'our public schools'}, in your district, and to ask you to fully fund our public schools.`);
+  const x=sd&&ebfOf(sd.id);if(x){const e=x.e,pct=Math.round(e[6]*100);
+    if(e[7]>0)L.push('',`The state's own Evidence-Based Funding formula says ${sd.name} has only ${pct}% of what it needs to educate its students. That is ${money(e[7]).replace('M',' million').replace('B',' billion')} short, about $${fmt(Math.round(e[7]/(e[3]||1)))} for every student.`);}
+  const m=sd&&mcSum([sd.id]);if(m){const t=m.t,u=t[4]+t[6]-t[5]-t[7];if(u>1000)L.push('',`The state also left about $${fmt(Math.round(u))} in busing costs unpaid for this district in FY 2026, costs the district had to cover from its own budget.`);}
+  const s=sd&&stOf(sd.id),G=s&&staffGap(s);if(G){const miss=G.filter(g=>g.short>=0.5);const n=miss.reduce((a,g)=>a+Math.round(g.short),0);if(n>0)L.push('',`Our schools have about ${n} fewer ${miss.map(g=>g.many).join(', ').replace(/, ([^,]*)$/,' and $1')} than national guidelines recommend for our students.`);}
+  L.push('','Please:',`- Sign on as a sponsor of the bills to fully fund our schools (${wbBills()}), and of the new versions when they are filed again.`,'- Pay 100% of the busing and special education costs the state requires schools to cover.','- Raise Evidence-Based Funding well beyond the $350 million minimum, so every district reaches full funding.');
+  L.push('','If you have already signed on, thank you. Please keep pushing your colleagues.','','Sincerely,','[Your name]','[Your address or town, and your school or job if you like]');return L.join('\n');}
+function writeBox(S,H,sd,home){const people=[...S.filter(o=>o.f>=0.01).map(o=>Object.assign({c:'S'},CH.S.rep[o.n])),...H.filter(o=>o.f>=0.01).map(o=>Object.assign({c:'H'},CH.H.rep[o.n]))].filter(r=>r&&r.name);
+  if(!people.length)return '';const em=[...new Set(people.flatMap(r=>r.ct?r.ct.e:[]))];const forms=people.filter(r=>r.ct&&!r.ct.e.length&&r.ct.w);
+  const subj=`Please fully fund ${sd?sd.name:'our public schools'}`;
+  return `<div class="wbox"><b>Write to ${people.length===1?'this legislator':'these legislators'}</b><p class="meta" style="margin:2px 0 8px">Here is a message with this district's numbers. Add your name, change anything you like, and send it.</p>
+  <textarea id="wmsg" rows="10" aria-label="Message to your legislators">${esc(wbText(sd,people,home))}</textarea>
+  <div class="mailall" style="margin-top:8px">${em.length?`<a href="#" data-to="${esc(em.join(','))}" data-subj="${esc(subj)}" onclick="this.href='mailto:'+this.dataset.to+'?subject='+encodeURIComponent(this.dataset.subj)+'&body='+encodeURIComponent(document.getElementById('wmsg').value);">Open in my email</a>`:''}<button type="button" class="cp" style="min-height:40px;font-size:14px;padding:8px 12px" onclick="navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('wmsg').value).then(()=>{this.textContent='Copied';setTimeout(()=>this.textContent='Copy message',1500);})">Copy message</button>${em.length?`<button type="button" class="cp" style="min-height:40px;font-size:14px;padding:8px 12px" data-copy="${esc(em.join(', '))}">Copy all emails</button>`:''}</div>
+  ${forms.length?`<p class="meta" style="margin:8px 0 0">${forms.length===1?esc(forms[0].name)+' has':forms.map(r=>esc(r.name)).join(', ').replace(/, ([^,]*)$/,' and $1')+' have'} no public email. Copy the message and paste it into ${forms.length===1?'their':'each'} contact form: ${forms.map(r=>`<a href="${esc(r.ct.w)}" target="_blank" rel="noopener">${esc(r.name.split(' ').slice(-1)[0])} ↗</a>`).join(' · ')}</p>`:''}${people.some(r=>!r.ct)?'<p class="meta" style="margin:6px 0 0">Newly elected members get official email addresses after they are sworn in.</p>':''}</div>`;}
 function mailAll(S,H){const people=[...S.filter(o=>o.f>=0.01).map(o=>CH.S.rep[o.n]),...H.filter(o=>o.f>=0.01).map(o=>CH.H.rep[o.n])];
   const em=[...new Set(people.flatMap(r=>r.ct?r.ct.e:[]))];const miss=people.length-people.filter(r=>r.ct&&r.ct.e.length).length;
   if(!em.length)return '';
@@ -461,7 +492,7 @@ function selectSD(id,zoom=true){
   if(zoom)fit(sd.bb,0.12);
   panel.innerHTML=`<p class="kick">${{U:'Unit (K–12) district',E:'Elementary district',S:'High school district'}[sd.t]} · grades ${esc(gr(sd))}</p><p class="ttl">${esc(sd.name)}</p>${wstuHTML(sd.id)}
   <p class="meta">${fmt(sd.pop)} residents (2020 Census) · ${S.filter(o=>o.f>=.01).length} senator${S.filter(o=>o.f>=.01).length===1?'':'s'}, ${H.filter(o=>o.f>=.01).length} representative${H.filter(o=>o.f>=.01).length===1?'':'s'}</p>
-  <p style="margin:10px 0 0"><a href="factsheet.html?sd=${encodeURIComponent(sd.id)}" style="display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:10px;border:2px solid var(--ink);color:var(--ink);font-weight:700;font-size:15px;text-decoration:none">Print a one-page fact sheet →</a></p>${ebfBlock(sd)}${dynSlots(sd)}${fsSDSection(sd)}<div id="psrp"></div>${sd.id==='1709930'?'<p class="meta" style="margin:12px 0 0"><b style="color:var(--ink)">Looking for one school?</b> Type a CPS school name in the search box above to see the state representative and senator for that school building.</p>':''}${mailAll(S,H)}${legList('S',S)}${legList('H',H)}${congForSD(sd)}`;
+  <p style="margin:10px 0 0"><a href="factsheet.html?sd=${encodeURIComponent(sd.id)}" style="display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:10px;border:2px solid var(--ink);color:var(--ink);font-weight:700;font-size:15px;text-decoration:none">Print a one-page fact sheet →</a><button type="button" class="shr" data-share="${sd.id}" data-name="${esc(sd.name)}">Share this district</button></p>${ebfBlock(sd)}${dynSlots(sd)}${fsSDSection(sd)}<div id="psrp"></div>${sd.id==='1709930'?'<p class="meta" style="margin:12px 0 0"><b style="color:var(--ink)">Looking for one school?</b> Type a CPS school name in the search box above to see the state representative and senator for that school building.</p>':''}${writeBox(S,H,sd)||mailAll(S,H)}${legList('S',S)}${legList('H',H)}${congForSD(sd)}`;
   fsSDBind(id);psSD(id);hist('#sd-'+id);$('q').value=sd.name;closeSug();
 }
 function ebfBlock(sd){const x=ebfOf(sd.id);if(!x)return `<p class="meta">No ${FY} EBF calculation found for this district.</p>`+(staffRows(sd)?`<div class="ebf">${staffRows(sd)}</div>`:'');const e=x.e;
@@ -667,7 +698,7 @@ function showAddr(o){/* o: {label,x,y,sds:[ids],h,s,c,approx} */
   panel.innerHTML=`<p class="kick">Where you live</p><p class="ttl">${esc(o.label)}</p>
   <p class="meta">${[o.h?'House District '+o.h:'',o.s?'Senate District '+o.s:'',o.c?'Congressional District '+o.c:''].filter(Boolean).join(' · ')}</p>
   <h3>Your school district${sds.length===1?'':'s'}</h3>${sdl}
-  <h3>Your state legislators</h3><ul class="leg">${o.s?addrLeg('S',o.s):''}${o.h?addrLeg('H',o.h):''}</ul>${o.h&&o.s?mailAll([{n:o.s,f:1}],[{n:o.h,f:1}]):''}
+  <h3>Your state legislators</h3><ul class="leg">${o.s?addrLeg('S',o.s):''}${o.h?addrLeg('H',o.h):''}</ul>${o.h&&o.s?(writeBox([{n:o.s,f:1}],[{n:o.h,f:1}],sds[0],true)||mailAll([{n:o.s,f:1}],[{n:o.h,f:1}])):''}
   ${CONG?`<h3>Your members of Congress</h3><ul class="leg">${cr?congRow(cr,null,''):''}${cSens().map(x=>congRow(x,null,'')).join('')}</ul>`:''}
   <p class="meta" style="margin-top:12px">${o.approx?'The U.S. Census Bureau\'s address lookup didn\'t respond, so these districts come from this map\'s simplified boundaries. If you live near a district line, check again later.':'Districts from the U.S. Census Bureau\'s address lookup (current boundaries).'} Your address is not saved.</p>`;
   hist(location.pathname+location.search);closeSug();}
@@ -872,6 +903,9 @@ q.addEventListener('input',()=>{act=-1;runSug();});
 q.addEventListener('keydown',e=>{if(sug.style.display!=='block')return;if(e.key==='ArrowDown'){act=Math.min(cur.length-1,act+1);runSug();e.preventDefault();}else if(e.key==='ArrowUp'){act=Math.max(0,act-1);runSug();e.preventDefault();}else if(e.key==='Enter'){const s=cur[act<0?0:act];e.preventDefault();if(s){if(s.addr){closeSug();findAddr(q.value);}else if(s.cps)showCPSi(s.cps[0]);else selectSD(s.id);}else{closeSug();findAddr(q.value);}}else if(e.key==='Escape')closeSug();});
 sug.addEventListener('click',e=>{if(e.target.closest('button[data-addr]')){closeSug();findAddr(q.value);return;}const c=e.target.closest('button[data-cps]');if(c){showCPSi(c.dataset.cps);return;}const b=e.target.closest('button[data-sd]');if(b)selectSD(b.dataset.sd);});
 document.addEventListener('click',e=>{if(!e.target.closest('.find'))closeSug();});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-share]');if(!b)return;const url=new URL('d/'+b.dataset.share+'.html',location.href).href;
+  if(navigator.share)navigator.share({title:b.dataset.name,text:b.dataset.name+': how far it is from full state funding, and who represents it',url}).catch(()=>{});
+  else if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>{b.textContent='Link copied';setTimeout(()=>b.textContent='Share this district',1800);});});
 $('tsel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tfilter=b.dataset.t;$('tsel').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawSchoolLines();drawEbf();if(q.value&&(!curSD||q.value!==curSD.name))runSug();});
 $('msel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;$('msel').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));svg.classList.toggle('mode-ebf',mode==='ebf');box.classList.toggle('mode-ebf',mode==='ebf');$('lgd').style.display=mode==='ebf'?'flex':'none';drawEbf();});
 $('csel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;chamber=b.dataset.c;$('csel').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawChamber();});
@@ -911,5 +945,6 @@ document.addEventListener('click',e=>{const t=e.target.closest('.thumb,.who img.
  const big=small.replace('/congress/225x275/','/congress/450x550/');im.onerror=()=>{if(im.src!==small){im.onerror=null;im.src=small;}};im.src=big;im.alt='Photo of '+name;nm.textContent=name;d.showModal();return;}
  if(e.target===d||e.target.id==='pboxclose')d.close();});})();
 </script>
+<script src="site.js" defer></script>
 </body>
 </html>
