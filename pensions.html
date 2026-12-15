@@ -79,7 +79,7 @@ h3.sh{font-size:18px;margin:22px 0 4px}
 .cta ol{margin:6px 0 0;padding-left:22px}.cta li{margin:9px 0}
 .cta .btn{display:inline-flex;align-items:center;min-height:44px;padding:10px 16px;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:700;font-size:15px;text-decoration:none;margin:12px 8px 0 0}
 .who{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}@media (max-width:720px){.who{grid-template-columns:1fr}}
-.who .cta{margin:0}.who h3{margin:0 0 4px;font-size:19px}.who .kick{margin:0;font-size:14px;color:var(--mute)}
+.who .cta{margin:0}.who .cta.wide{grid-column:1/-1}.who h3{margin:0 0 4px;font-size:19px}.who .kick{margin:0;font-size:14px;color:var(--mute)}
 .credit{font-size:14px;margin:30px 0 0;padding-top:12px;border-top:1px solid var(--line)}/* site menu + footer (shared by all pages) */
 .topnav{position:sticky;top:0;z-index:60;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(0,0,0,.02)}
 .topnav .tn{max-width:1280px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:0 max(4vw,16px);min-height:58px}
@@ -105,6 +105,7 @@ h3.sh{font-size:18px;margin:22px 0 4px}
   document.addEventListener('DOMContentLoaded',()=>{const L=document.getElementById('forleg'),D=document.getElementById('fordist'),b=document.querySelector('a.back');
     if(L)L.hidden=true;if(D)D.hidden=false;
     document.querySelectorAll('[data-dq]').forEach(a=>{a.href=a.getAttribute('data-dq')+(a.getAttribute('data-dq').includes('?')?'&':'?')+'for=district&sd='+sd;});
+    document.querySelectorAll('[data-sdh]').forEach(a=>{a.href='index.html'+(sd?'#sd-'+sd:'');});
     if(b){b.href='index.html'+(sd?'#sd-'+sd:'');b.textContent='← Back to the school district';}
     if(!sd)return;fetch('data/ebf.json').then(r=>r.ok?r.json():null).then(j=>{if(!j)return;const e=j.d[sd]||j.d[j.p&&j.p[sd]];if(!e)return;
       const nm=String(e[1]).toLowerCase().replace(/\b([a-z])/g,m=>m.toUpperCase()).replace(/\bComm\b/g,'Community').replace(/\bSch\b/g,'School').replace(/\bDist\b/g,'District').replace(/\bCusd\b/g,'CUSD').replace(/\bSd\b/g,'SD');
@@ -284,6 +285,17 @@ h3.sh{font-size:18px;margin:22px 0 4px}
     <li><b>File a witness slip for the Tier 2 fix.</b> When it gets a committee hearing, file a slip as a proponent on <a href="https://www.ilga.gov" target="_blank" rel="noopener">ilga.gov</a>, and ask IASB, IASA and the principals' association to support it.</li>
     <li><b>Help staff plan.</b> Host TRS and IMRF information sessions so new staff understand Tier 2, and make the district's 403(b) and 457 plans easy to join.</li>
   </ol>
+</div>
+<div class="cta wide">
+  <h3>State legislators</h3><p class="kick">What the state representative and senator for <span class="sdname">this district</span> can do</p>
+  <ol>
+    <li><b>Sponsor the Tier 2 fix as soon as it is filed again in 2027.</b> SB 1937 and HB 4673 expire in January 2027. A long sponsor list shows leadership the bill has the votes.</li>
+    <li><b>Push for a hearing and a floor vote.</b> Tell caucus leaders and the pension committee chairs it is a priority this spring.</li>
+    <li><b>Vote yes on the core fixes.</b> Raise the pay cap to the Social Security wage base, allow a full pension before 67, base it on the best 6 of the last 10 years, and give a steady 3% yearly increase.</li>
+    <li><b>Pay for it in the state budget</b>, so the cost doesn't fall on school districts and local property taxpayers.</li>
+    <li><b>Meet the Tier 2 teachers and support staff in this district.</b> Ask how many years they have left before 67 and whether they plan to stay.</li>
+  </ol>
+  <a class="btn" data-sdh="1" href="legislators.html">See your legislators and how they vote →</a>
 </div>
 </div>
 </div>
