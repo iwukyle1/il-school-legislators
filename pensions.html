@@ -6,6 +6,15 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%236a3fb5'/%3E%3Cpath d='M9 22V11l7-3 7 3v11' fill='none' stroke='white' stroke-width='2.5'/%3E%3C/svg%3E">
 <title>Tier 1 vs. Tier 2: two pensions for the same job</title>
 <meta name="description" content="How Illinois's Tier 2 pension treats teachers and school support staff hired since 2011 worse than their Tier 1 colleagues: same job, same contribution, a later and smaller pension. With a calculator and the bills that would fix it.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Fund Illinois Schools">
+<meta property="og:title" content="Tier 1 vs. Tier 2: two pensions for the same job">
+<meta property="og:description" content="How Illinois's Tier 2 pension treats teachers and school support staff hired since 2011 worse than their Tier 1 colleagues: same job, same contribution, a later and smaller pension. With a calculator and the bills that would fix it.">
+<meta property="og:url" content="https://iwukyle1.github.io/il-school-legislators/pensions.html">
+<meta property="og:image" content="https://iwukyle1.github.io/il-school-legislators/og/site.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -436,5 +445,6 @@ fetch('data/watch_status.json?v='+Math.floor(Date.now()/36e5)).then(r=>r.ok?r.js
     return `<div class="bill"><h3><a href="${esc(url)}" target="_blank" rel="noopener">${t} ${n}</a>${b&&b.title?` <span class="note" style="font-weight:400">${esc(b.title)}</span>`:''}</h3>${b?`<span class="stage">${esc(b.stage)}</span>${b.pa?` <a href="${esc(b.pa_url)}" target="_blank" rel="noopener">Read Public Act ${esc(b.pa)} ↗</a>`:''}${b.deadline?`<p class="note">${esc(b.deadline)}</p>`:''}`:''}<p>${esc(txt)}</p>${b?`<p class="note">Latest action: ${esc(D(b.last[0]))} · ${esc(b.last[1])} · ${esc(b.last[2])}. House sponsors: ${esc(b.house||'none listed')}${b.senate?' · Senate sponsors: '+esc(b.senate):''}</p>`:''}</div>`;}).join('')+'<p class="note" style="margin:10px 0 0">Bills from the 2025–26 General Assembly that have not passed by its end in January 2027 must be filed again in the new General Assembly.</p>';});
 })();
 </script>
+<script src="site.js" defer></script>
 </body>
 </html>
