@@ -64,31 +64,33 @@ th{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.03e
 </style>
 </head>
 <body>
-<nav class="topnav" aria-label="Site"><div class="tn"><a class="brand" href="index.html"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#6a3fb5"/><path d="M9 22V11l7-3 7 3v11" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 22v-5h4v5" fill="none" stroke="#fff" stroke-width="2"/></svg><span>Fund Illinois Schools</span></a><div class="links"><a href="index.html">School districts</a><a href="legislators.html">Legislators</a><a href="psrp.html">Support staff</a><a href="pensions.html">Pensions</a><a href="mcats.html">Busing &amp; Special Ed</a><a href="support-staff-congress.html">Congress</a></div></div></nav>
+<nav class="topnav" aria-label="Site"><div class="tn"><a class="brand" href="index.html"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#6a3fb5"/><path d="M9 22V11l7-3 7 3v11" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 22v-5h4v5" fill="none" stroke="#fff" stroke-width="2"/></svg><span>Fund Illinois Schools</span></a><div class="links"><a href="index.html">School districts</a><a href="legislators.html">Legislators</a><a href="psrp.html">Support staff</a><a href="pensions.html">Pensions</a><a href="mcats.html">Busing &amp; Special Ed</a><a href="why.html">Why fund schools</a><a href="support-staff-congress.html">Congress</a></div></div></nav>
 <div class="bar"><a id="back" href="index.html">← Back to the district</a><button class="pr" type="button" onclick="window.print()">Print or save as PDF</button><span class="hint">Fits on one letter-size page.</span></div>
 <main class="sheet" id="sheet"><p class="err">Loading…</p></main>
-<footer class="sitefoot"><div class="sf"><p class="slogan">Let's Fully Fund Our Public Schools</p><p class="fl"><a href="index.html">School districts</a> <a href="legislators.html">Legislators</a> <a href="psrp.html">Support staff</a> <a href="pensions.html">Pensions</a> <a href="mcats.html">Busing &amp; Special Ed</a> <a href="support-staff-congress.html">Congress</a></p><p>Created and maintained by <b>Kyle Stern</b>, President of West Suburban Teachers Union, Local 571. Thanks to <b>Troy Swanson</b> and <b>Nick Christen</b> for their help with ideas for this site, and to <b>Elaine Bernal</b> for giving me a problem to solve.</p></div></footer>
+<footer class="sitefoot"><div class="sf"><p class="slogan">Let's Fully Fund Our Public Schools</p><p class="fl"><a href="index.html">School districts</a> <a href="legislators.html">Legislators</a> <a href="psrp.html">Support staff</a> <a href="pensions.html">Pensions</a> <a href="mcats.html">Busing &amp; Special Ed</a> <a href="why.html">Why fund schools</a> <a href="support-staff-congress.html">Congress</a></p><p>Created and maintained by <b>Kyle Stern</b>, President of West Suburban Teachers Union, Local 571. Thanks to <b>Troy Swanson</b> and <b>Nick Christen</b> for their help with ideas for this site, and to <b>Elaine Bernal</b> for giving me a problem to solve.</p></div></footer>
 <script>
 (function(){
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const U=n=>'$'+Math.round(n).toLocaleString('en-US');
-const UM=n=>Math.abs(n)>=1e6?'$'+(n/1e6).toFixed(1)+' million':U(n);
+const UM=n=>Math.abs(n)>=1e9?'$'+(n/1e9).toFixed(2)+' billion':Math.abs(n)>=1e6?'$'+(n/1e6).toFixed(1)+' million':U(n);
 const sd=(new URLSearchParams(location.search).get('sd')||'').replace(/[^0-9A-Za-z]/g,'');
 const v='?v='+Math.floor(Date.now()/36e5);
 const get=f=>fetch('data/'+f+v).then(r=>r.ok?r.json():null).catch(()=>null);
 if(!sd){$('sheet').innerHTML='<p class="err">Pick a school district on the <a href="index.html">school district page</a>, then choose “Print a one-page fact sheet.”</p>';return;}
 $('back').href='index.html#sd-'+sd;
-Promise.all(['staff.json','schools.json','ebf.json','mcat.json','house_reps.json','senate_reps.json','congress_reps.json','sd_congress.json','living_wage.json','meta.json'].map(get)).then(([ST,S,E,MC,HR,SR,CR,SDC,LW,META])=>{
+Promise.all(['tax.json','staff.json','schools.json','ebf.json','mcat.json','house_reps.json','senate_reps.json','congress_reps.json','sd_congress.json','living_wage.json','meta.json'].map(get)).then(([TX,ST,S,E,MC,HR,SR,CR,SDC,LW,META])=>{
   const s=(S||[]).find(x=>x[0]===sd);if(!s){$('sheet').innerHTML='<p class="err">School district not found.</p>';return;}
   const [id,name,t,g1,g2,pop,hs]=s;document.title=name+' · Fact sheet · Fund Illinois Schools';
   const kind={U:'Unit (K–12) district',E:'Elementary district',S:'High school district'}[t]||'School district';
   const eid=E&&(E.d[id]?id:(E.p&&E.d[E.p[id]]?E.p[id]:null));const e=eid?E.d[eid]:null;const part=eid&&eid!==id;
   const county=e?e[2]:'';
+  const taxLine=()=>{const k=TX&&TX.d&&(TX.d[id]?id:(eid&&TX.d[eid]?eid:null));if(!k)return '';const [r,w]=TX.d[k];const peers=Object.entries(TX.d).filter(([i])=>{const x=(S||[]).find(q=>q[0]===i);return x&&x[2]===t;});const rp=Math.round(100*peers.filter(([,v])=>v[0]<r).length/peers.length);const wl=peers.map(([,v])=>v[1]).filter(x=>x>0);const wp=w?Math.round(100*wl.filter(x=>x<w).length/wl.length):null;
+    const parts=[];if(rp>=50)parts.push(`taxes at $${r.toFixed(2)} per $100, higher than ${rp}% of similar districts`);if(wp!==null&&wp<50)parts.push(`has less property wealth per student than ${100-wp}% of ${parts.length?'them':'similar districts'}`);return parts.length?` It ${parts.join(' and ')}.`:'';};
   // tiles
   const tiles=[];
   if(e){const [rcdt,iname,cty,ase,target,res,pct,gap,tier,newf,net]=e;const short=gap>0;
-    tiles.push(`<div class="tile${short?'':' ok'}"><h2>State funding (EBF), FY ${META&&META.ebf_fy||2027}</h2><span class="n">${Math.round(pct*100)}% funded</span><p>${short?`Short <b>${UM(gap)}</b> of what the state's own formula says it needs (${U(gap/ase)} per student).`:`At or above the adequacy target set by the state's formula.`}${part?' Figures are for the district this one is funded through.':''}</p></div>`);}
+    tiles.push(`<div class="tile${short?'':' ok'}"><h2>State funding (EBF), FY ${META&&META.ebf_fy||2027}</h2><span class="n">${Math.round(pct*100)}% funded</span><p>${short?`Short <b>${UM(gap)}</b> of what the state's own formula says it needs (${U(gap/ase)} per student).`:`At or above the adequacy target set by the state's formula.`}${part?' Figures are for the district this one is funded through.':''}${taxLine()}</p></div>`);}
   const mk=MC&&(MC.d[id]?id:(E&&E.p&&MC.d[E.p[id]]?E.p[id]:null));
   if(mk){const m=MC.d[mk],o=m[4]+m[6],p=m[5]+m[7];if(o>0)tiles.push(`<div class="tile"><h2>Busing the state didn't pay, FY 2026</h2><span class="n">${UM(o-p)}</span><p>The state owed ${UM(o)} for regular and special education busing in 2024-25 and paid ${UM(p)}. FY 2025: ${UM(m[0]+m[2]-m[1]-m[3])} unpaid.</p></div>`);}
   if(LW&&county){const k=String(county).toLowerCase().replace(/[^a-z]/g,'');const c=Object.values(LW.c).find(x=>x[0].toLowerCase().replace(/[^a-z]/g,'')===k);
