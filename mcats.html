@@ -81,6 +81,7 @@ h3.sh{font-size:18px;margin:22px 0 4px}
 .who{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}@media (max-width:720px){.who{grid-template-columns:1fr}}
 .who .cta{margin:0}.who h3{margin:0 0 4px;font-size:19px}.who .kick{margin:0;font-size:14px;color:var(--mute)}
 .rt{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0}.rt th,.rt td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right}.rt th:first-child,.rt td:first-child{text-align:left}.rt thead th{font-size:13px;color:var(--mute);font-weight:700}.rt .lo{color:var(--r);font-weight:800}
+.rt td.s{color:var(--r);font-weight:800}.dbox{border:2px solid var(--r);border-radius:14px;padding:14px 18px;margin:12px 0;background:var(--bg)}.dbox b.big2{display:block;font-size:26px;color:var(--r);line-height:1.15;margin:4px 0}
 .calc input{font:16px "Public Sans",sans-serif;width:100%;padding:8px 12px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .credit{font-size:14px;margin:30px 0 0;padding-top:12px;border-top:1px solid var(--line)}/* site menu + footer (shared by all pages) */
 .topnav{position:sticky;top:0;z-index:60;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(0,0,0,.02)}
@@ -155,6 +156,9 @@ h3.sh{font-size:18px;margin:22px 0 4px}
 <p class="note" style="margin:6px 0 0">For FY 2027, ISBE asked for $151.5 million more to keep these shares from falling. The governor proposed $51 million more ($20 million each for special education busing and tuition, $10 million for regular busing), and the final budget added about $17 million beyond that through the school lunch line. That wasn't enough to keep payments at FY 2026 levels, so the shares kept falling.</p>
 </div>
 
+<h2>Busing: what the state owed and what it paid</h2>
+<div class="card" id="mcstate"><p class="note" style="margin:0">Loading ISBE's claim data…</p></div>
+
 <h2>What it costs school districts</h2>
 <div class="card">
   <p style="margin:0 0 8px">The FY 2027 budget sets aside $487.4 million for special education busing and $222.7 million for special education private tuition. If those amounts cover only 55% and 63% of districts' claims, districts are left to pay about <b>$399 million</b> and <b>$131 million</b> on their own: <b>about $530 million</b>. If regular busing stays at last year's 75%, add roughly $117 million more.</p>
@@ -227,6 +231,7 @@ h3.sh{font-size:18px;margin:22px 0 4px}
   <li>FY 2024 and FY 2026 payment rates: Capitol News Illinois via <a href="https://www.cbsnews.com/chicago/news/illinois-education-board-oks-budget-request" target="_blank" rel="noopener">CBS Chicago</a> (January 2026); ISBE, <a href="https://www.isbe.net/Documents/mcat-history.pdf" target="_blank" rel="noopener">mandated categorical history</a>.</li>
   <li>ISBE's $151.5 million request and the six mandated categoricals: ISBE, <a href="https://www.isbe.net/Documents/FY2027-Budget-Book.pdf" target="_blank" rel="noopener">FY 2027 budget book</a>.</li>
   <li>The governor's proposal and the final budget: Illinois Association of School Boards, <a href="https://www.iasb.com/advocacy/legislative-reports/iasb-legislative-alert/iasb-report-governor-s-budget-address" target="_blank" rel="noopener">budget address report</a> and <a href="https://www.iasb.com/advocacy/legislative-reports/iasb-legislative-alert/iasb-legislative-report-end-of-session-recap" target="_blank" rel="noopener">end of session recap</a>.</li>
+  <li>Busing claims and payments by district, FY 2025 and FY 2026: ISBE, <a href="https://apps.isbe.net/ptcrsinquiry/inquiry.aspx" target="_blank" rel="noopener">Pupil Transportation Claim Reimbursement Inquiry</a> (Final Computation Summary, all districts).</li>
   <li>Full funding without proration: <a href="https://www.ilga.gov/Legislation/BillStatus?DocNum=5409&GAID=18&DocTypeID=HB" target="_blank" rel="noopener">HB 5409</a>; supplemental budget: <a href="https://www.ilga.gov/Legislation/BillStatus?DocNum=5845&GAID=18&DocTypeID=HB" target="_blank" rel="noopener">HB 5845</a>.</li>
 </ul>
 <p class="note">The unpaid amounts are estimates: the appropriation divided by the payment rate, minus the appropriation. ISBE does not publish each district's unpaid amount.</p>
@@ -240,6 +245,28 @@ function calc(){const v=[['c1',.55],['c2',.63],['c3',.75]].map(([id,r])=>{const 
   const claim=v.reduce((a,b)=>a+b[0],0),un=v.reduce((a,b)=>a+b[1],0);
   $('cout').innerHTML=claim>0?`The state would leave about <b style="color:var(--r)">${fmt(un)}</b> of your district's <b>${fmt(claim)}</b> in claims unpaid this year.`:'Enter one or more claims to see what the state leaves unpaid.';}
 ['c1','c2','c3'].forEach(id=>$(id).addEventListener('input',calc));
+const U=n=>'$'+Math.round(n).toLocaleString('en-US');const M=n=>'$'+(n/1e6).toFixed(1)+' million';
+fetch('data/mcat.json?v='+Math.floor(Date.now()/36e5)).then(r=>r.ok?r.json():null).then(async J=>{if(!J){$('mcstate').innerHTML='<p class="note" style="margin:0">Data unavailable right now.</p>';return;}
+  const F=J.fy,a=F['2025'],b=F['2026'],row=(lab,o1,p1,o2,p2)=>`<tr><td>${lab}</td><td>${M(o1-p1)}</td><td class="s">${M(o2-p2)}</td></tr>`;
+  $('mcstate').innerHTML=`<p style="margin:0 0 6px">ISBE publishes every district's busing claim and payment. Adding them up shows how much the state left unpaid:</p>
+  <table class="rt"><thead><tr><th>Left unpaid statewide</th><th>FY 2025<br><span style="font-weight:400">(2023-24 busing)</span></th><th>FY 2026<br><span style="font-weight:400">(2024-25 busing)</span></th></tr></thead><tbody>
+  ${row('Regular and vocational busing',a.state[0],a.state[1],b.state[0],b.state[1])}
+  ${row('Special education busing',a.state[2],a.state[3],b.state[2],b.state[3])}
+  ${row('<b>Total</b>',a.state[0]+a.state[2],a.state[1]+a.state[3],b.state[0]+b.state[2],b.state[1]+b.state[3])}</tbody></table>
+  <p class="note" style="margin:6px 0 0">Payment rates: regular busing ${a.reg_pct}% (FY 2025) and ${b.reg_pct}% (FY 2026); special education busing ${a.sped_pct}% and ${b.sped_pct}%. "Owed" is what each claim would pay at 100%: 80% of special education busing costs, and for regular busing the allowable cost minus the district's required local share (or the flat grant, if larger). Totals include special education cooperatives and charter schools. Special education private tuition is not in this data.</p>`;
+  const q=new URLSearchParams(location.search);let sd=(q.get('sd')||'').replace(/[^0-9A-Za-z]/g,'');if(!sd)return;let k=J.d[sd]?sd:null;
+  if(!k){const e=await fetch('data/ebf.json').then(r=>r.ok?r.json():null).catch(()=>null);if(e&&e.p&&J.d[e.p[sd]])k=e.p[sd];}
+  if(!k)return;const t=J.d[k],o26=t[4]+t[6],p26=t[5]+t[7],o25=t[0]+t[2],p25=t[1]+t[3];
+  const box=document.createElement('div');box.className='dbox';box.innerHTML=`<p class="kick" style="margin:0;font-size:14px;color:var(--mute)"><span class="sdname">This district</span>: FY 2026 busing shortfall</p><b class="big2">${U(o26-p26)}</b>
+  <table class="rt"><thead><tr><th></th><th>Owed</th><th>Paid</th><th>Unpaid</th></tr></thead><tbody>
+  <tr><td>Regular busing</td><td>${U(t[4])}</td><td>${U(t[5])}</td><td class="s">${U(t[4]-t[5])}</td></tr>
+  <tr><td>Special education busing</td><td>${U(t[6])}</td><td>${U(t[7])}</td><td class="s">${U(t[6]-t[7])}</td></tr>
+  <tr><td><b>FY 2026 total</b></td><td>${U(o26)}</td><td>${U(p26)}</td><td class="s">${U(o26-p26)}</td></tr>
+  <tr><td>FY 2025 total</td><td>${U(o25)}</td><td>${U(p25)}</td><td class="s">${U(o25-p25)}</td></tr></tbody></table>
+  <p class="note" style="margin:4px 0 0">From the district's own claims to ISBE. Special education private tuition is not included.</p>`;
+  const h=document.querySelector('.same');h.parentNode.insertBefore(box,h);
+  const nm=document.querySelector('.sdname');if(nm&&nm.textContent!=='this school district')box.querySelector('.sdname').textContent=nm.textContent;
+  [...document.querySelectorAll('.sdname')].length;}).catch(()=>{});
 const KEYS=[['104-HB-5409','HB 5409','Full funding of EBF and all mandated categoricals'],['104-SB-3701','SB 3701','Senate version of HB 5409'],['104-HB-5845','HB 5845','Supplemental budget: more for EBF and mandated categoricals'],['104-SB-4248','SB 4248','Senate version of HB 5845']];
 fetch('data/watch_status.json?x='+Date.now()).then(r=>r.ok?r.json():null).then(j=>{const by={};(j&&j.b||[]).forEach(b=>by[b.k]=b);
   $('mbills').innerHTML=KEYS.map(([k,n,w])=>{const b=by[k];const url=b&&b.url||('https://www.ilga.gov/Legislation/BillStatus?DocNum='+n.split(' ')[1]+'&GAID=18&DocTypeID='+n.split(' ')[0]);
