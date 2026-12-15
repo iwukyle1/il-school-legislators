@@ -1,5 +1,11 @@
 {
- "note": "Bills shown in the 'Bills we're watching' box on the site, edited by hand. Key: GA-TYPE-NUMBER, where GA is the General Assembly (104 = 2025-26, 105 = 2027-28), e.g. 104-HB-5491 or 104-SB-28. Value: a short note shown with the bill (or \"\"). The nightly update checks each bill on ilga.gov and shows where it stands, its sponsors, and its Public Act number once it becomes law. Delete a line to stop watching a bill.",
+ "note": "Bills shown in the 'Bills we're watching' box on the site, edited by hand. Key: GA-TYPE-NUMBER, where GA is the General Assembly (104 = 2025-26, 105 = 2027-28), e.g. 104-HB-5491 or 104-SB-28. Value: a short note shown with the bill (or \"\"). The nightly update checks each bill on ilga.gov and shows where it stands, its sponsors, and its Public Act number once it becomes law. Delete a line to stop watching a bill. full_funding: the full-funding bills. Legislators who sponsor or co-sponsor any of them are marked as fully funding public schools champions on the site. When a bill is filed again in a new General Assembly, replace its key here (for example 104-HB-5409 becomes 105-HB-1234); the nightly update checks these bills too.",
+ "full_funding": {
+  "104-HB-5409": "requires the state to fully fund the school funding formula",
+  "104-HB-5845": "adds $400 million to school funding this year",
+  "104-SB-3701": "requires the state to fully fund the school funding formula",
+  "104-SB-4248": "adds $400 million to school funding this year"
+ },
  "bills": {
   "104-HB-5491": "Lets a valid union contract in effect on August 7, 2026 control how continuing-education coursework counts toward salary schedule advancement, requires employer approval of coursework beginning August 8, 2026, and pays Illinois Teaching Excellence Program incentives directly to teachers. IFT filed slips supporting it.",
   "104-HB-4688": "Would set a minimum hourly wage for school support staff (PSRPs), including aides, custodians, bus drivers, food service and office staff: $20 in 2027-28, $21 in 2028-29 and $22 in 2029-30, then rising with inflation. Bipartisan.",
