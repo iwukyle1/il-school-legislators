@@ -79,7 +79,7 @@ const v='?v='+Math.floor(Date.now()/36e5);
 const get=f=>fetch('data/'+f+v).then(r=>r.ok?r.json():null).catch(()=>null);
 if(!sd){$('sheet').innerHTML='<p class="err">Pick a school district on the <a href="index.html">school district page</a>, then choose “Print a one-page fact sheet.”</p>';return;}
 $('back').href='index.html#sd-'+sd;
-Promise.all(['schools.json','ebf.json','mcat.json','house_reps.json','senate_reps.json','congress_reps.json','sd_congress.json','living_wage.json','meta.json'].map(get)).then(([S,E,MC,HR,SR,CR,SDC,LW,META])=>{
+Promise.all(['staff.json','schools.json','ebf.json','mcat.json','house_reps.json','senate_reps.json','congress_reps.json','sd_congress.json','living_wage.json','meta.json'].map(get)).then(([ST,S,E,MC,HR,SR,CR,SDC,LW,META])=>{
   const s=(S||[]).find(x=>x[0]===sd);if(!s){$('sheet').innerHTML='<p class="err">School district not found.</p>';return;}
   const [id,name,t,g1,g2,pop,hs]=s;document.title=name+' · Fact sheet · Fund Illinois Schools';
   const kind={U:'Unit (K–12) district',E:'Elementary district',S:'High school district'}[t]||'School district';
@@ -93,6 +93,11 @@ Promise.all(['schools.json','ebf.json','mcat.json','house_reps.json','senate_rep
   if(mk){const m=MC.d[mk],o=m[4]+m[6],p=m[5]+m[7];if(o>0)tiles.push(`<div class="tile"><h2>Busing the state didn't pay, FY 2026</h2><span class="n">${UM(o-p)}</span><p>The state owed ${UM(o)} for regular and special education busing in 2024-25 and paid ${UM(p)}. FY 2025: ${UM(m[0]+m[2]-m[1]-m[3])} unpaid.</p></div>`);}
   if(LW&&county){const k=String(county).toLowerCase().replace(/[^a-z]/g,'');const c=Object.values(LW.c).find(x=>x[0].toLowerCase().replace(/[^a-z]/g,'')===k);
     if(c){const lw=c[1]*2080,y=22*7.5*183;tiles.push(`<div class="tile"><h2>Support staff pay, ${esc(c[0])} County</h2><span class="n">${Math.round(y/lw*100)}% of a living wage</span><p>A para, custodian or bus driver at $22 an hour for the school year earns ${U(y)}. One adult needs ${U(lw)} a year ($${c[1].toFixed(2)}/hr) to get by here.</p></div>`);}}
+  const st=ST&&ST.d&&(ST.d[id]||(E&&E.p&&ST.d[E.p[id]]));let stTile='';
+  if(st&&st[12]>0){const G=[['counselors',8,250],['psychologists',10,500],['social workers',11,250],['nurses',9,750]].map(([n,fi,std])=>{const fte=st[fi]>0?st[fi]:0,need=st[12]/std;return {n,fte,short:st[fi]!=null?Math.max(0,need-fte):0,per:fte>0?st[12]/fte:null,std};});const miss=G.filter(g=>g.short>=0.5);
+    if(miss.length){const tot=miss.reduce((a,g)=>a+Math.round(g.short),0);const worst=G.filter(g=>g.per).sort((a,b)=>b.per/b.std-a.per/a.std)[0];
+      stTile=`<div class="tile"><h2>Support staff below recommended levels</h2><span class="n">${Math.round(tot)} positions short</span><p>Needs about ${miss.map(g=>Math.round(g.short)+' '+(Math.round(g.short)===1?g.n.replace(/s$/,''):g.n)).join(', ').replace(/, ([^,]*)$/,' and $1')} more to meet guidelines.${worst&&worst.per/worst.std>=1.5?` One ${worst.n.replace(/s$/,'')} per ${Math.round(worst.per).toLocaleString('en-US')} students (guideline ${worst.std}).`:''}</p></div>`;}}
+  if(stTile)tiles.push(stTile);else
   tiles.push(`<div class="tile"><h2>Pensions for newer staff</h2><span class="n">Tier 2</span><p>Teachers and staff hired since 2011 pay the same share as Tier 1 but must wait until 67 for a full pension, and their raises don't keep up with inflation.</p></div>`);
   // legislators
   const WSTU={"1704020":["Argo High School PSRP","Argo High School Teachers"],"1704050":["Argo-Summit Teachers"],"1706450":["Bloomingdale Paraprofessionals","Bloomingdale Teachers"],"1710200":["Cicero PSRP-Secretaries-Teachers"],"1713940":["DuPage District 88 High School Clerical and Technical Staff","DuPage District 88 High School PSRP","DuPage District 88 High School Teachers"],"1713970":["Elmhurst Unit District PSRP","Elmhurst Unit District Teachers"],"1714100":["Elmwood Park Unit District PSRP"],"1715780":["Franklin Park Custodians","Franklin Park Teachers"],"1707170":["Indian Springs Custodians","Indian Springs PSRP","Indian Springs Teachers"],"1722740":["Leyden High School PSRP-Teachers"],"1723850":["Lyons Teachers"],"1724330":["Mannheim Teachers"],"1726880":["Morton High School Clerical-Teachers"],"1732910":["Proviso High School Support Staff","Proviso High School Teachers"],"1733990":["Riverside PSRP-Teachers"],"1734770":["Rosemont Teachers"]};
@@ -121,7 +126,7 @@ Promise.all(['schools.json','ebf.json','mcat.json','house_reps.json','senate_rep
    <li><b>Set a state-funded minimum wage for school support staff</b>, phasing in $20 and then $22 an hour, and let them collect summer unemployment.</li>
    <li><b>Fix Tier 2</b> for teachers and support staff: a full pension before 67, a pay cap tied to Social Security, and yearly increases that keep up with inflation.</li>
   </ol>
-  <p class="src">Sources: ISBE FY ${META&&META.ebf_fy||2027} Evidence-Based Funding calculations; ISBE busing claim summaries, FY 2025–26 (owed = claim paid at 100%; private tuition not included); MIT Living Wage Calculator 2026 (one adult; school year = 7.5 hrs × 183 days); district maps with 2020 Census population. Printed ${new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}. Created by Kyle Stern, President, West Suburban Teachers Union, Local 571.</p>`;
+  <p class="src">Sources: ISBE FY ${META&&META.ebf_fy||2027} Evidence-Based Funding calculations; ISBE 2026 Report Card staffing vs. ASCA/NASP/SSWAA guidelines (co-op staff not counted); ISBE busing claim summaries, FY 2025–26 (owed = claim paid at 100%; private tuition not included); MIT Living Wage Calculator 2026 (one adult; school year = 7.5 hrs × 183 days); district maps with 2020 Census population. Printed ${new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}. Created by Kyle Stern, President, West Suburban Teachers Union, Local 571.</p>`;
 });
 })();
 </script>
