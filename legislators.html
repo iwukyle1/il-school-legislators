@@ -256,7 +256,7 @@ details.lay .tog{margin-top:6px}
 .psb{display:flex;flex-direction:column;gap:8px;margin:10px 0 6px}.psr{font-size:13px;line-height:1.3}.psr span{display:flex;justify-content:space-between;gap:8px}.psr b{font-variant-numeric:tabular-nums;white-space:nowrap}
 .psr .bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:3px}.psr .bar i{display:block;height:100%;border-radius:5px}
 .pdef{font-size:13px;line-height:1.45;margin:8px 0 4px;padding:8px 10px;border-left:3px solid var(--line);background:var(--bg);border-radius:0 8px 8px 0}
-.ffl{margin:10px 0 0;font-size:14px;line-height:1.45;padding:8px 10px;border-radius:10px;border:1px solid var(--line)}.ffl:empty{display:none}.ffl a{font-weight:700}.ffy{font-weight:700;color:light-dark(#1f7a4d,#5cc18e)}.ffn{font-weight:700}
+.ffl{margin:10px 0 0;font-size:14px;line-height:1.45;padding:8px 10px;border-radius:10px;border:1px solid var(--line)}.ffl:empty{display:none}.ffl a{font-weight:700}.ffy{font-weight:700;color:light-dark(#1f7a4d,#5cc18e)}.ffn{font-weight:700}.ffc{display:inline-block;margin-left:4px;font-weight:600;white-space:nowrap}
 </style>
 <style>
 /* legislator view additions */
@@ -347,7 +347,10 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 /* ---------- sponsorship of bills to fully fund public schools (live, from the nightly bill checks) ---------- */
 const FFB={st:[['104-HB-5409','HB 5409','requires the state to fully fund the school funding formula'],['104-HB-5845','HB 5845','adds $400 million to school funding this year'],['104-SB-3701','SB 3701','requires the state to fully fund the school funding formula'],['104-SB-4248','SB 4248','adds $400 million to school funding this year']],
   us:[['119-HR-2598','H.R. 2598','IDEA Full Funding Act'],['119-HR-869','H.R. 869','Keep Our PACT Act: full funding for Title I and special education'],['119-S-1277','S. 1277','IDEA Full Funding Act'],['119-S-343','S. 343','Keep Our PACT Act: full funding for Title I and special education']]};
-let FFP=null;const ffLoad=()=>FFP||(FFP=Promise.all(['watch_status','fed_status'].map(f=>fetch('data/'+f+'.json?v='+Math.floor(Date.now()/36e5)).then(r=>r.ok?r.json():null).catch(()=>null))).then(([w,f])=>{const by={};for(const d of [w,f])for(const b of (d&&d.b)||[])by[b.k]=b;return by;}));
+const ffLab=k=>{const [,t,n]=String(k).split('-');return ({HR:'H.R.',S:'S.',HRES:'H.Res.',SRES:'S.Res.'}[t]||t)+' '+n;};
+let FFP=null;const ffLoad=()=>FFP||(FFP=Promise.all(['watch_status','fed_status','watch','fed_watch'].map(f=>fetch('data/'+f+'.json?v='+Math.floor(Date.now()/36e5)).then(r=>r.ok?r.json():null).catch(()=>null))).then(([w,f,ww,fw])=>{
+  const ffl=j=>{const o=j&&j.full_funding;return o&&Object.keys(o).length?Object.entries(o).map(([k,what])=>[k,ffLab(k),what]):null;};FFB.st=ffl(ww)||FFB.st;FFB.us=ffl(fw)||FFB.us;
+  const by={};for(const d of [w,f])for(const b of (d&&d.b)||[])by[b.k]=b;return by;}));
 const ffTok=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/["“”'.,()]/g,' ').split(/\s+/).filter(t=>t&&!/^(jr|sr|ii|iii|iv|rep|sen)$/.test(t));
 const ffSame=(a,b)=>{const x=ffTok(a),y=ffTok(b);if(!x.length||!y.length||x[x.length-1]!==y[y.length-1])return false;const fx=x.slice(0,-1),fy=new Set(y.slice(0,-1));return fx.some(t=>fy.has(t));};
 function ffSponsors(s){s=String(s||'').replace(/^\s*(Rep|Sen)\.\s*/,'');if(!s)return [];const chief=s.split(' - ');const tail=chief.pop();const parts=[];
@@ -364,7 +367,7 @@ function ffFill(){const els=[...document.querySelectorAll('.ffl:not([data-done])
     if(role)hits.push(`${role} of <a href="${esc(b.url)}" target="_blank" rel="noopener">${lab}</a> (${what})`);}
   if(!known){el.remove();continue;}
   const lnk=list.filter(([k])=>by[k]).map(([k,lab])=>`<a href="${esc(by[k].url)}" target="_blank" rel="noopener">${lab}</a>`);
-  el.innerHTML=hits.length?`<span class="ffy">✓ Fully funding public schools:</span> ${hits.join('; ')}`:`<span class="ffn">Fully funding public schools:</span> not a sponsor or co-sponsor${lnk.length?' of '+lnk.join(' or '):''} yet`;}});}
+  el.innerHTML=(hits.length?`<span class="ffy">✓ Fully funding public schools champion:</span> ${hits.join('; ')}`:`<span class="ffn">Fully funding public schools:</span> not a sponsor or co-sponsor${lnk.length?' of '+lnk.join(' or '):''} yet`)+` <a class="ffc" href="champions.html">${hits.length?'See who else are champions':'See who the champions are'} →</a>`;}});}
 new MutationObserver(()=>ffFill()).observe(document.body,{childList:true,subtree:true});
 const K=Math.cos(40*Math.PI/180);
 const pr=(x,y)=>[x*K,-y];
