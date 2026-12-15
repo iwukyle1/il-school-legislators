@@ -54,7 +54,7 @@ td.n{white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}
 details.card summary{cursor:pointer;font-size:22px;font-weight:700;list-style-position:outside}details.card summary span{font-weight:400;color:var(--mute);font-size:15px}
 details.card[open] summary{margin-bottom:6px}
 .who{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}@media (max-width:720px){.who{grid-template-columns:1fr}}
-.who .cta{margin:0}.who h3{margin:0 0 4px;font-size:19px}.who .kick{margin:0;font-size:14px;color:var(--mute)}
+.who .cta{margin:0}.who .cta.wide{grid-column:1/-1}.who h3{margin:0 0 4px;font-size:19px}.who .kick{margin:0;font-size:14px;color:var(--mute)}
 .credit{font-size:14px;margin:30px 0 0;padding-top:12px;border-top:1px solid var(--line)}/* site menu + footer (shared by all pages) */
 .topnav{position:sticky;top:0;z-index:60;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(0,0,0,.02)}
 .topnav .tn{max-width:1280px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:0 max(4vw,16px);min-height:58px}
@@ -80,6 +80,7 @@ details.card[open] summary{margin-bottom:6px}
   document.addEventListener('DOMContentLoaded',()=>{const L=document.getElementById('forleg'),D=document.getElementById('fordist'),b=document.querySelector('a.back');
     if(L)L.hidden=true;if(D)D.hidden=false;
     document.querySelectorAll('[data-dq]').forEach(a=>{a.href=a.getAttribute('data-dq')+(a.getAttribute('data-dq').includes('?')?'&':'?')+'for=district&sd='+sd;});
+    document.querySelectorAll('[data-sdh]').forEach(a=>{a.href='index.html'+(sd?'#sd-'+sd:'');});
     if(b){b.href='index.html'+(sd?'#sd-'+sd:'');b.textContent='← Back to the school district';}
     if(!sd)return;fetch('data/ebf.json').then(r=>r.ok?r.json():null).then(j=>{if(!j)return;const e=j.d[sd]||j.d[j.p&&j.p[sd]];if(!e)return;
       const nm=String(e[1]).toLowerCase().replace(/\b([a-z])/g,m=>m.toUpperCase()).replace(/\bComm\b/g,'Community').replace(/\bSch\b/g,'School').replace(/\bDist\b/g,'District').replace(/\bCusd\b/g,'CUSD').replace(/\bSd\b/g,'SD');
@@ -176,6 +177,17 @@ details.card[open] summary{margin-bottom:6px}
     <li><b>Push for state funding if summer unemployment passes.</b> If the Unemployment Equity Act becomes law, ask your legislators, IASB and IASA to have the state cover the cost, so it doesn't come out of school budgets.</li>
   </ol>
   <a class="btn" data-dq="pensions.html" href="pensions.html" style="background:var(--bg);color:var(--ink);border:1px solid var(--line)">Tier 1 vs. Tier 2 →</a>
+</div>
+<div class="cta wide">
+  <h3>State legislators</h3><p class="kick">What the state representative and senator for <span class="sdname">this district</span> can do</p>
+  <ol>
+    <li><b>Pass a state-funded minimum wage for support staff.</b> Sponsor a bill like HB 4688 or HB 3523 when it is filed again: $20, then $22 an hour, then rising with inflation, paid for by the state so districts don't cut jobs or hours.</li>
+    <li><b>End the summer without a paycheck.</b> Sponsor the Unemployment Equity Act (HB 4416 / SB 3286) when it is filed again, and fund it so the cost doesn't fall on school districts.</li>
+    <li><b>Fund the schools in full.</b> Raise the yearly increase in Evidence-Based Funding so districts can pay support staff fairly without raising local property taxes.</li>
+    <li><b>Include IMRF in any Tier 2 fix</b>, so support staff hired since 2011 aren't left behind.</li>
+    <li><b>Meet the support staff in this district.</b> Ask what they earn, how many hours they get, and how they get through the summer.</li>
+  </ol>
+  <a class="btn" data-sdh="1" href="legislators.html">See your legislators and how they vote →</a>
 </div>
 </div>
 </div>
