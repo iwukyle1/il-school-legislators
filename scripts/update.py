@@ -474,11 +474,32 @@ def update_funding(meta, dry, xlsx_bytes=None, fy=None):
                 round(f(r[C["res"]])), round(f(r[C["pct"]]), 4), round(f(r[C["gap"]])), int(f(r[C["tier"]])),
                 round(f(r[C["new"]])), round(f(r[C["net"]]))]
     if len(d) < 800: raise RuntimeError(f"EBF workbook: only {len(d)} districts matched; not replacing FY{meta.get('ebf_fy')} data")
+    tax, tax_note = {}, None
+    try:  # operating tax rate and property wealth per student, for the "taxes more, gets less" comparison
+        ws2 = wb["ADJUSTED OTR"]; rows2 = ws2.iter_rows(values_only=True); h2 = None
+        for r in rows2:
+            if r and r[0] and str(r[0]).strip() == "District ID": h2 = [str(c).strip() if c else "" for c in r]; break
+        ci = next(i for i, h in enumerate(h2) if re.fullmatch(r"TY \d{4} OTR", h))
+        ce = next(i for i, h in enumerate(h2) if re.fullmatch(r"\d{4} Real EAV", h))
+        ty = int(re.search(r"\d{4}", h2[ci]).group())
+        for r in rows2:
+            if not r or not r[0]: continue
+            g = xw.get(str(r[0]).strip().upper())
+            if not g or not r[ci]: continue
+            ase = d.get(g, [0, 0, 0, 0])[3]
+            tax[g] = [round(f(r[ci]), 4), round(f(r[ce]) / ase) if ase else None]
+        if len(tax) < 800: raise RuntimeError(f"only {len(tax)} districts")
+    except Exception as e:
+        tax_note = f"EBF tax rates not updated: {e}"; tax = {}
     if not dry:
         save("ebf.json", {"d": d, "p": old.get("p", {})})
+        if tax:
+            save("tax.json", {"src": f'ISBE FY {fy} EBF Full Calculation, "Adjusted OTR" sheet: tax year {ty} operating tax rate and {ty} real EAV (Illinois Department of Revenue)',
+                              "ty": ty, "fy": fy, "cols": ["otr_per_100", "eav_per_student"], "d": tax})
     meta["ebf_fy"] = fy
     out = [f"EBF updated to FY {fy} ({len(d)} districts)"]
     if missing: out.append(f"EBF: {len(missing)} districts not on the map (new or consolidated): " + "; ".join(missing[:8]))
+    if tax_note: out.append(tax_note)
     return out
 
 # ------------------------------------------------------------------ 4. staff
