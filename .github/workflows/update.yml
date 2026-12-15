@@ -37,6 +37,9 @@ jobs:
         env:
           OPENSTATES_API_KEY: ${{ secrets.OPENSTATES_API_KEY }}
         run: python scripts/update.py
+      - name: Find new school funding news (never fails the job)
+        continue-on-error: true
+        run: python scripts/news.py
       - name: Save updated data
         run: |
           git config user.name "github-actions[bot]"
@@ -71,7 +74,7 @@ jobs:
       - name: Assemble site
         run: |
           mkdir _site
-          cp index.html legislators.html psrp.html pensions.html support-staff-congress.html mcats.html factsheet.html _site/
+          cp index.html legislators.html psrp.html pensions.html support-staff-congress.html mcats.html factsheet.html why.html _site/
           cp -r data _site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
