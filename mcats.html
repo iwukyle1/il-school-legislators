@@ -79,7 +79,7 @@ h3.sh{font-size:18px;margin:22px 0 4px}
 .cta ol{margin:6px 0 0;padding-left:22px}.cta li{margin:9px 0}
 .cta .btn{display:inline-flex;align-items:center;min-height:44px;padding:10px 16px;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:700;font-size:15px;text-decoration:none;margin:12px 8px 0 0}
 .who{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}@media (max-width:720px){.who{grid-template-columns:1fr}}
-.who .cta{margin:0}.who h3{margin:0 0 4px;font-size:19px}.who .kick{margin:0;font-size:14px;color:var(--mute)}
+.who .cta{margin:0}.who .cta.wide{grid-column:1/-1}.who h3{margin:0 0 4px;font-size:19px}.who .kick{margin:0;font-size:14px;color:var(--mute)}
 .rt{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0}.rt th,.rt td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right}.rt th:first-child,.rt td:first-child{text-align:left}.rt thead th{font-size:13px;color:var(--mute);font-weight:700}.rt .lo{color:var(--r);font-weight:800}
 .rt td.s{color:var(--r);font-weight:800}.dbox{border:2px solid var(--r);border-radius:14px;padding:14px 18px;margin:12px 0;background:var(--bg)}.dbox b.big2{display:block;font-size:26px;color:var(--r);line-height:1.15;margin:4px 0}
 .calc input{font:16px "Public Sans",sans-serif;width:100%;padding:8px 12px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
@@ -108,6 +108,7 @@ h3.sh{font-size:18px;margin:22px 0 4px}
   document.addEventListener('DOMContentLoaded',()=>{const L=document.getElementById('forleg'),D=document.getElementById('fordist'),b=document.querySelector('a.back');
     if(L)L.hidden=true;if(D)D.hidden=false;
     document.querySelectorAll('[data-dq]').forEach(a=>{a.href=a.getAttribute('data-dq')+(a.getAttribute('data-dq').includes('?')?'&':'?')+'for=district&sd='+sd;});
+    document.querySelectorAll('[data-sdh]').forEach(a=>{a.href='index.html'+(sd?'#sd-'+sd:'');});
     if(b){b.href='index.html'+(sd?'#sd-'+sd:'');b.textContent='← Back to the school district';}
     if(!sd)return;fetch('data/ebf.json').then(r=>r.ok?r.json():null).then(j=>{if(!j)return;const e=j.d[sd]||j.d[j.p&&j.p[sd]];if(!e)return;
       const nm=String(e[1]).toLowerCase().replace(/\b([a-z])/g,m=>m.toUpperCase()).replace(/\bComm\b/g,'Community').replace(/\bSch\b/g,'School').replace(/\bDist\b/g,'District').replace(/\bCusd\b/g,'CUSD').replace(/\bSd\b/g,'SD');
@@ -218,6 +219,17 @@ h3.sh{font-size:18px;margin:22px 0 4px}
     <li><b>Say it in your budget.</b> When you present the budget, show the unpaid state share as its own line, so the board and community see where the hole comes from.</li>
     <li><b>File witness slips for full funding.</b> When HB 5409 / SB 3701 or a supplemental budget gets a hearing, file a slip as a proponent on <a href="https://www.ilga.gov" target="_blank" rel="noopener">ilga.gov</a>, and ask IASB and IASA to keep pressing for it.</li>
   </ol>
+</div>
+<div class="cta wide">
+  <h3>State legislators</h3><p class="kick">What the state representative and senator for <span class="sdname">this district</span> can do</p>
+  <ol>
+    <li><b>Sponsor the full-funding bills when they are filed again in 2027.</b> HB 5409 and SB 3701 would require the state to pay busing and special education in full, without proration, along with full Evidence-Based Funding.</li>
+    <li><b>Pass a supplemental budget.</b> HB 5845 and SB 4248 would add $400 million for Evidence-Based Funding plus more for busing and special education this year.</li>
+    <li><b>Stop the slide in the FY 2028 budget.</b> Appropriate at least what ISBE says it takes to keep payment rates from falling again, then reach 100% within three years.</li>
+    <li><b>Don't pay for it out of Evidence-Based Funding.</b> Districts need both: the formula moving toward full funding, and the state paying its share of busing and special education.</li>
+    <li><b>Ask this district what it costs.</b> The superintendent can tell you how much the state left unpaid last year. Take that number to your caucus and the appropriations committees.</li>
+  </ol>
+  <a class="btn" data-sdh="1" href="legislators.html">See your legislators and how they vote →</a>
 </div>
 </div>
 </div>
