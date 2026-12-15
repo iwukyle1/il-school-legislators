@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%236a3fb5'/%3E%3Cpath d='M9 22V11l7-3 7 3v11' fill='none' stroke='white' stroke-width='2.5'/%3E%3C/svg%3E">
+<title>About this data · Fund Illinois Schools</title>
+<meta name="description" content="Where every number on Fund Illinois Schools comes from, how often it updates, and how to report an error.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Fund Illinois Schools">
+<meta property="og:title" content="About this data · Fund Illinois Schools">
+<meta property="og:description" content="Where every number on Fund Illinois Schools comes from, how often it updates, and how to report an error.">
+<meta property="og:url" content="https://iwukyle1.github.io/il-school-legislators/about.html">
+<meta property="og:image" content="https://iwukyle1.github.io/il-school-legislators/og/site.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1115);--ink:light-dark(#14171c,#eceef2);--mute:light-dark(#5b6270,#9aa1ad);
+--line:light-dark(#e2e4e8,#262a31);--card:light-dark(#f6f7f9,#171a20);
+--r:light-dark(#c9473d,#e0675d);--t1:light-dark(#6a3fb5,#a07ae8);--sch:light-dark(#6a3fb5,#c8a6ff)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px)}
+a{color:inherit;text-underline-offset:2px}
+.back{font-size:14px;color:var(--mute);display:inline-block;margin-bottom:14px}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.05;margin:0 0 10px;font-weight:800;text-wrap:balance}
+.lede{font-size:18px;max-width:65ch;margin:0 0 8px}
+.sub{color:var(--mute);margin:0 0 22px;max-width:70ch}
+h2{font-size:22px;line-height:1.2;margin:34px 0 8px}
+.card{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:16px 18px;margin:12px 0}
+.same{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0 6px}
+@media (max-width:620px){.same{grid-template-columns:1fr}}
+.same div{border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--mute);line-height:1.4}
+.same b{display:block;font-size:19px;color:var(--ink);line-height:1.2;margin-bottom:4px}
+.same .bad b{color:var(--r)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:4px 0 10px}
+.seg button{font:600 15px "Public Sans",sans-serif;border:0;background:var(--bg);color:var(--ink);padding:0 16px;min-height:44px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
+th,td{text-align:left;padding:9px 6px;border-top:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.t2{color:var(--ink)}td.t2 strong{color:var(--r)}
+.ctl{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;margin:4px 0 6px}
+@media (max-width:620px){.ctl{grid-template-columns:1fr}}
+.sl label{display:block;font-weight:600;font-size:15px;margin:10px 0 2px}.sl label b{font-size:18px}
+input[type=range]{width:100%;accent-color:var(--ink);height:34px}
+.rg{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:-6px}
+select{width:100%;font:16px "Public Sans",sans-serif;height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.lab{display:block;font-weight:600;font-size:15px;margin:10px 0 4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+@media (max-width:620px){.two{grid-template-columns:1fr}}
+.tile{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--mute);line-height:1.4;border-top:4px solid var(--t1)}
+.tile.t2{border-top-color:var(--r)}
+.tile h3{margin:0 0 6px;font-size:15px;color:var(--ink)}
+.tile b{display:block;font-size:28px;line-height:1.1;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;margin-bottom:2px}
+.tile p{margin:6px 0 0}
+.big{font-size:18px;line-height:1.5;margin:12px 0 4px}.big b{white-space:nowrap}
+.loss{font-size:clamp(26px,4vw,36px);font-weight:800;color:var(--r);line-height:1.1;font-variant-numeric:tabular-nums}
+.chart{position:relative;margin:10px 0 0}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart .gl{stroke:var(--line);stroke-width:1}
+.chart .ax{fill:var(--mute);font-size:12px;font-family:"Public Sans",sans-serif}
+.chart .ln{fill:none;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.chart .dl{font-size:13px;font-weight:700;fill:var(--ink);font-family:"Public Sans",sans-serif}
+.chart .xh{stroke:var(--mute);stroke-width:1;stroke-dasharray:3 3}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:13px;line-height:1.4;box-shadow:0 2px 8px rgba(0,0,0,.15);white-space:nowrap;display:none}
+.tip i{display:inline-block;width:10px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.lgd{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:8px 0 0}.lgd i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.pts{margin:0;padding-left:20px}.pts li{margin:10px 0}
+.note{font-size:13px;color:var(--mute);line-height:1.5}
+.bill{padding:12px 0;border-top:1px solid var(--line)}.bill:first-child{border-top:0}
+.bill h3{font-size:16px;margin:0}.bill p{margin:4px 0;font-size:14px}
+.stage{display:inline-block;margin:4px 0;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:700;background:var(--bg);border:1px solid var(--line)}
+.src{font-size:13px;color:var(--mute);padding-left:18px}.src li{margin:4px 0}
+details summary{cursor:pointer;font-weight:600;min-height:32px}
+.ex{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
+@media (max-width:620px){.ex{grid-template-columns:1fr}}
+.exc{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.45}
+.exc h4{margin:0 0 6px;font-size:15px}.exc p{margin:4px 0}.exc .r{color:var(--r);font-weight:700}.exc .t{color:var(--t1);font-weight:700}
+.exc .bot{margin-top:8px;padding-top:6px;border-top:1px solid var(--line);font-weight:700}
+h3.sh{font-size:18px;margin:22px 0 4px}
+.cta{border:2px solid var(--ink);border-radius:14px;padding:18px 20px;margin:12px 0;background:var(--bg)}
+.cta ol{margin:6px 0 0;padding-left:22px}.cta li{margin:9px 0}
+.cta .btn{display:inline-flex;align-items:center;min-height:44px;padding:10px 16px;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:700;font-size:15px;text-decoration:none;margin:12px 8px 0 0}
+.who{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}@media (max-width:720px){.who{grid-template-columns:1fr}}
+.who .cta{margin:0}.who h3{margin:0 0 4px;font-size:19px}.who .kick{margin:0;font-size:14px;color:var(--mute)}
+.rt{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0}.rt th,.rt td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right}.rt th:first-child,.rt td:first-child{text-align:left}.rt thead th{font-size:13px;color:var(--mute);font-weight:700}.rt .lo{color:var(--r);font-weight:800}
+.rt td.s{color:var(--r);font-weight:800}.dbox{border:2px solid var(--r);border-radius:14px;padding:14px 18px;margin:12px 0;background:var(--bg)}.dbox b.big2{display:block;font-size:26px;color:var(--r);line-height:1.15;margin:4px 0}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}@media(max-width:620px){.kp{grid-template-columns:1fr}}.kp div{border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--mute);line-height:1.4}.kp b{display:block;font-size:24px;color:var(--r);line-height:1.15;margin-bottom:4px}.rs{border-left:4px solid var(--t1);padding:8px 0 8px 14px;margin:12px 0}.rs h3{margin:0 0 4px;font-size:16px}.rs p{margin:0;font-size:15px}.rs a{font-size:13px}.newsl{list-style:none;padding:0;margin:0}.newsl li{padding:8px 0;border-top:1px solid var(--line)}.newsl li a{font-weight:600;color:var(--ink)}.newsl small{display:block;color:var(--mute);font-size:12.5px}blockquote.st{margin:12px 0;padding:10px 14px;border-left:4px solid #6a3fb5;background:var(--card);border-radius:0 10px 10px 0;font-size:16px}blockquote.st cite{display:block;font-style:normal;font-size:13px;color:var(--mute);margin-top:4px}.dyn-note{font-size:12.5px;color:var(--mute)}
+.calc input{font:16px "Public Sans",sans-serif;width:100%;padding:8px 12px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.credit{font-size:14px;margin:30px 0 0;padding-top:12px;border-top:1px solid var(--line)}/* site menu + footer (shared by all pages) */
+.topnav{position:sticky;top:0;z-index:60;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(0,0,0,.02)}
+.topnav .tn{max-width:1280px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:0 max(4vw,16px);min-height:58px}
+.topnav .brand{flex:none;display:flex;align-items:center;gap:9px;font-weight:800;font-size:16px;color:var(--ink);text-decoration:none;white-space:nowrap;line-height:1.1}
+.topnav .brand svg{flex:none}
+.topnav .links{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin-left:auto;-webkit-overflow-scrolling:touch}
+.topnav .links::-webkit-scrollbar{display:none}
+.topnav .links a{flex:none;display:flex;align-items:center;min-height:40px;padding:0 13px;border-radius:999px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;white-space:nowrap}
+.topnav .links a:hover{background:var(--card)}
+.topnav .links a[aria-current=page]{background:light-dark(#6a3fb5,#4b2a8a);color:#fff}
+@media(max-width:760px){.topnav{position:static}.topnav .tn{flex-wrap:wrap;gap:4px;padding-top:10px;padding-bottom:8px}.topnav .links{margin:0 -4px;width:calc(100% + 8px);flex-wrap:wrap;overflow:visible;gap:4px}.topnav .links a{min-height:40px;padding:0 11px;font-size:14px;background:var(--card)}}
+.sitefoot{border-top:1px solid var(--line);margin-top:34px;background:var(--card)}
+.sitefoot .sf{max-width:1280px;margin:0 auto;padding:22px max(4vw,16px) 28px;font-size:14px;color:var(--mute);line-height:1.6}
+.sitefoot .sf p{margin:0 0 8px}.sitefoot .sf b{color:var(--ink)}
+.sitefoot .fl{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 10px}.sitefoot .fl a{color:var(--ink);font-weight:600}
+.sitefoot .slogan{font-weight:800;color:light-dark(#6a3fb5,#c8a6ff);font-size:16px}
+@media print{.topnav,.sitefoot{display:none!important}}
+.slogan-k{margin:0 0 6px;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:light-dark(#6a3fb5,#c8a6ff)}
+</style>
+<script>
+(function(){const q=new URLSearchParams(location.search);if(q.get('for')!=='district')return;
+  const sd=(q.get('sd')||'').replace(/[^0-9A-Za-z]/g,'');document.documentElement.classList.add('fd');
+  document.addEventListener('DOMContentLoaded',()=>{const L=document.getElementById('forleg'),D=document.getElementById('fordist'),b=document.querySelector('a.back');
+    if(L)L.hidden=true;if(D)D.hidden=false;
+    document.querySelectorAll('[data-dq]').forEach(a=>{a.href=a.getAttribute('data-dq')+(a.getAttribute('data-dq').includes('?')?'&':'?')+'for=district&sd='+sd;});
+    if(b){b.href='index.html'+(sd?'#sd-'+sd:'');b.textContent='← Back to the school district';}
+    if(!sd)return;fetch('data/ebf.json').then(r=>r.ok?r.json():null).then(j=>{if(!j)return;const e=j.d[sd]||j.d[j.p&&j.p[sd]];if(!e)return;
+      const nm=String(e[1]).toLowerCase().replace(/\b([a-z])/g,m=>m.toUpperCase()).replace(/\bComm\b/g,'Community').replace(/\bSch\b/g,'School').replace(/\bDist\b/g,'District').replace(/\bCusd\b/g,'CUSD').replace(/\bSd\b/g,'SD');
+      if(b)b.textContent='← Back to '+nm;document.querySelectorAll('.sdname').forEach(x=>x.textContent=nm);}).catch(()=>{});});})();
+</script>
+</head>
+<body>
+<nav class="topnav" aria-label="Site"><div class="tn"><a class="brand" href="index.html"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#6a3fb5"/><path d="M9 22V11l7-3 7 3v11" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 22v-5h4v5" fill="none" stroke="#fff" stroke-width="2"/></svg><span>Fund Illinois Schools</span></a><div class="links"><a href="index.html">School districts</a><a href="legislators.html">Legislators</a><a href="psrp.html">Support staff</a><a href="pensions.html">Pensions</a><a href="mcats.html">Busing &amp; Special Ed</a><a href="why.html">Why fund schools</a><a href="support-staff-congress.html">Congress</a></div></div></nav>
+<main class="wrap">
+<p class="slogan-k">Let's Fully Fund Our Public Schools</p>
+<h1>About this data</h1>
+<p class="lede">Every number on this site comes from a public source. Most of it updates on its own every night. Here is where it comes from, how it's calculated, and what it leaves out.</p>
+<div class="card" id="upd"><p class="note" style="margin:0">Loading the latest update times…</p></div>
+
+<h2>School funding</h2>
+<ul class="pts">
+<li><b>Funding level and shortfall</b> come from the Illinois State Board of Education's Evidence-Based Funding (EBF) calculation for each district. "Percent funded" is ISBE's adequacy percentage: the district's local and state resources divided by its adequacy target, the amount the state's own formula says it needs. The shortfall is the target minus those resources. Checked every night; ISBE publishes a new calculation each year.</li>
+<li><b>Years to full funding</b> is an estimate. It divides each year's new money the way the EBF law does, giving the most to the districts furthest from their targets. Like ISBE's own estimate, it holds each district's adequacy target and local resources constant.</li>
+<li><b>Property tax rates and property wealth</b> come from the same ISBE calculation: each district's operating tax rate and its real equalized assessed value per student, from the Illinois Department of Revenue. Districts are compared only with districts of the same type (elementary, high school or unit).</li>
+<li><b>Busing shortfalls</b> come from ISBE's transportation claim reports. The unpaid amount is what the district claimed and the state owed under the law, minus what the state paid. Special education private tuition is not included yet.</li>
+</ul>
+
+<h2>Staffing</h2>
+<ul class="pts">
+<li><b>Staff counts and ratios</b> come from the Illinois Report Card public data from ISBE, which districts report each year. Staff that a special education cooperative provides are not counted in the district's numbers.</li>
+<li><b>Recommended levels</b> are national guidelines: 1 counselor per 250 students (American School Counselor Association), 1 social worker per 250 (School Social Work Association of America), 1 psychologist per 500 (National Association of School Psychologists) and 1 nurse per 750 (a common benchmark). A role the district didn't report is left out rather than counted as zero.</li>
+</ul>
+
+<h2>Legislators, votes and bills</h2>
+<ul class="pts">
+<li><b>State legislators</b> and their contact information come from ilga.gov. District maps are the current Illinois House and Senate maps, matched to school district boundaries with 2020 Census population, so "share of residents" is the part of a school district's population that lives in each legislative district.</li>
+<li><b>Votes</b> on education and labor bills come from ilga.gov roll calls and Open States. <b>Union positions</b> come from witness slips the IFT and Illinois AFL-CIO filed on each bill.</li>
+<li><b>Bill status and sponsors,</b> including who is a <a href="champions.html">fully funding public schools champion</a>, are checked on ilga.gov and congress.gov every night. Committee hearings on the bills we watch are checked every night too, and the site shows a banner when one is scheduled.</li>
+<li><b>Members of Congress, votes and co-sponsors</b> come from congress.gov, the House and Senate clerks, and the U.S. Census Bureau's congressional district maps.</li>
+<li><b>Address lookups</b> are sent only to the U.S. Census Bureau's geocoder to find your districts. This site doesn't save them.</li>
+</ul>
+
+<h2>News and stories</h2>
+<ul class="pts">
+<li><b>News</b> is gathered every night from Google News and Capitol News Illinois searches about Illinois school funding, budgets and staffing. An article appears on a district's page when it names that district. Articles are chosen automatically, so a mistake is possible.</li>
+<li><b>Member stories</b> come from teachers, support staff and families, and each one is reviewed before it is posted. <a href="why.html#storyform">Share your story →</a></li>
+</ul>
+
+<h2>Found a mistake?</h2>
+<div class="cta"><p style="margin:0">If a number, name or district looks wrong, please say which page and what you expected to see. Corrections are made as quickly as possible.</p><a class="btn" data-contact="Correction for the Fund Illinois Schools site" href="#">Report an error by email</a></div>
+<p class="note">This site is independent. It is not an official site of the State of Illinois, ISBE or the General Assembly.</p>
+</main>
+<footer class="sitefoot"><div class="sf"><p class="slogan">Let's Fully Fund Our Public Schools</p><p class="fl"><a href="index.html">School districts</a> <a href="legislators.html">Legislators</a> <a href="psrp.html">Support staff</a> <a href="pensions.html">Pensions</a> <a href="mcats.html">Busing &amp; Special Ed</a> <a href="why.html">Why fund schools</a> <a href="support-staff-congress.html">Congress</a></p><p>Created and maintained by <b>Kyle Stern</b>, President of West Suburban Teachers Union, Local 571. Thanks to <b>Troy Swanson</b> and <b>Nick Christen</b> for their help with ideas for this site, and to <b>Elaine Bernal</b> for giving me a problem to solve.</p></div></footer>
+<script>
+(function(){const v='?v='+Math.floor(Date.now()/36e5);
+const D=s=>{if(!s)return '';const d=new Date(String(s).slice(0,10)+'T12:00:00');return isNaN(d)?String(s):d.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});};
+Promise.all(['meta.json','watch_status.json','news.json','hearings.json'].map(f=>fetch('data/'+f+v).then(r=>r.ok?r.json():null).catch(()=>null))).then(([m,w,n,h])=>{
+  const rows=[];if(m){rows.push(['Last nightly update',D(m.updated)]);if(m.ebf_fy)rows.push(['School funding (EBF) year','FY '+m.ebf_fy]);if(m.staff_year)rows.push(['Report Card staffing year',m.staff_year]);if(m.votes_through)rows.push(['State votes through',D(m.votes_through)]);if(m.congress_votes_through)rows.push(['Congress votes through',D(m.congress_votes_through)]);}
+  if(w&&w.checked)rows.push(['Bills and sponsors checked',D(w.checked)]);if(h&&h.checked)rows.push(['Committee hearings checked',D(h.checked)]);if(n&&n.updated)rows.push(['News checked',D(n.updated)]);
+  const errs=m&&m.errors||[];
+  document.getElementById('upd').innerHTML=`<table class="rt"><tbody>${rows.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</tbody></table>${errs.length?`<p class="note" style="margin:6px 0 0">Some sources could not be refreshed last night and show their previous numbers until the next update.</p>`:''}`;});})();
+</script>
+<script src="site.js" defer></script>
+</body>
+</html>
