@@ -1,4 +1,11 @@
 {
+ "note": "full_funding: the federal full-funding bills. Illinois members of Congress who sponsor or co-sponsor any of them are marked as fully funding public schools champions on the site. Replace a key when a bill is filed again in a new Congress (for example 119-HR-2598 becomes 120-HR-1234).",
+ "full_funding": {
+  "119-HR-2598": "IDEA Full Funding Act",
+  "119-HR-869": "Keep Our PACT Act: full funding for Title I and special education",
+  "119-S-1277": "IDEA Full Funding Act",
+  "119-S-343": "Keep Our PACT Act: full funding for Title I and special education"
+ },
  "bills": {
   "119-HRES-297": "Paraprofessionals and Education Support Staff Bill of Rights (House)",
   "119-SRES-158": "Paraprofessionals and Education Support Staff Bill of Rights (Senate)",
