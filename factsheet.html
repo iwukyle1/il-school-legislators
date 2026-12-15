@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%236a3fb5'/%3E%3Cpath d='M9 22V11l7-3 7 3v11' fill='none' stroke='white' stroke-width='2.5'/%3E%3C/svg%3E">
+<title>School district fact sheet · Fund Illinois Schools</title>
+<meta name="description" content="A printable one-page fact sheet for an Illinois school district: state funding gap, busing shortfall, support staff pay and legislators.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#14171c;--mute:#5b6270;--line:#e2e4e8;--card:#f6f7f9;--r:#c9473d;--p:#6a3fb5;--d:#2a5db0;--rr:#c9473d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#eef0f3;color:var(--ink);font:15px/1.45 "Public Sans",system-ui,sans-serif}
+.bar{max-width:8.5in;margin:18px auto 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:0 12px}
+.bar a,.bar button{font:700 15px "Public Sans",sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;cursor:pointer}
+.bar button.pr{background:var(--ink);color:#fff;border-color:var(--ink)}
+.bar .hint{font-size:13px;color:var(--mute)}
+.sheet{width:8.5in;max-width:100%;min-height:11in;margin:12px auto 30px;background:#fff;padding:.5in .55in;box-shadow:0 2px 14px rgba(0,0,0,.12)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:3px solid var(--p);padding-bottom:10px}
+.kick{margin:0;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--p)}
+h1{margin:2px 0 2px;font-size:28px;line-height:1.1;font-weight:800}
+.meta{margin:0;color:var(--mute);font-size:13px}
+.brand{text-align:right;font-size:12px;color:var(--mute);flex:none;max-width:2.3in;overflow-wrap:anywhere}.brand b{display:block;color:var(--p);font-size:14px}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}
+.tile{border:1px solid var(--line);border-radius:10px;padding:10px 12px;border-top:4px solid var(--r)}
+.tile h2{margin:0;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+.tile .n{display:block;font-size:26px;font-weight:800;line-height:1.15;color:var(--r);margin:3px 0 2px;font-variant-numeric:tabular-nums}
+.tile p{margin:0;font-size:12.5px;color:var(--ink)}
+.tile.ok{border-top-color:#2e7d4f}.tile.ok .n{color:#2e7d4f}
+h3{font-size:15px;margin:14px 0 6px;padding-bottom:3px;border-bottom:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.03em}
+.pty{display:inline-block;width:18px;text-align:center;font-weight:800;border-radius:4px;color:#fff;font-size:11px;margin-right:4px}
+.pty.D{background:var(--d)}.pty.R{background:var(--rr)}
+.ask{margin:4px 0 0;padding-left:20px;font-size:13px}.ask li{margin:3px 0}
+.src{margin:12px 0 0;font-size:10.5px;color:var(--mute);line-height:1.4;border-top:1px solid var(--line);padding-top:6px}
+.tw{overflow-x:auto}.more{color:var(--mute);font-size:12px}
+.err{padding:30px;text-align:center;color:var(--mute)}
+@media (max-width:640px){.sheet{padding:18px 14px;min-height:0}.tiles{grid-template-columns:1fr}.top{flex-direction:column}.brand{text-align:left}h1{font-size:23px}}
+@page{size:letter;margin:.4in}
+@media print{body{background:#fff;font-size:13px}h1{font-size:24px}.tiles{gap:8px;margin:10px 0}.tile{padding:7px 10px}.tile .n{font-size:22px}.tile p{font-size:11.5px}h3{margin:10px 0 4px;font-size:14px}th,td{padding:3px 5px;font-size:11px}.ask{font-size:11.5px}.ask li{margin:2px 0}.src{font-size:9.5px}.tw{overflow:visible}.bar,.topnav,.sitefoot{display:none!important}.sheet{box-shadow:none;margin:0;padding:0;width:auto;min-height:0}.tile,.top{break-inside:avoid}a{color:inherit;text-decoration:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+/* site menu + footer (shared by all pages) */
+.topnav{position:sticky;top:0;z-index:60;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(0,0,0,.02)}
+.topnav .tn{max-width:1280px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:0 max(4vw,16px);min-height:58px}
+.topnav .brand{flex:none;display:flex;align-items:center;gap:9px;font-weight:800;font-size:16px;color:var(--ink);text-decoration:none;white-space:nowrap;line-height:1.1}
+.topnav .brand svg{flex:none}
+.topnav .links{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin-left:auto;-webkit-overflow-scrolling:touch}
+.topnav .links::-webkit-scrollbar{display:none}
+.topnav .links a{flex:none;display:flex;align-items:center;min-height:40px;padding:0 13px;border-radius:999px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;white-space:nowrap}
+.topnav .links a:hover{background:var(--card)}
+.topnav .links a[aria-current=page]{background:light-dark(#6a3fb5,#4b2a8a);color:#fff}
+@media(max-width:760px){.topnav{position:static}.topnav .tn{flex-wrap:wrap;gap:4px;padding-top:10px;padding-bottom:8px}.topnav .links{margin:0 -4px;width:calc(100% + 8px);flex-wrap:wrap;overflow:visible;gap:4px}.topnav .links a{min-height:40px;padding:0 11px;font-size:14px;background:var(--card)}}
+.sitefoot{border-top:1px solid var(--line);margin-top:34px;background:var(--card)}
+.sitefoot .sf{max-width:1280px;margin:0 auto;padding:22px max(4vw,16px) 28px;font-size:14px;color:var(--mute);line-height:1.6}
+.sitefoot .sf p{margin:0 0 8px}.sitefoot .sf b{color:var(--ink)}
+.sitefoot .fl{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 10px}.sitefoot .fl a{color:var(--ink);font-weight:600}
+.sitefoot .slogan{font-weight:800;color:light-dark(#6a3fb5,#c8a6ff);font-size:16px}
+@media print{.topnav,.sitefoot{display:none!important}}
+.slogan-k{margin:0 0 6px;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:light-dark(#6a3fb5,#c8a6ff)}
+
+</style>
+</head>
+<body>
+<nav class="topnav" aria-label="Site"><div class="tn"><a class="brand" href="index.html"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#6a3fb5"/><path d="M9 22V11l7-3 7 3v11" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 22v-5h4v5" fill="none" stroke="#fff" stroke-width="2"/></svg><span>Fund Illinois Schools</span></a><div class="links"><a href="index.html">School districts</a><a href="legislators.html">Legislators</a><a href="psrp.html">Support staff</a><a href="pensions.html">Pensions</a><a href="mcats.html">Busing &amp; Special Ed</a><a href="support-staff-congress.html">Congress</a></div></div></nav>
+<div class="bar"><a id="back" href="index.html">← Back to the district</a><button class="pr" type="button" onclick="window.print()">Print or save as PDF</button><span class="hint">Fits on one letter-size page.</span></div>
+<main class="sheet" id="sheet"><p class="err">Loading…</p></main>
+<footer class="sitefoot"><div class="sf"><p class="slogan">Let's Fully Fund Our Public Schools</p><p class="fl"><a href="index.html">School districts</a> <a href="legislators.html">Legislators</a> <a href="psrp.html">Support staff</a> <a href="pensions.html">Pensions</a> <a href="mcats.html">Busing &amp; Special Ed</a> <a href="support-staff-congress.html">Congress</a></p><p>Created and maintained by <b>Kyle Stern</b>, President of West Suburban Teachers Union, Local 571. Thanks to <b>Troy Swanson</b> and <b>Nick Christen</b> for their help with ideas for this site, and to <b>Elaine Bernal</b> for giving me a problem to solve.</p></div></footer>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const U=n=>'$'+Math.round(n).toLocaleString('en-US');
+const UM=n=>Math.abs(n)>=1e6?'$'+(n/1e6).toFixed(1)+' million':U(n);
+const sd=(new URLSearchParams(location.search).get('sd')||'').replace(/[^0-9A-Za-z]/g,'');
+const v='?v='+Math.floor(Date.now()/36e5);
+const get=f=>fetch('data/'+f+v).then(r=>r.ok?r.json():null).catch(()=>null);
+if(!sd){$('sheet').innerHTML='<p class="err">Pick a school district on the <a href="index.html">school district page</a>, then choose “Print a one-page fact sheet.”</p>';return;}
+$('back').href='index.html#sd-'+sd;
+Promise.all(['schools.json','ebf.json','mcat.json','house_reps.json','senate_reps.json','congress_reps.json','sd_congress.json','living_wage.json','meta.json'].map(get)).then(([S,E,MC,HR,SR,CR,SDC,LW,META])=>{
+  const s=(S||[]).find(x=>x[0]===sd);if(!s){$('sheet').innerHTML='<p class="err">School district not found.</p>';return;}
+  const [id,name,t,g1,g2,pop,hs]=s;document.title=name+' · Fact sheet · Fund Illinois Schools';
+  const kind={U:'Unit (K–12) district',E:'Elementary district',S:'High school district'}[t]||'School district';
+  const eid=E&&(E.d[id]?id:(E.p&&E.d[E.p[id]]?E.p[id]:null));const e=eid?E.d[eid]:null;const part=eid&&eid!==id;
+  const county=e?e[2]:'';
+  // tiles
+  const tiles=[];
+  if(e){const [rcdt,iname,cty,ase,target,res,pct,gap,tier,newf,net]=e;const short=gap>0;
+    tiles.push(`<div class="tile${short?'':' ok'}"><h2>State funding (EBF), FY ${META&&META.ebf_fy||2027}</h2><span class="n">${Math.round(pct*100)}% funded</span><p>${short?`Short <b>${UM(gap)}</b> of what the state's own formula says it needs (${U(gap/ase)} per student).`:`At or above the adequacy target set by the state's formula.`}${part?' Figures are for the district this one is funded through.':''}</p></div>`);}
+  const mk=MC&&(MC.d[id]?id:(E&&E.p&&MC.d[E.p[id]]?E.p[id]:null));
+  if(mk){const m=MC.d[mk],o=m[4]+m[6],p=m[5]+m[7];if(o>0)tiles.push(`<div class="tile"><h2>Busing the state didn't pay, FY 2026</h2><span class="n">${UM(o-p)}</span><p>The state owed ${UM(o)} for regular and special education busing in 2024-25 and paid ${UM(p)}. FY 2025: ${UM(m[0]+m[2]-m[1]-m[3])} unpaid.</p></div>`);}
+  if(LW&&county){const k=String(county).toLowerCase().replace(/[^a-z]/g,'');const c=Object.values(LW.c).find(x=>x[0].toLowerCase().replace(/[^a-z]/g,'')===k);
+    if(c){const lw=c[1]*2080,y=22*7.5*183;tiles.push(`<div class="tile"><h2>Support staff pay, ${esc(c[0])} County</h2><span class="n">${Math.round(y/lw*100)}% of a living wage</span><p>A para, custodian or bus driver at $22 an hour for the school year earns ${U(y)}. One adult needs ${U(lw)} a year ($${c[1].toFixed(2)}/hr) to get by here.</p></div>`);}}
+  tiles.push(`<div class="tile"><h2>Pensions for newer staff</h2><span class="n">Tier 2</span><p>Teachers and staff hired since 2011 pay the same share as Tier 1 but must wait until 67 for a full pension, and their raises don't keep up with inflation.</p></div>`);
+  // legislators
+  const senOf=h=>Math.ceil(h/2);const H=hs.map(([h,p])=>({n:h,f:p/pop}));const sm={};for(const x of H){const k=senOf(x.n);sm[k]=(sm[k]||0)+x.f;}
+  const Ss=Object.entries(sm).map(([n,f])=>({n:+n,f}));
+  const row=(lab,r,n,f)=>{if(!r)return '';const c=r[6]||{};const ph=(c.d&&c.d[0]&&c.d[0].slice(-1)[0])||(c.s&&c.s.slice(-1)[0])||'';const em=(c.e||[])[0]||'';
+    return `<tr><td>${lab} ${n}</td><td><span class="pty ${esc(r[2])}">${esc(r[2])}</span>${esc(r[1])}${r[3]==='new'?' <span style="color:var(--mute)">(new)</span>':''}</td><td>${Math.round(f*100)||'<1'}%</td><td>${esc(ph)}${em?' · '+esc(em):''}</td></tr>`;};
+  const hr={},sr={};for(const r of HR||[])hr[r[0]]=r;for(const r of SR||[])sr[r[0]]=r;
+  const sl=Ss.filter(o=>o.f>=.01).sort((a,b)=>b.f-a.f),hl=H.filter(o=>o.f>=.01).sort((a,b)=>b.f-a.f),MAX=4;let extra=0;
+  const cap=(l,c,R)=>{if(l.length>MAX){extra+=l.length-MAX;l=l.slice(0,MAX);}return l.map(o=>row(c,R[o.n],o.n,o.f)).join('');};
+  let rows=cap(sl,'Senate',sr)+cap(hl,'House',hr);
+  const cds=(SDC&&SDC[id]||[]).map(([n,p])=>({n,f:p/pop})).filter(o=>o.f>=.01).sort((a,b)=>b.f-a.f);
+  for(const o of cds.slice(0,MAX)){const r=(CR||[]).find(x=>x.c==='C'&&x.n===o.n);if(r)rows+=`<tr><td>U.S. House ${o.n}</td><td><span class="pty ${esc(r.p)}">${esc(r.p)}</span>${esc(r.name)}${r.st==='new'?' <span style="color:var(--mute)">(new)</span>':''}</td><td>${Math.round(o.f*100)||'<1'}%</td><td></td></tr>`;}
+  if(cds.length>MAX){extra+=cds.length-MAX;}
+  const swear=META&&META.swearing_in?` Members elected in November 2026 take office ${new Date(META.swearing_in+'T12:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}.`:'';
+  $('sheet').innerHTML=`<div class="top"><div><p class="kick">School district fact sheet</p><h1>${esc(name)}</h1><p class="meta">${esc(kind)} · grades ${esc(g1)}–${esc(g2)}${county?' · '+esc(county)+' County':''} · ${pop.toLocaleString('en-US')} residents</p></div><div class="brand"><b>Let's Fully Fund Our Public Schools</b>iwukyle1.github.io/il-school-legislators</div></div>
+  <div class="tiles">${tiles.join('')}</div>
+  <h3>Who represents this district</h3>
+  <div class="tw"><table><thead><tr><th>Seat</th><th>Member</th><th>Share of district residents</th><th>District office</th></tr></thead><tbody>${rows||'<tr><td colspan="4">No legislators found.</td></tr>'}</tbody></table></div>
+  <p class="meta" style="margin-top:4px">${extra?`<span class="more">Plus ${extra} more legislators who each represent a smaller part of the district; see the full list at the web address above.</span> `:''}${swear}</p>
+  <h3>What we're asking lawmakers to do</h3>
+  <ol class="ask">
+   <li><b>Fully fund the Evidence-Based Funding formula</b>, at least the $350 million a year the law calls for, and pass a plan to reach full funding.</li>
+   <li><b>Pay 100% of busing and special education costs</b> the state owes districts (HB 5409 / SB 3701, to be filed again in 2027), without cutting EBF to do it.</li>
+   <li><b>Set a state-funded minimum wage for school support staff</b>, phasing in $20 and then $22 an hour, and let them collect summer unemployment.</li>
+   <li><b>Fix Tier 2</b> for teachers and support staff: a full pension before 67, a pay cap tied to Social Security, and yearly increases that keep up with inflation.</li>
+  </ol>
+  <p class="src">Sources: ISBE FY ${META&&META.ebf_fy||2027} Evidence-Based Funding calculations; ISBE Pupil Transportation Claim Reimbursement System, Final Computation Summaries for FY 2025 and FY 2026 ("owed" is each claim paid at 100%; special education private tuition not included); MIT Living Wage Calculator (2026, one adult, no children; school-year pay assumes 7.5 hours × 183 days); Illinois General Assembly and U.S. House district maps with 2020 Census population. Printed ${new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}. Created by Kyle Stern, President, West Suburban Teachers Union, Local 571.</p>`;
+});
+})();
+</script>
+</body>
+</html>
