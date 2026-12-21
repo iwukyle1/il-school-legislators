@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-20T09:05:54Z",
- "votes_checked": "2026-12-20",
+ "updated": "2026-12-21T09:30:46Z",
+ "votes_checked": "2026-12-21",
  "votes_through": "2026-11-18",
  "votes_from": "2003",
  "ebf_fy": 2027,
@@ -9,6 +9,8 @@
  "swearing_in": "2027-01-13",
  "errors": [],
  "changes": [
+  "2026-12-21 Congress votes: 584 education & labor roll calls on 357 bills for 13 members (308 AFL-CIO key votes; AFT positions on 14 bills)",
+  "2026-12-21 Witness slips: 396 bills read; IFT positions on 562 bills, Illinois AFL-CIO on 175",
   "2026-12-20 Congress votes: 584 education & labor roll calls on 357 bills for 13 members (308 AFL-CIO key votes; AFT positions on 14 bills)",
   "2026-12-20 Witness slips: 396 bills read; IFT positions on 562 bills, Illinois AFL-CIO on 175",
   "2026-12-19 Congress votes: 584 education & labor roll calls on 357 bills for 13 members (308 AFL-CIO key votes; AFT positions on 14 bills)",
@@ -46,16 +48,14 @@
   "2026-12-11 Witness slips: 0 bills read; IFT positions on 562 bills, Illinois AFL-CIO on 175",
   "2026-12-11 now tracking HB 5409: In the House Rules Committee",
   "2026-12-11 now tracking SB 3701: In the Senate Assignments",
-  "2026-12-11 now tracking HB 5845: In the House Rules Committee",
-  "2026-12-11 now tracking SB 4248: In the Senate Assignments",
-  "2026-12-11 now tracking H.R. 869: In the Committee on Education and Workforce, and in addition to the Committee on the Budget, for a period to be subsequently determined by the Speaker, in each case for consideration of such provisions as fall within the jurisdiction of the committee concerned"
+  "2026-12-11 now tracking HB 5845: In the House Rules Committee"
  ],
  "staff_year": 2026,
  "cps_sy": "SY2526/SY2425",
  "congress_votes_through": "2026-12-03",
- "congress_votes_checked": "2026-12-20",
+ "congress_votes_checked": "2026-12-21",
  "congress_geo_layer": "120th Congressional Districts",
  "congress_bill_rule": 2,
- "slips_checked": "2026-12-20",
+ "slips_checked": "2026-12-21",
  "demo_year": 2026
 }
