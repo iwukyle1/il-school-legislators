@@ -86,7 +86,7 @@ jobs:
       - name: Assemble site
         run: |
           mkdir _site
-          cp index.html legislators.html psrp.html pensions.html support-staff-congress.html mcats.html factsheet.html why.html champions.html why-es.html about.html site.js _site/
+          cp index.html legislators.html psrp.html pensions.html support-staff-congress.html mcats.html factsheet.html why.html champions.html why-es.html about.html site.js more.js _site/
           cp -r data _site/
       - uses: actions/setup-python@v5
         with:
