@@ -1,0 +1,98 @@
+/* more.js — extra evidence on the district and legislator pages (index.html, legislators.html).
+   Adds: progress since Evidence-Based Funding began, unfilled positions, the district as a local employer,
+   local school tax referenda, a "kindergartner" timeline line, statewide "not just Chicago" numbers,
+   and extra totals for each legislator. Reuses data the Contract Finder site publishes on the same
+   GitHub Pages site (../il-district-contracts/data/), so it updates when that site updates. */
+(function(){
+const CF='../il-district-contracts/data/';
+const J=f=>fetch(CF+f+'?v='+Math.floor(Date.now()/36e5)).then(r=>r.ok?r.json():null).catch(()=>null);
+const M={};let P=null;
+const X=()=>window.MX?window.MX():{};   // the page's own data and helpers (exposed by index.html / legislators.html)
+const money=n=>X().money(n),esc=s=>X().esc(s),ebfOf=id=>X().ebfOf?X().ebfOf(id):null,stOf=id=>X().stOf?X().stOf(id):null;
+window.moreLoad=()=>P||(P=Promise.all(['ebf_hist.json','rc_history.json','unfilled.json','reportcard.json','referenda.json'].map(J))
+  .then(([eh,rh,un,rc,rf])=>{Object.assign(M,{eh,rh,un,rc,rf,ok:true});return M;}));
+const css=document.createElement('style');
+css.textContent=`.moreb{margin:14px 0 4px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+.moreb>b{display:block;font-size:16px;margin-bottom:4px}.moreb p{margin:6px 0 0;line-height:1.45}.moreb .src{font-size:12px;color:var(--mute)}
+.moreb ul{margin:6px 0 0;padding-left:20px}.moreb li{margin:3px 0}
+.kg{margin:8px 0 0;padding:8px 12px;border-left:4px solid var(--r,#c9473d);background:light-dark(#fdf1ef,#2a1714);border-radius:6px;line-height:1.45}
+.njc table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}.njc th,.njc td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left}.njc td.n,.njc th.n{text-align:right}`;
+document.head.appendChild(css);
+const ord=n=>n+(n%100>=11&&n%100<=13?'th':['th','st','nd','rd'][n%10]||'th');
+const N=n=>Math.round(n).toLocaleString('en-US');
+const key=(T,id)=>{if(!T)return null;if(T[id])return id;const E=X().EBFP,p=E&&E[id];return p&&T[p]?p:null;};
+const idx=(T,name)=>T&&T.k?T.k.indexOf(name):-1;
+
+/* "A child starting kindergarten this fall …" — y is fsRun's year count (FY 2027 + y; 0 = already at 90%; -1 = after FY 2067) */
+window.kgLine=(y,who)=>{if(y===0||y==null)return '';
+  if(y<0||y>12)return `<p class="kg">A child starting kindergarten this fall (class of 2039) will <b>graduate from high school before ${who} reach${/schools|districts/.test(who)?'':'es'} 90% of full funding</b> at today's pace of $350 million a year.</p>`;
+  return `<p class="kg">A child starting kindergarten this fall will be in <b>${ord(y)} grade</b> by the time ${who} reach${/schools|districts/.test(who)?'':'es'} 90% of full funding at today's pace of $350 million a year.</p>`;};
+
+/* ---------- one school district ---------- */
+function progress(id){const eh=M.eh,rh=M.rh;const x=ebfOf(id);if(!eh||!eh.y||!x)return '';
+  const k=Object.values(eh.y).map(T=>key(T,id)).find(Boolean);if(!k)return '';
+  const ys=Object.keys(eh.y).sort().filter(y=>eh.y[y][k]);if(!ys.length)return '';
+  const f=eh.y[ys[0]][k];let tot=0;ys.forEach(y=>{const v=eh.y[y][k][2];if(v>0)tot+=v;});const e=x.e;
+  const li=[`State funding level: <b>${Math.round(f[0]*100)}%</b> of adequacy in FY ${ys[0]} → <b>${Math.round(e[6]*100)}%</b> in ${X().FY}.`];
+  if(tot>0)li.push(`New state money in the ${ys.length} years ISBE still posts: <b>${money(tot)}</b>. Each year's increase stays in the district's base after that.`);
+  if(rh&&rh.y){const ry=Object.keys(rh.y).sort(),ie=idx(rh,'enr'),it=idx(rh,'tfte'),ip=idx(rh,'iepp');const rk=key(rh.y[ry[ry.length-1]],id);
+    if(rk){const a=ry.find(y=>rh.y[y][rk]&&rh.y[y][rk][ie]>0&&rh.y[y][rk][it]>0),b=[...ry].reverse().find(y=>rh.y[y][rk]&&rh.y[y][rk][ie]>0&&rh.y[y][rk][it]>0);
+      if(a&&b&&a!==b){const pa=rh.y[a][rk][ie]/rh.y[a][rk][it],pb=rh.y[b][rk][ie]/rh.y[b][rk][it];li.push(`Students per teacher: ${pa.toFixed(1)} in ${a} → <b>${pb.toFixed(1)}</b> in ${b}.`);}
+      const c=ry.find(y=>rh.y[y][rk]&&rh.y[y][rk][ip]>0),d=[...ry].reverse().find(y=>rh.y[y][rk]&&rh.y[y][rk][ip]>0);
+      if(c&&d&&c!==d)li.push(`Classroom (instructional) spending per student: $${N(rh.y[c][rk][ip])} in ${c} → <b>$${N(rh.y[d][rk][ip])}</b> in ${d}.`);}}
+  const left=e[7]>0?` It is still <b>${money(e[7])} a year short</b> of what the state's own formula says its students need.`:'';
+  return `<div class="moreb"><b>What state funding has done here so far</b><ul>${li.map(s=>`<li>${s}</li>`).join('')}</ul><p>${e[6]>f[0]+0.01?'The new money is making a difference.':'Rising costs have eaten up the yearly increases.'}${left}</p><p class="src">ISBE Evidence-Based Funding full calculations (years ISBE no longer posts are left out of the total); Illinois Report Card. Spending is not adjusted for inflation.</p></div>`;}
+function vacancies(id){const U=M.un;const k=key(U&&U.d,id);if(!k)return '';const u=U.d[k];if(!(u.t>0||u.p>0||u.s>0))return '';
+  const li=[];if(u.t>0)li.push(`<b>${N(u.t)}</b> teaching position${u.t>=1.5?'s':''}${u.sp>0?`, <b>${N(u.sp)} of them in special education</b>`:''}`);
+  if(u.s>0)li.push(`<b>${N(u.s)}</b> school support position${u.s>=1.5?'s':''} (counselors, nurses, psychologists, social workers and others)`);
+  if(u.p>0)li.push(`<b>${N(u.p)}</b> paraprofessional position${u.p>=1.5?'s':''}`);
+  return `<div class="moreb"><b>Jobs the district couldn't fill</b><p>On Oct. 1 of the ${esc(U.sy||'')} school year this district reported, in full-time equivalents:</p><ul>${li.map(s=>`<li>${s}</li>`).join('')}</ul><p>Unfilled jobs mean larger classes, substitutes and students waiting for services. Competitive pay, which takes adequate funding, is how districts fill them.</p><p class="src"><a href="${esc(U.src||'https://www.isbe.net/Pages/Educator-Supply-and-Demand.aspx')}" target="_blank" rel="noopener">ISBE unfilled positions data</a></p></div>`;}
+function employer(id){const s=stOf(id);if(!s||!(s[7]>0))return '';const R=M.rc;const k=key(R&&R.d,id);const sa=k?R.d[k][idx(R,'salt')]:null;
+  const sup=[8,9,10,11].reduce((a,i)=>a+(s[i]>0?s[i]:0),0);const pay=sa>0?s[7]*sa:0;
+  return `<div class="moreb"><b>A major local employer</b><p>This district employs about <b>${N(s[7])} teachers</b>${sup>=1?` and <b>${N(sup)}</b> counselors, nurses, psychologists and social workers`:''}, plus the support staff who run its buses, kitchens, offices and buildings.${pay?` Teacher salaries alone come to about <b>${money(pay)} a year</b>, paid to people who live, shop and pay taxes in the area.`:''} State school funding is local economic development.</p><p class="src">${X().STAFF?X().STAFF.y:''} Illinois Report Card (teacher FTE${sa?`, average teacher salary $${N(sa)}`:''}).</p></div>`;}
+function referenda(id){const F=M.rf;const k=key(F&&F.d,id);if(!k)return '';const r=F.d[k].filter(x=>x[2]==='tax');if(!r.length)return '';const pass=r.filter(x=>x[4]==='pass').length;
+  return `<div class="moreb"><b>Local voters have been asked to make up the difference</b><p>From ${esc(F.years||'2006–2016')}, this district asked its voters to raise their own school property taxes <b>${r.length} time${r.length>1?'s':''}</b>; ${pass?`voters approved ${pass}`:'none passed'}. When the state underfunds schools, the cost falls on local property taxpayers, and a district's chances depend on local property wealth and the mood of one election.</p><p class="src"><a href="${esc(F.src||'#')}" target="_blank" rel="noopener">ISBE tax and bond referendum results</a></p></div>`;}
+window.moreSD=id=>{if(!M.ok)return '';const out=[];for(const f of [progress,vacancies,employer,referenda]){try{out.push(f(id));}catch(e){console.error('more.js',f.name,e);}}return out.join('');};
+
+/* ---------- one legislative district ---------- */
+function legAgg(c,n){const {LD,SBY}=X();const L=LD&&LD[c]&&LD[c][n];if(!L)return null;const A={short:0,li:0,un:0,sp:0,tch:0,pay:0,news:0,lowStu:0};
+  const R=M.rc,iLi=idx(R,'li'),iSa=idx(R,'salt');
+  for(const o of L.sds){const x=o.x;if(!x)continue;const base=x.part&&SBY[x.pid]?SBY[x.pid].pop+o.sd.pop:o.sd.pop;const w=base>0?o.p/base:0;if(!(w>0))continue;
+    const id=o.sd.id;const s=stOf(id);
+    if(s){const G=staffGap(s)||[];G.forEach(g=>{if(g.short>=0.5)A.short+=g.short*w;});const T=teachGap(s,o.sd);if(T&&T.short)A.short+=T.short*w;if(s[7]>0)A.tch+=s[7]*w;
+      const k=key(R&&R.d,id);const sa=k?R.d[k][iSa]:null;if(sa>0&&s[7]>0)A.pay+=s[7]*sa*w;const lp=k?R.d[k][iLi]:null;if(lp>0&&s[12]>0)A.li+=s[12]*lp/100*w;}
+    const uk=key(M.un&&M.un.d,id);if(uk){const u=M.un.d[uk];A.un+=(u.t||0)*w;A.sp+=(u.sp||0)*w;}
+    if(M.eh&&M.eh.y){for(const y in M.eh.y){const k=key(M.eh.y[y],id);const r=k&&M.eh.y[y][k];if(r&&r[2]>0)A.news+=r[2]*w;}}}
+  return A;}
+window.moreLeg=(c,n)=>{if(!M.ok)return '';let A;try{A=legAgg(c,n);}catch(e){return '';}if(!A)return '';
+  const t=[];if(A.short>=1)t.push(`<div class="tile"><b style="color:var(--r)">≈${N(A.short)}</b>educators short of recommended levels in these schools</div>`);
+  if(A.li>=1)t.push(`<div class="tile"><b>≈${N(A.li)}</b>students from low-income families</div>`);
+  if(A.un>=1)t.push(`<div class="tile"><b>≈${N(A.un)}</b>unfilled teaching positions${A.sp>=1?`, ${N(A.sp)} in special education`:''}</div>`);
+  if(A.tch>=1)t.push(`<div class="tile"><b>≈${N(A.tch)}</b>teachers employed${A.pay?` · ${money(A.pay)} a year in teacher pay, much of it spent locally`:''}</div>`);
+  if(A.news>0)t.push(`<div class="tile"><b>${money(A.news)}</b>new state money since FY 2018 (years ISBE still posts) — progress worth continuing</div>`);
+  if(!t.length)return '';
+  return `<h3 style="margin-top:14px">Students and educators in this district</h3><div class="tiles">${t.join('')}</div><p class="meta" style="margin:4px 0 0">Each school district counts in proportion to how many of its residents live in this ${c==='H'?'House':'Senate'} district. Illinois Report Card; ISBE unfilled positions (${esc(M.un&&M.un.sy||'')}); ISBE Evidence-Based Funding.</p>`;};
+window.moreLegPrint=(c,n)=>{if(!M.ok)return '';let A;try{A=legAgg(c,n);}catch(e){return '';}if(!A)return '';const d=[];
+  if(A.short>=1)d.push(`<div><b>≈${N(A.short)}</b>educators short of recommended levels</div>`);
+  if(A.li>=1)d.push(`<div><b>≈${N(A.li)}</b>students from low-income families</div>`);
+  if(A.un>=1)d.push(`<div><b>≈${N(A.un)}</b>unfilled teaching positions${A.sp>=1?` (${N(A.sp)} special ed)`:''}</div>`);
+  if(A.tch>=1)d.push(`<div><b>≈${N(A.tch)}</b>teachers${A.pay?` · ${money(A.pay)}/yr teacher pay`:''}</div>`);
+  return d.length?`<h2>Students and educators</h2><div class="ps-stats">${d.join('')}</div>`:'';};
+
+/* ---------- statewide: it's not just Chicago ---------- */
+window.moreState=()=>{const {EBF,CH,SBY,FY}=X();if(!EBF||!Object.keys(EBF).length||!CH||!CH.H||!CH.H.rep)return '';
+  const seen=new Set(),R={},P={};const add=(T,k,e)=>{const r=T[k]=T[k]||{n:0,b:0,t1:0,gap:0};r.n++;if(e[6]<0.9)r.b++;if(e[8]===1)r.t1++;if(e[7]>0)r.gap+=e[7];};
+  for(const [id,e] of Object.entries(EBF)){if(seen.has(e[0]))continue;seen.add(e[0]);const c=e[2];
+    const reg=/CITY OF CHICAGO SCHOOL/i.test(e[1])?'Chicago Public Schools':c==='Cook'?'Suburban Cook County':['Dupage','Kane','Lake','Mchenry','Will'].includes(c)?'Collar counties (DuPage, Kane, Lake, McHenry, Will)':'Rest of Illinois (96 counties)';add(R,reg,e);
+    const sd=SBY[id];if(sd&&sd.h&&sd.h.length){const h=sd.h.reduce((a,b)=>b[1]>a[1]?b:a)[0];const p=CH.H.rep[h]&&CH.H.rep[h].p;if(p)add(P,p,e);}}
+  const order=['Rest of Illinois (96 counties)','Collar counties (DuPage, Kane, Lake, McHenry, Will)','Suburban Cook County','Chicago Public Schools'];
+  const row=(k,r)=>`<tr><td>${esc(k)}</td><td class="n">${r.b} of ${r.n}</td><td class="n">${r.t1}</td><td class="n">${money(r.gap)}</td></tr>`;
+  const pr=k=>P[k]?`<b>${P[k].b} of ${P[k].n}</b> school districts mostly represented by ${k==='R'?'Republicans':'Democrats'} in the House are below 90% (${P[k].t1} in Tier 1, the furthest behind)`:'';
+  return `<div class="moreb njc"><b>Underfunding isn't just a Chicago problem</b><table><thead><tr><th>Region</th><th class="n">Below 90%</th><th class="n">Tier 1</th><th class="n">Adequacy gap</th></tr></thead><tbody>${order.filter(k=>R[k]).map(k=>row(k,R[k])).join('')}</tbody></table>
+    <p>${[pr('R'),pr('D')].filter(Boolean).join('; ')}. Full funding helps rural, suburban and city students, in every party's districts. The formula itself was signed in 2017 by a Republican governor, Bruce Rauner, with votes from both parties.</p><p class="src">ISBE ${FY} Evidence-Based Funding. Each school district is counted once, under the House member who represents the most of its residents.</p></div>`;};
+/* refresh once the Contract Finder data arrives */
+function refresh(){try{if(typeof dynFill==='function')dynFill();const el=document.getElementById('legmore');if(el)el.innerHTML=moreLeg(el.dataset.c,+el.dataset.n);}catch(e){}}
+window.addEventListener('load',()=>moreLoad().then(refresh));
+/* property-tax box: home value buttons */
+window.hvSet=(v,id)=>{window.HOMEV=v;try{if(typeof fsSDRender==='function')fsSDRender(id);}catch(e){}};
+})();
