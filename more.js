@@ -9,8 +9,8 @@ const J=f=>fetch(CF+f+'?v='+Math.floor(Date.now()/36e5)).then(r=>r.ok?r.json():n
 const M={};let P=null;
 const X=()=>window.MX?window.MX():{};   // the page's own data and helpers (exposed by index.html / legislators.html)
 const money=n=>X().money(n),esc=s=>X().esc(s),ebfOf=id=>X().ebfOf?X().ebfOf(id):null,stOf=id=>X().stOf?X().stOf(id):null;
-window.moreLoad=()=>P||(P=Promise.all(['ebf_hist.json','rc_history.json','unfilled.json','reportcard.json','referenda.json'].map(J))
-  .then(([eh,rh,un,rc,rf])=>{Object.assign(M,{eh,rh,un,rc,rf,ok:true});return M;}));
+window.moreLoad=()=>P||(P=Promise.all(['ebf_hist.json','rc_history.json','unfilled.json','reportcard.json','referenda.json'].map(J).concat(fetch('data/referenda_recent.json?v='+Math.floor(Date.now()/36e5)).then(r=>r.ok?r.json():null).catch(()=>null)))
+  .then(([eh,rh,un,rc,rf,rr])=>{Object.assign(M,{eh,rh,un,rc,rf,rr,ok:true});return M;}));
 const css=document.createElement('style');
 css.textContent=`.moreb{margin:14px 0 4px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
 .moreb>b{display:block;font-size:16px;margin-bottom:4px}.moreb p{margin:6px 0 0;line-height:1.45}.moreb .src{font-size:12px;color:var(--mute)}
@@ -50,8 +50,11 @@ function vacancies(id){const U=M.un;const k=key(U&&U.d,id);if(!k)return '';const
 function employer(id){const s=stOf(id);if(!s||!(s[7]>0))return '';const R=M.rc;const k=key(R&&R.d,id);const sa=k?R.d[k][idx(R,'salt')]:null;
   const sup=[8,9,10,11].reduce((a,i)=>a+(s[i]>0?s[i]:0),0);const pay=sa>0?s[7]*sa:0;
   return `<div class="moreb"><b>A major local employer</b><p>This district employs about <b>${N(s[7])} teachers</b>${sup>=1?` and <b>${N(sup)}</b> counselors, nurses, psychologists and social workers`:''}, plus the support staff who run its buses, kitchens, offices and buildings.${pay?` Teacher salaries alone come to about <b>${money(pay)} a year</b>, paid to people who live, shop and pay taxes in the area.`:''} State school funding is local economic development.</p><p class="src">${X().STAFF?X().STAFF.y:''} Illinois Report Card (teacher FTE${sa?`, average teacher salary $${N(sa)}`:''}).</p></div>`;}
-function referenda(id){const F=M.rf;const k=key(F&&F.d,id);if(!k)return '';const r=F.d[k].filter(x=>x[2]==='tax');if(!r.length)return '';const pass=r.filter(x=>x[4]==='pass').length;
-  return `<div class="moreb"><b>Local voters have been asked to make up the difference</b><p>From ${esc(F.years||'2006–2016')}, this district asked its voters to raise their own school property taxes <b>${r.length} time${r.length>1?'s':''}</b>; ${pass?`voters approved ${pass}`:'none passed'}. When the state underfunds schools, the cost falls on local property taxpayers, and a district's chances depend on local property wealth and the mood of one election.</p><p class="src"><a href="${esc(F.src||'#')}" target="_blank" rel="noopener">ISBE tax and bond referendum results</a></p></div>`;}
+function referenda(id){const F=M.rf,RR=M.rr;const yrs=[];const src=[];
+  const k=key(F&&F.d,id);if(k){const p=F.d[k].filter(x=>x[2]==='tax'&&x[4]==='pass');p.forEach(x=>yrs.push(x[0]));if(p.length)src.push(`<a href="${esc(F.src)}" target="_blank" rel="noopener">ISBE referendum results (2006–2016)</a>`);}
+  const r=RR&&RR.d&&RR.d[id];if(r){r.forEach(x=>yrs.push(x[0]));[...new Set(r.map(x=>x[2]))].forEach(s=>src.push(`<a href="${esc(RR.src[s])}" target="_blank" rel="noopener">${esc(r.find(x=>x[2]===s)[1])} ${r.find(x=>x[2]===s)[0]} results</a>`));}
+  if(!yrs.length)return '';const n=yrs.length,u=[...new Set(yrs)].sort();const yl=u.length>1?u.slice(0,-1).join(', ')+' and '+u[u.length-1]:u[0];
+  return `<div class="moreb"><b>Local voters have stepped up for their schools</b><p>Voters in this district approved <b>${n} school tax increase${n>1?'s':''}</b> at the ballot box (${yl}). Residents are willing to pay for good schools. The state should pay its fair share too, so local property taxpayers don't have to carry the load alone.</p><p class="src">${src.join(' · ')}. Results since 2017 come from school board and administrator association roundups of county results.</p></div>`;}
 window.moreSD=id=>{if(!M.ok)return '';const out=[];for(const f of [progress,vacancies,employer,referenda]){try{out.push(f(id));}catch(e){console.error('more.js',f.name,e);}}return out.join('');};
 
 /* ---------- one legislative district ---------- */
