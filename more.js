@@ -9,8 +9,8 @@ const J=f=>fetch(CF+f+'?v='+Math.floor(Date.now()/36e5)).then(r=>r.ok?r.json():n
 const M={};let P=null;
 const X=()=>window.MX?window.MX():{};   // the page's own data and helpers (exposed by index.html / legislators.html)
 const money=n=>X().money(n),esc=s=>X().esc(s),ebfOf=id=>X().ebfOf?X().ebfOf(id):null,stOf=id=>X().stOf?X().stOf(id):null;
-window.moreLoad=()=>P||(P=Promise.all(['ebf_hist.json','rc_history.json','unfilled.json','reportcard.json','referenda.json'].map(J).concat(fetch('data/referenda_recent.json?v='+Math.floor(Date.now()/36e5)).then(r=>r.ok?r.json():null).catch(()=>null)))
-  .then(([eh,rh,un,rc,rf,rr])=>{Object.assign(M,{eh,rh,un,rc,rf,rr,ok:true});return M;}));
+window.moreLoad=()=>P||(P=Promise.all(['ebf_hist.json','rc_history.json','unfilled.json','reportcard.json','referenda.json'].map(J).concat(['referenda_recent.json','millionaire_2024.json'].map(f=>fetch('data/'+f+'?v='+Math.floor(Date.now()/36e5)).then(r=>r.ok?r.json():null).catch(()=>null))))
+  .then(([eh,rh,un,rc,rf,rr,mt])=>{Object.assign(M,{eh,rh,un,rc,rf,rr,mt,ok:true});return M;}));
 const css=document.createElement('style');
 css.textContent=`.moreb{margin:14px 0 4px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
 .moreb>b{display:block;font-size:16px;margin-bottom:4px}.moreb p{margin:6px 0 0;line-height:1.45}.moreb .src{font-size:12px;color:var(--mute)}
@@ -55,7 +55,18 @@ function referenda(id){const F=M.rf,RR=M.rr;const yrs=[];const src=[];
   const r=RR&&RR.d&&RR.d[id];if(r){r.forEach(x=>yrs.push(x[0]));[...new Set(r.map(x=>x[2]))].forEach(s=>src.push(`<a href="${esc(RR.src[s])}" target="_blank" rel="noopener">${esc(r.find(x=>x[2]===s)[1])} ${r.find(x=>x[2]===s)[0]} results</a>`));}
   if(!yrs.length)return '';const n=yrs.length,u=[...new Set(yrs)].sort();const yl=u.length>1?u.slice(0,-1).join(', ')+' and '+u[u.length-1]:u[0];
   return `<div class="moreb"><b>Local voters have stepped up for their schools</b><p>Voters in this district approved <b>${n} school tax increase${n>1?'s':''}</b> at the ballot box (${yl}). Residents are willing to pay for good schools. The state should pay its fair share too, so local property taxpayers don't have to carry the load alone.</p><p class="src">${src.join(' · ')}. Results since 2017 come from school board and administrator association roundups of county results.</p></div>`;}
-window.moreSD=id=>{if(!M.ok)return '';const out=[];for(const f of [progress,vacancies,employer,referenda]){try{out.push(f(id));}catch(e){console.error('more.js',f.name,e);}}return out.join('');};
+/* ---------- 2024 millionaires tax advisory question, by county ---------- */
+const ck=s=>String(s).toLowerCase().replace(/[^a-z]/g,'');
+const pc=(y,n)=>Math.round(1000*y/(y+n))/10;
+function mtBox(list,where){const T=M.mt;if(!T||!T.c)return '';const w={};let t=0;for(const [c,p] of list){const k=ck(c);if(!T.c[k]||!(p>0))continue;w[k]=(w[k]||0)+p;t+=p;}
+  const cs=Object.entries(w).sort((a,b)=>b[1]-a[1]).filter(([k,p])=>p/t>=0.03).map(([k])=>T.c[k]);
+  const yes=cs.filter(c=>c[1]>c[2]);
+  const st=`In November 2024, Illinois voters said yes, <b>${pc(T.yes,T.no)}% to ${pc(T.no,T.yes)}%</b>, to an advisory question asking whether to add a 3% tax on income over $1 million, with the money dedicated to property tax relief. It won in <b>${T.cy} of Illinois' ${T.cn} counties</b>, urban, suburban and rural.`;
+  const loc=yes.length?`<p>${cs.length===1?`Voters in <b>${esc(yes[0][0])} County</b>, where ${where} is, said yes with <b>${pc(yes[0][1],yes[0][2])}%</b>.`:`Counties covering ${where.replace(/^this/,'this')}'s schools that voted yes: ${yes.map(c=>`<b>${esc(c[0])}</b> ${pc(c[1],c[2])}%`).join(' · ')}.`}</p>`:'';
+  return `<div class="moreb"><b>Voters back taxing millionaires to ease property taxes</b><p>${st}</p>${loc}<p>A fair tax on the highest incomes is a way to fund schools without putting more of the load on middle-class and working families.</p><p class="src"><a href="${esc(T.src)}" target="_blank" rel="noopener">${esc(T.srcname)}</a></p></div>`;}
+function millionaire(id){const x=ebfOf(id);if(!x)return '';return mtBox([[x.e[2],1]],'this district');}
+window.moreMTLeg=(c,n)=>{const {LD}=X();const L=LD&&LD[c]&&LD[c][n];if(!L)return '';return mtBox(L.sds.filter(o=>o.x&&o.sd.t!=='S').map(o=>[o.x.e[2],o.p]),'this '+(c==='H'?'House':c==='S'?'Senate':'congressional')+' district');};
+window.moreSD=id=>{if(!M.ok)return '';const out=[];for(const f of [progress,vacancies,employer,referenda,millionaire]){try{out.push(f(id));}catch(e){console.error('more.js',f.name,e);}}return out.join('');};
 
 /* ---------- one legislative district ---------- */
 function legAgg(c,n){const {LD,SBY}=X();const L=LD&&LD[c]&&LD[c][n];if(!L)return null;const A={short:0,li:0,un:0,sp:0,tch:0,pay:0,news:0,lowStu:0};
@@ -73,8 +84,8 @@ window.moreLeg=(c,n)=>{if(!M.ok)return '';let A;try{A=legAgg(c,n);}catch(e){retu
   if(A.un>=1)t.push(`<div class="tile"><b>≈${N(A.un)}</b>unfilled teaching positions${A.sp>=1?`, ${N(A.sp)} in special education`:''}</div>`);
   if(A.tch>=1)t.push(`<div class="tile"><b>≈${N(A.tch)}</b>teachers employed${A.pay?` · ${money(A.pay)} a year in teacher pay, much of it spent locally`:''}</div>`);
   if(A.news>0)t.push(`<div class="tile"><b>${money(A.news)}</b>new state money since FY 2018 (years ISBE still posts) — progress worth continuing</div>`);
-  if(!t.length)return '';
-  return `<h3 style="margin-top:14px">Students and educators in this district</h3><div class="tiles">${t.join('')}</div><p class="meta" style="margin:4px 0 0">Each school district counts in proportion to how many of its residents live in this ${c==='H'?'House':'Senate'} district. Illinois Report Card; ISBE unfilled positions (${esc(M.un&&M.un.sy||'')}); ISBE Evidence-Based Funding.</p>`;};
+  if(!t.length)return moreMTLeg(c,n);
+  return `<h3 style="margin-top:14px">Students and educators in this district</h3><div class="tiles">${t.join('')}</div><p class="meta" style="margin:4px 0 0">Each school district counts in proportion to how many of its residents live in this ${c==='H'?'House':'Senate'} district. Illinois Report Card; ISBE unfilled positions (${esc(M.un&&M.un.sy||'')}); ISBE Evidence-Based Funding.</p>${moreMTLeg(c,n)}`;};
 window.moreLegPrint=(c,n)=>{if(!M.ok)return '';let A;try{A=legAgg(c,n);}catch(e){return '';}if(!A)return '';const d=[];
   if(A.short>=1)d.push(`<div><b>≈${N(A.short)}</b>educators short of recommended levels</div>`);
   if(A.li>=1)d.push(`<div><b>≈${N(A.li)}</b>students from low-income families</div>`);
