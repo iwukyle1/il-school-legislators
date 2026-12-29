@@ -144,6 +144,33 @@ details.card[open] summary{margin-bottom:6px}
   <p class="note">The estimates cover different groups of workers and different years, so they compare sizes, not exact totals. The college and university share is included only in the first row. ISBE counted only workers now paid below the minimum.</p>
 </div>
 
+<h2>Support staff in Tier 2</h2>
+<div class="card" id="imrftiers">
+  <h3 style="margin:0 0 6px;font-size:18px">How many school support staff are already in Tier 2?</h3>
+  <p class="big" style="margin:4px 0 8px">Of the <b>104,488</b> support staff working in Illinois school districts who are in IMRF, <b>77,783 (74%)</b> are in Tier 2. Only <b>26,705 (26%)</b> are still in Tier 1.</p>
+  <div aria-hidden="true" style="display:flex;height:22px;border-radius:6px;overflow:hidden;gap:2px;margin:0 0 4px"><div style="width:25.6%;background:var(--t1,#2f6fb3)"></div><div style="width:74.4%;background:var(--r,#c0392b)"></div></div>
+  <p class="note" style="margin:0 0 12px"><span style="color:var(--t1,#2f6fb3)">■</span> Tier 1 &nbsp; <span style="color:var(--r,#c0392b)">■</span> Tier 2 &nbsp;·&nbsp; Paraprofessionals, secretaries, custodians, food service workers, bus drivers and other support staff outside Chicago.</p>
+  <label for="imq" style="font-weight:700;display:block;margin-bottom:4px">Look up a school district</label>
+  <input id="imq" list="imql" placeholder="Start typing a district name" autocomplete="off" style="width:100%;max-width:460px;padding:8px 10px;border:1px solid var(--line,#ccc);border-radius:8px;font:inherit">
+  <datalist id="imql"></datalist>
+  <p id="imout" aria-live="polite" style="margin:10px 0 0"></p>
+  <p class="note" style="margin:10px 0 0">Source: Illinois Municipal Retirement Fund, response to Freedom of Information Act request FOIA2026-192 (December 2026), counts of active Regular Plan members at 851 school district employers. Chicago Public Schools staff are in a separate pension fund. A few districts whose IMRF employer names could not be matched with certainty are not in the lookup.</p>
+</div>
+<script>
+(function(){const $i=id=>document.getElementById(id);const tc=s=>String(s).toLowerCase().replace(/\b([a-z])/g,m=>m.toUpperCase()).replace(/\bComm\b/g,'Community').replace(/\bSch\b/g,'School').replace(/\bDist\b/g,'District').replace(/\bCusd\b/g,'CUSD').replace(/\bSd\b/g,'SD').replace(/\bC U\b/g,'CU').replace(/\bC C\b/g,'CC');
+Promise.all([fetch('data/imrf_tiers.json').then(r=>r.json()),fetch('data/ebf.json').then(r=>r.json())]).then(([I,E])=>{const by={};const opts=[];
+  for(const [id,v] of Object.entries(I.d)){const e=E.d[id];if(!e)continue;const nm=tc(e[1])+' ('+e[2]+' County)';by[nm.toLowerCase()]=[id,nm,v];opts.push(nm);}
+  opts.sort();$i('imql').innerHTML=opts.map(n=>'<option value="'+n.replace(/"/g,'&quot;')+'">').join('');
+  const show=x=>{if(!x){$i('imout').textContent='';return;}const [id,nm,[a,b]]=x,t=a+b;if(!t){$i('imout').textContent=nm+': IMRF reported no active members.';return;}
+    const p=Math.round(b/t*100);$i('imout').innerHTML='<b>'+nm+'</b>: '+b.toLocaleString()+' of '+t.toLocaleString()+' active IMRF support staff (<b>'+p+'%</b>) are in Tier 2, and '+a.toLocaleString()+' ('+(100-p)+'%) are in Tier 1.';};
+  $i('imq').addEventListener('input',e=>{const x=by[e.target.value.trim().toLowerCase()];if(x)show(x);else if(!e.target.value)show(null);});
+  const q=new URLSearchParams(location.search);let sd=(q.get('sd')||'').replace(/[^0-9A-Za-z]/g,'');if(sd&&!I.d[sd]&&E.p&&E.p[sd])sd=E.p[sd];
+  if(sd&&I.d[sd]){const x=Object.values(by).find(v=>v[0]===sd);if(x){$i('imq').value=x[1];show(x);}}
+}).catch(()=>{});})();
+</script>
+
+<p style="margin:8px 0 0"><a href="pensions.html?s=imrf">What Tier 2 means for a support staff pension →</a></p>
+
 <div id="forleg">
 <h2>What legislators should do for school support staff</h2>
 <div class="cta">
@@ -154,7 +181,7 @@ details.card[open] summary{margin-bottom:6px}
     <li><b>End the summer without a paycheck.</b> Sponsor and pass the Unemployment Equity Act (HB 4416 / SB 3286) when it is filed again, so support staff can collect unemployment between school years. School boards have asked the state to cover the cost. Fund it so the expense doesn't fall on school districts.</li>
     <li><b>Fund the schools in full.</b> Support staff are paid from the same budgets that Evidence-Based Funding is meant to fill. Most districts are still below their adequacy target. Raise the yearly increase in Evidence-Based Funding so districts can afford fair pay without raising local property taxes.</li>
     <li><b>Propose and support progressive revenue to pay for it.</b> Start with a 3% surcharge on income over $1 million, which would raise about $3.8 billion in its first full year (Illinois Economic Policy Institute, 2026). Close corporate tax loopholes and tax digital advertising by the largest tech companies. Dedicate the money to schools so districts can pay support staff fairly without raising local property taxes. <a href="why.html#revenue">See the research →</a></li>
-    <li><b>Fix Tier 2 for support staff.</b> Support staff hired since 2011 are in Tier 2 of IMRF. They must wait until 67 for a full pension, and their yearly increases grow by only half of inflation. Include IMRF in any Tier 2 fix.</li>
+    <li><b>Fix Tier 2 for support staff.</b> Support staff hired since 2011 are in Tier 2 of IMRF, about 3 in 4 school support staff today. They must wait until 67 for a full pension, and their yearly increases grow by only half of inflation. Include IMRF in any Tier 2 fix.</li>
     <li><b>Help districts hire and keep support staff.</b> The state's Teacher Vacancy Grant has sent $120 million to districts with the most unfilled teaching jobs since 2023. Create the same kind of grant for districts that can't fill paraprofessional, bus driver, custodian and food service jobs.</li>
     <li><b>Hear from support staff.</b> Meet with the paraprofessionals, bus drivers, custodians and cafeteria workers in the school districts you represent. Ask what they earn, how many hours they get, and how they get through the summer.</li>
   </ol>
@@ -206,6 +233,7 @@ details.card[open] summary{margin-bottom:6px}
 
 <h2>Sources</h2>
 <ul class="src">
+  <li>Support staff in Tier 1 and Tier 2 by school district: Illinois Municipal Retirement Fund, response to FOIA2026-192 (December 2026).</li>
   <li><a href="https://livingwage.mit.edu/states/17/locations" target="_blank" rel="noopener">MIT Living Wage Calculator, Illinois counties</a></li>
   <li><a href="https://ilga.gov/reports/ReportsSubmitted/5371RSGAEmail11487RSGAAttach07.%20%20HJR0057%20Transmittal%20Memo%20and%20Report%20-%20Noncertified%20Staff%20Minimum%20Wage%20Increases%20PRP%20December%202024.pdf" target="_blank" rel="noopener">ISBE report on a $22 minimum for support staff (HJR 57, December 2024)</a></li>
   <li><a href="https://www.nprillinois.org/illinois/2026-05-20/when-the-school-year-ends-their-paychecks-do-too-lawmakers-could-change-that" target="_blank" rel="noopener">Capitol News Illinois: "When the school year ends, their paychecks do too" (May 2026), with the IDES and Economic Policy Institute estimates</a></li>
