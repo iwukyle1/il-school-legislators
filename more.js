@@ -9,8 +9,8 @@ const J=f=>fetch(CF+f+'?v='+Math.floor(Date.now()/36e5)).then(r=>r.ok?r.json():n
 const M={};let P=null;
 const X=()=>window.MX?window.MX():{};   // the page's own data and helpers (exposed by index.html / legislators.html)
 const money=n=>X().money(n),esc=s=>X().esc(s),ebfOf=id=>X().ebfOf?X().ebfOf(id):null,stOf=id=>X().stOf?X().stOf(id):null;
-window.moreLoad=()=>P||(P=Promise.all(['ebf_hist.json','rc_history.json','unfilled.json','reportcard.json','referenda.json'].map(J).concat(['referenda_recent.json','millionaire_2024.json','ebf_pop.json','imrf_tiers.json'].map(f=>fetch('data/'+f+'?v='+Math.floor(Date.now()/36e5)).then(r=>r.ok?r.json():null).catch(()=>null))))
-  .then(([eh,rh,un,rc,rf,rr,mt,ep,im])=>{Object.assign(M,{eh,rh,un,rc,rf,rr,mt,ep,im,ok:true});return M;}));
+window.moreLoad=()=>P||(P=Promise.all(['ebf_hist.json','rc_history.json','unfilled.json','reportcard.json','referenda.json'].map(J).concat(['referenda_recent.json','millionaire_2024.json','ebf_pop.json','imrf_tiers.json','fp_history.json'].map(f=>fetch('data/'+f+'?v='+Math.floor(Date.now()/36e5)).then(r=>r.ok?r.json():null).catch(()=>null))))
+  .then(([eh,rh,un,rc,rf,rr,mt,ep,im,fp])=>{Object.assign(M,{eh,rh,un,rc,rf,rr,mt,ep,im,fp,ok:true});return M;}));
 const css=document.createElement('style');
 css.textContent=`.moreb{margin:14px 0 4px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
 .moreb>b{display:block;font-size:16px;margin-bottom:4px}.moreb p{margin:6px 0 0;line-height:1.45}.moreb .src{font-size:12px;color:var(--mute)}
@@ -145,7 +145,17 @@ function imrfTier(id){const I=M.im,x=ebfOf(id),{EBF}=X();if(!I||!I.d||!x||!EBF)r
   const k=IM0[x.e[0]],v=k&&I.d[k];if(!v)return '';const [a,b]=v,t=a+b;if(t<1)return '';
   const p=Math.round(b/t*100),sp=Math.round(I.tot[1]/(I.tot[0]+I.tot[1])*100);
   return `<div class="moreb"><b>Support staff pensions: ${p}% are in Tier 2</b><p><b>${b.toLocaleString()} of ${t.toLocaleString()}</b> active support staff in this district's IMRF pension plan are in Tier 2, and ${a.toLocaleString()} are in Tier 1. Statewide, ${sp}% of school support staff in IMRF are in Tier 2.</p><p>Support staff hired since 2011 are in Tier 2. They must wait until 67 for a full pension, and their yearly increases grow by only half of inflation. <a href="pensions.html?s=imrf&for=district&sd=${encodeURIComponent(k)}#imrftiers">Compare Tier 1 and Tier 2 →</a></p><p class="src">Source: Illinois Municipal Retirement Fund, response to FOIA2026-192 (December 2026), active Regular Plan members.</p></div>`;}
-window.moreSD=id=>{if(!M.ok)return '';const out=[];for(const f of [sdTiles,holdHarm,afford,progress,vacancies,imrfTier,employer,referenda,millionaire]){try{out.push(f(id));}catch(e){console.error('more.js',f.name,e);}}return out.join('');};
+/* ---------- ISBE Financial Profile history (FY2014-2025) ---------- */
+const FPD=v=>v>=3.54?['Financial Recognition','#2f6fb3']:v>=3.08?['Financial Review','#6a8fbf']:v>=2.62?['Financial Early Warning','#d08a2e']:['Financial Watch','#b0412e'];
+function fpHist(id){const F=M.fp,x=ebfOf(id),{EBF}=X();if(!F||!F.d||!x||!EBF)return '';
+  if(!IM0){IM0={};for(const [k,e] of Object.entries(EBF))if(!IM0[e[0]])IM0[e[0]]=k;}
+  const h=F.d[IM0[x.e[0]]];if(!h)return '';const ys=Object.keys(h).sort();if(ys.length<2)return '';
+  const last=ys[ys.length-1],L=FPD(h[last]),pre=h['2017'];const nr=ys.filter(y=>h[y]>=3.54).length,low=ys.filter(y=>h[y]<3.08).length;
+  const strip=ys.map(y=>{const d=FPD(h[y]);return `<span title="FY ${y}: ${d[0]} (${h[y].toFixed(2)})" style="flex:1;display:flex;flex-direction:column;align-items:center;min-width:0"><span style="width:100%;height:14px;background:${d[1]};border-radius:3px"></span><span style="font-size:10px;color:var(--mute)">${y.slice(2)}</span></span>`;}).join('');
+  let t=`<p>ISBE rated this district <b>${L[0]}</b> (${h[last].toFixed(2)} of 4) in FY ${last}`+(pre!=null?`, compared with <b>${FPD(pre)[0]}</b> (${pre.toFixed(2)}) in FY 2017, the year before Evidence-Based Funding began.`:'.')+` It earned the top rating in ${nr} of the ${ys.length} years shown.</p>`;
+  if(h[last]<3.08)t+=`<p class="kg"><b>For lawmakers:</b> this district is in one of the state’s two lowest financial ratings. Statewide, the number of districts in those ratings fell from 65 in FY 2017 to 14 in FY 2022 as EBF money grew, then rose to 41 in FY 2025. <a href="why.html#fpwatch">See the trend →</a></p>`;
+  return `<div class="moreb"><b>Financial health over time</b><div style="display:flex;gap:2px;margin:8px 0 2px" role="img" aria-label="Financial Profile ratings by fiscal year">${strip}</div><p class="src" style="margin:0"><span style="color:#2f6fb3">■</span> Recognition <span style="color:#6a8fbf">■</span> Review <span style="color:#d08a2e">■</span> Early Warning <span style="color:#b0412e">■</span> Watch</p>${t}<p class="src">Source: Illinois State Board of Education, School District Financial Profile score history, from each district’s audited Annual Financial Report. FY ${last} = the ${+last-1}–${String(last).slice(2)} school year.</p></div>`;}
+window.moreSD=id=>{if(!M.ok)return '';const out=[];for(const f of [sdTiles,holdHarm,afford,progress,vacancies,imrfTier,fpHist,employer,referenda,millionaire]){try{out.push(f(id));}catch(e){console.error('more.js',f.name,e);}}return out.join('');};
 
 /* ---------- one legislative district ---------- */
 function legAgg(c,n){const {LD,SBY}=X();const L=LD&&LD[c]&&LD[c][n];if(!L)return null;const A={short:0,li:0,un:0,sp:0,tch:0,pay:0,news:0,lowStu:0};
