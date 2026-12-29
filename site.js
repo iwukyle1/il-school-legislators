@@ -34,6 +34,7 @@ fetch('data/hearings.json?v='+Math.floor(Date.now()/36e5)).then(r=>r.ok?r.json()
   if(nav)nav.after(bar);else document.body.prepend(bar);}).catch(()=>{});
 // footer links
 const fl=document.querySelector('.sitefoot .fl');
+if(fl&&!document.getElementById('askkyle'))fl.insertAdjacentHTML('afterend',ES?'<p id="askkyle" style="margin:8px 0 0">¿Legisladores con preguntas sobre algo en este sitio? Comuníquense con Kyle Stern, presidente del West Suburban Teachers Union, Local 571 (IFT/AFT).</p>':'<p id="askkyle" style="margin:8px 0 0">Lawmakers: questions about anything on this site? Contact Kyle Stern, President of the West Suburban Teachers Union, Local 571 (IFT/AFT).</p>');
 if(fl){if(!/about\.html/.test(location.pathname))fl.insertAdjacentHTML('beforeend',` <a href="about.html">${T.about}</a>`);
   if(/why(-es)?\.html/.test(location.pathname))fl.insertAdjacentHTML('beforeend',` <a href="${T.langHref}" lang="${ES?'en':'es'}">${T.lang}</a>`);}
 // member story form
