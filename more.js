@@ -28,6 +28,22 @@ window.kgLine=(y,who)=>{if(y===0||y==null)return '';
   if(y<0||y>12)return `<p class="kg">A child starting kindergarten this fall (class of 2039) will <b>graduate from high school before ${who} reach${/schools|districts/.test(who)?'':'es'} 90% of full funding</b> at today's pace of $350 million a year.</p>`;
   return `<p class="kg">A child starting kindergarten this fall will be in <b>${ord(y)} grade</b> by the time ${who} reach${/schools|districts/.test(who)?'':'es'} 90% of full funding at today's pace of $350 million a year.</p>`;};
 
+/* ---------- cost of waiting: students who pass through before 90% ---------- */
+const GSPAN={U:13,E:9,H:4};
+let E2ID=null;
+const rnd=n=>n>=1000?Math.round(n/100)*100:n>=100?Math.round(n/10)*10:Math.round(n);
+function waitN(rows,k){const R=M.rc,{EBF}=X();if(!R||!R.d||!EBF)return null;if(!E2ID){E2ID={};for(const [id,e] of Object.entries(EBF))if(!E2ID[e[0]])E2ID[e[0]]=id;}
+  const ie=idx(R,'enr');let n=0,more=false,maxy=0;
+  for(const r of rows){const y0=r[k];if(y0===0||y0==null)continue;const y=y0<0?41:y0;if(y0<0)more=true;maxy=Math.max(maxy,y);
+    const id=E2ID[r.e[0]],kk=id&&key(R.d,id);const en=kk?R.d[kk][ie]:null;if(!(en>0))continue;const gs=GSPAN[tyOf(r.e)]||13;
+    n+=en*(r.w==null?1:r.w)*(1+(y-1)/gs);}
+  return n>0?{n,more,maxy}:null;}
+window.waitLine=(rows,FXv,who,live)=>{if(!M.ok)return '';const A=waitN(rows,'a');if(!A)return '';const B=FXv>350?waitN(rows,'b'):null;
+  const cls=A.more?'more than 40':String(A.maxy);
+  let t=`<p class="kg"><b>The cost of waiting:</b> at today's pace, ${A.more?'more than':'about'} <b>${rnd(A.n).toLocaleString()} students</b>${live?` who live here`:''} will go through ${/districts/.test(who)?'the schools in these districts':who.replace(/school district$/,'district')+"'s schools"} before ${/districts/.test(who)?'they reach':'it reaches'} 90% of full funding. That's <b>${cls} classes</b> of students who won't get those years back.`;
+  if(B&&B.n<A.n&&!A.more)t+=` At <b>$${FXv>=1000?(FXv/1000)+' billion':FXv+' million'} a year</b>, about <b>${rnd(A.n-B.n).toLocaleString()} fewer students</b> would wait.`;
+  return t+`</p>`;};
+
 /* ---------- one school district ---------- */
 function progress(id){const eh=M.eh,rh=M.rh;const x=ebfOf(id);if(!eh||!eh.y||!x)return '';
   const k=Object.values(eh.y).map(T=>key(T,id)).find(Boolean);if(!k)return '';
@@ -130,7 +146,7 @@ window.moreState=()=>{const {EBF,CH,SBY,FY}=X();if(!EBF||!Object.keys(EBF).lengt
   return `<div class="moreb njc"><b>Underfunding isn't just a Chicago problem</b><table><thead><tr><th>Region</th><th class="n">Below 90%</th><th class="n">Tier 1</th><th class="n">Adequacy gap</th></tr></thead><tbody>${order.filter(k=>R[k]).map(k=>row(k,R[k])).join('')}</tbody></table>
     <p>${[pr('R'),pr('D')].filter(Boolean).join('; ')}. Full funding helps rural, suburban and city students, in every party's districts. The formula itself was signed in 2017 by a Republican governor, Bruce Rauner, with votes from both parties.</p><p class="src">ISBE ${FY} Evidence-Based Funding. Each school district is counted once, under the House member who represents the most of its residents.</p></div>`;};
 /* refresh once the Contract Finder data arrives */
-function refresh(){try{if(typeof dynFill==='function')dynFill();const el=document.getElementById('legmore');if(el)el.innerHTML=moreLeg(el.dataset.c,+el.dataset.n);}catch(e){}}
+function refresh(){try{if(typeof dynFill==='function')dynFill();const el=document.getElementById('legmore');if(el)el.innerHTML=moreLeg(el.dataset.c,+el.dataset.n);const fx=document.getElementById('fx');if(fx)fx.dispatchEvent(new Event('input'));}catch(e){}}
 window.addEventListener('load',()=>moreLoad().then(refresh));
 /* property-tax box: home value buttons */
 window.hvSet=(v,id)=>{window.HOMEV=v;try{if(typeof fsSDRender==='function')fsSDRender(id);}catch(e){}};
