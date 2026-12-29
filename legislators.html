@@ -213,6 +213,8 @@ details.lay .tog{margin-top:6px}
 .wbox{margin:16px 0 0;padding:12px 14px;border:2px solid var(--ink);border-radius:12px}.wbox>b{display:block;font-size:17px}.wbox textarea{width:100%;font:14px/1.45 inherit;font-family:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}.mailall{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
 .mailall a,.mailall button{font:600 14px "Public Sans",sans-serif;display:inline-flex;align-items:center;min-height:40px;padding:8px 12px;border-radius:8px;border:1px solid var(--ink);color:var(--ink);background:var(--bg);text-decoration:none;cursor:pointer}
 .mailall a{background:var(--ink);color:var(--bg)}
+.tile.tl{cursor:pointer;outline-offset:2px}.tile.tl:hover,.tile.tl[aria-expanded=true]{box-shadow:inset 0 0 0 2px #6a3fb5}.tlh{display:block;margin-top:4px;font-size:12px;font-weight:700;color:light-dark(#6a3fb5,#c8a6ff)}
+#tlist ul{list-style:none;margin:6px 0 4px;padding:0}#tlist li button{width:100%;text-align:left;display:flex;justify-content:space-between;gap:8px;padding:7px 10px;margin:0 0 4px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:inherit;font:inherit;font-size:14px;cursor:pointer}#tlist small{color:var(--mute)}
 .vsec{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
 .vsum{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin:6px 0 10px}
 .vsum b{font-size:18px}
@@ -347,7 +349,7 @@ path.dist.adq{fill-opacity:.62}.focus path.dist.adq{fill-opacity:.1}.focus path.
 </div>
 <p class="dmeta" id="meta"></p>
 <details class="about"><summary>About this map and where the data comes from</summary>
-<p class="note"><b>About this map.</b> Look up a state senator or representative, a member of Congress, a House, Senate or congressional district number, or a home address, to see every school district its residents live in from January 2027: how much of the legislative district each one covers, each district's <span class="fy">FY 2027</span> Evidence-Based Funding adequacy, and the legislator's contacts and education &amp; labor votes.</p>
+<p class="note"><b>About this map.</b> Look up a state senator or representative, a member of Congress, a House, Senate or congressional district number, or a home address, to see every school district its residents live in from January 2027: how much of the legislative district each one covers, and each district's <span class="fy">FY 2027</span> Evidence-Based Funding adequacy.</p>
 <p class="note" id="mcat"><b>What the EBF numbers leave out: underfunded mandated categoricals (MCATs).</b> Outside the Evidence-Based Funding formula, the state is supposed to reimburse districts for required costs such as busing students, busing students with disabilities, and tuition for special education placements in private facilities. When the legislature doesn't appropriate enough, ISBE prorates the payments, and each district covers the unpaid part from its own budget. For FY 2027, ISBE estimates it will pay about <b>55%</b> of special education transportation claims and <b>63%</b> of special education private tuition claims (<a href="https://www.isbe.net/Documents/FY27-State-Sped-Funding-IDEA-Part-B-Allocations.pdf" target="_blank" rel="noopener">ISBE, FY 2027 State Special Education Funding</a>), and it paid 75% of regular transportation claims in FY 2026, down from 85% in FY 2024 (<a href="https://news.wttw.com/2026/01/14/illinois-board-education-oks-109b-budget-request" target="_blank" rel="noopener">WTTW/Capitol News Illinois</a>). Based on those rates and the FY 2027 appropriations ($487.4 million and $222.7 million), districts are left about <b>$530 million</b> short on special education busing and tuition alone (our estimate). These shortfalls are <i>not</i> included in the EBF adequacy percentages or gaps on this site, so most districts' real shortfall is larger. ISBE doesn't publish each district's unpaid MCAT amount. <a href="https://ilga.gov/ftp/legislation/104/BillStatus/HTML/10400HB5409.html" target="_blank" rel="noopener">HB 5409</a> would fund all mandated categoricals at 100%, without proration.</p>
 <p class="note">How the shares are calculated: each of Illinois's 278,166 populated 2020 Census blocks was placed in its school district(s) and House district, and residents were added up; Senate districts combine the two House districts that make up each one. Every Illinois resident lives in exactly one unit or elementary district, so a legislative district's population is the sum of its unit and elementary residents; high school districts overlap elementary districts, so their shares are shown separately and residents there are served by both. "Share of residents" is how much of the legislative district lives in a school district; "of the school district" is how much of that school district lives in the legislative district. School districts holding under 1% of the legislative district's residents and under 1% of their own residents are listed separately as boundary slivers. "Average adequacy of residents' schools" weights each unit or elementary district's percent of adequacy by the number of the legislative district's residents living in it. "Combined adequacy gap" adds up the full dollar shortfall (Final Adequacy Target minus Final Resources) of each school district serving at least 1% of the legislative district's residents or with at least 1% of its own residents there; each school district's full gap is counted, not a population-based share, so school districts that cross legislative lines count toward every legislative district they serve. Funding figures are from ISBE's latest Evidence-Based Funding Full Calculation (<span class="fy">FY 2027</span>): percent of adequacy is Final Resources ÷ Final Adequacy Target. School district boundaries are the Census Bureau's January 2026 vintage (TIGERweb); legislative boundaries, roads, water and towns also from TIGERweb. Legislators are those serving in the 105th General Assembly (sworn in January 13, 2027). Office addresses, phone numbers and emails are from each member's ilga.gov page. Education &amp; labor votes: every recorded floor and committee roll call since 2003 on bills assigned to an education, higher education, early childhood, education appropriations, labor, or pension committee, from Open States (Plural Policy) bulk data, each linked to its official roll call. This page shares its data with the school district lookup and refreshes nightly.</p>
 </details>
@@ -727,6 +729,14 @@ function sdListHTML(){const L=LD[cur.c][cur.n];const f=a=>tfilter?a.filter(o=>o.
   return `<ul class="slist" id="sdl">${main.map(sdRow).join('')||'<li class="empty" style="padding:10px 0">None of this type.</li>'}</ul>`+
   (tiny.length?`<details><summary>Also touches ${tiny.length} more school district${tiny.length>1?'s':''} (boundary slivers)</summary><ul class="slist">${tiny.map(sdRow).join('')}</ul></details>`:'');}
 
+function tlHTML(kind){if(!cur)return '';const L=LD[cur.c][cur.n];if(!L)return '';const seen=new Set(),rows=[];
+  for(const o of L.main){if(seen.has(o.sd.id))continue;seen.add(o.sd.id);const x=ebfOf(o.sd.id);const pct=x?x.e[6]:null;if(kind==='low'&&!(pct!=null&&pct<0.9))continue;rows.push({o,pct});}
+  rows.sort((a,b)=>kind==='low'?(a.pct-b.pct):(b.o.p-a.o.p));
+  const TY={U:'Unit',E:'Elementary',S:'High school'};
+  return `<p class="meta" style="margin:8px 0 0">${kind==='low'?'School districts below 90% of adequacy, furthest behind first.':'School districts serving this district, most residents first.'} Click one to see its page.</p><ul>${rows.map(r=>`<li><button data-sd="${esc(r.o.sd.id)}"><span>${esc(r.o.sd.name)} <small>· ${TY[r.o.sd.t]||''}</small></span><small>${r.pct!=null?(r.pct*100).toFixed(0)+'% of adequacy':''}</small></button></li>`).join('')}</ul>`;}
+function tlToggle(t){const box=document.getElementById('tlist');if(!box)return;const on=t.getAttribute('aria-expanded')==='true';document.querySelectorAll('.tile.tl').forEach(x=>{x.setAttribute('aria-expanded','false');const h=x.querySelector('.tlh');if(h)h.textContent='Show which ▾';});
+  if(on){box.innerHTML='';return;}t.setAttribute('aria-expanded','true');const h=t.querySelector('.tlh');if(h)h.textContent='Hide ▴';box.innerHTML=tlHTML(t.dataset.tl);}
+document.addEventListener('keydown',e=>{const t=e.target.closest&&e.target.closest('.tile.tl');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tlToggle(t);}});
 function showLeg(){if(cur.c==='C'){showLegC();return;}
   const {c,n}=cur;const r=CH[c].rep[n];const L=LD[c][n];
   const ini=r.name.replace(/".*?"\s*/,'').split(/\s+/).filter(w=>/^[A-Za-zÀ-ž]/.test(w)&&!/^(Jr\.?|II|III)$/.test(w));
@@ -739,20 +749,14 @@ function showLeg(){if(cur.c==='C'){showLegC();return;}
   <div class="who">${r.ct&&r.ct.ph?`<img class="cph" src="${esc(r.ct.ph)}" alt="Official photo of ${esc(r.name)}" onerror="this.nextElementSibling.style.display='';this.remove()">`:''}<div class="mono" style="background:var(--${r.p.toLowerCase()})${r.ct&&r.ct.ph?';display:none':''}" aria-hidden="true">${esc(mono)}</div><div><p class="nm">${esc(r.name)}</p><p class="meta" style="margin:0">${PARTY[r.p]} · ${st}</p></div></div>${ffTag(c,r)}
   ${pair}
   <div class="tiles">
-    <div class="tile"><b>${L.main.length}</b>school districts (${cnt.U} unit, ${cnt.E} elem., ${cnt.S} high school)</div>
+    <div class="tile tl" role="button" tabindex="0" aria-expanded="false" data-tl="all"><b>${L.main.length}</b>school districts (${cnt.U} unit, ${cnt.E} elem., ${cnt.S} high school)<span class="tlh">Show which ▾</span></div>
     <div class="tile"><b style="color:${L.adq<0.7?'var(--r)':'inherit'}">${L.adq!=null?(L.adq*100).toFixed(1)+'%':'—'}</b>average adequacy of residents' schools</div>
-    <div class="tile"><b>${L.b90} of ${L.nE}</b>districts below 90% of adequacy · ${pctf(L.low)} of residents</div>
+    <div class="tile tl" role="button" tabindex="0" aria-expanded="false" data-tl="low"><b>${L.b90} of ${L.nE}</b>districts below 90% of adequacy · ${pctf(L.low)} of residents<span class="tlh">Show which ▾</span></div>
     <div class="tile"><b style="color:var(--r)">${money(L.gap)}</b>combined adequacy gap of the school districts serving this district</div>
-  </div>
+  </div><div id="tlist"></div>
   <p class="meta" style="margin:4px 0 0">${fmt(L.pop)} residents (2020 Census)</p><div id="legmore" data-c="${c}" data-n="${n}">${typeof moreLeg==='function'?moreLeg(c,n):''}</div><div class="mcat"><b>Not counted above: underfunded busing and special education.</b>These gaps cover only the EBF formula. The state also pays districts just part of what it owes for busing and special education placements (about 55% of special ed busing and 63% of special ed private tuition in FY 2027), and districts cover the rest, so the real shortfall is larger.<span class="mcatx" data-many="1" data-sds="${L.sds.map(o=>o.sd.id+':'+(+o.fOf||0).toFixed(4)).join(',')}">${mcHTML(L.sds.map(o=>o.sd.id+':'+(+o.fOf||0).toFixed(4)),true)}</span><a href="mcats.html">Learn more and what can be done</a></div>${Object.keys(EBF).length?fsSection():''}<div id="psrp"></div>
-  <h3>School districts in this district <small>${tfilter?TYPE[tfilter].toLowerCase()+' only':'all types'}</small></h3>
-  <div class="tools"><select id="sortk" aria-label="Sort school districts"><option value="in">Most residents here first</option><option value="adq">Lowest adequacy first</option><option value="gap">Largest adequacy gap first</option><option value="name">A–Z</option></select>
-  <button class="cp" id="copytab">Copy table</button><button class="cp" id="csv">Download CSV</button></div>
-  <div id="sdwrap">${sdListHTML()}</div>${cpsSection(c,n)}
-  <a class="photo" href="${esc(r.url)}" target="_blank" rel="noopener">${r.url.includes('ilga.gov')?'See official photo &amp; profile on ilga.gov':r.photo?'See photo &amp; profile on Ballotpedia':'Profile on Ballotpedia (no photo posted yet)'} ↗</a>${ctFull(r)}
-  <div class="vsec" id="vsec"><h3>Education &amp; labor votes</h3><p class="meta">Loading voting record…</p></div>`;
-  $('sortk').value=sortKey;fsBind(c,n);psLeg(c,n);lwLoad();
-  loadVotes().then(()=>renderVotes(c,n)).catch(()=>{const b=$('vsec');if(b)b.innerHTML='<p class="meta">The voting record could not load.</p>';});
+  ${cpsSection(c,n)}`;
+  fsBind(c,n);psLeg(c,n);lwLoad();
 }
 function selectLeg(c,n,zoom=true){if(!CH[c].rep[n])return;
   if(c!==chamber)setChamber(c,false);cur={c,n};curSD=null;curCPS=null;drawSel();drawLegend();
@@ -912,8 +916,7 @@ function congCard(r,extra='',mid=null){
   return `${extra}<p class="kick">${r.c==='U'?'U.S. Senate · Illinois':'U.S. House · Illinois District '+r.n}</p>
   <div class="who">${r.photo?`<img class="cph" src="${esc(r.photo)}" alt="Official photo of ${esc(r.name)}" loading="lazy" onerror="this.remove()">`:`<div class="mono" style="background:var(--${(r.p||'d').toLowerCase()})" aria-hidden="true">${esc(r.name.split(/\s+/).filter(w=>/^[A-Z]/.test(w)).map(w=>w[0]).slice(0,1).join('')+r.name.split(/\s+/).pop()[0])}</div>`}<div><p class="nm">${esc(r.name)}</p><p class="meta" style="margin:0">${CPN[r.p]||esc(r.p)} · ${cStatus(r)}</p>${links?`<p class="meta" style="margin:4px 0 0">${links}</p>`:''}</div></div>${ffTag(r.c,r)}
   ${mid||''}<section class="fsec" id="psec"><h3>Do you care about support staff at public schools?</h3><p class="fhead" style="margin:6px 0 10px">Paraprofessionals, bus drivers, custodians, cafeteria workers and secretaries keep Illinois schools running, but many earn less than a living wage and go without a paycheck every summer. Congress can help.</p><a style="display:inline-flex;align-items:center;min-height:44px;padding:10px 16px;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:700;font-size:15px;text-decoration:none" href="support-staff-congress.html">Bills in Congress that would help school support staff →</a></section>${r.c==='U'?`<p class="meta" style="margin-top:14px">U.S. senators represent all of Illinois — every school district in the state.</p>`:''}
-  ${congFull(r)}${kids}
-  <div class="vsec" id="cvsec"><h3>Education &amp; labor votes in Congress</h3><p class="meta">Loading voting record…</p></div>`;}
+`;}
 function loadCVotes(){if(CVOTES)return Promise.resolve(CVOTES);return fetch('data/congress_votes.json?v='+Math.floor(Date.now()/36e5)).then(r=>{if(!r.ok)throw new Error('none');return r.json();}).then(v=>CVOTES=v);}
 function showCVotes(r){loadCVotes().then(()=>renderCV(r)).catch(()=>{const b=document.getElementById('cvsec');if(b)b.innerHTML='<h3>Education &amp; labor votes in Congress</h3><p class="meta">Congressional voting records are being prepared and will appear after the next nightly update.</p>';});}
 function cvDecode(s){const out=[];let e=0;(s||'').replace(/([0-9a-z]+)([A-Z])/g,(_,d,c)=>{e+=parseInt(d,36);out.push([e,c]);return '';});return out;}
@@ -956,21 +959,18 @@ panel.addEventListener('change',e=>{if((e.target.id==='cvhow'||e.target.id==='cv
 panel.addEventListener('click',e=>{if(e.target.id==='cvmore'&&cvs){cvs.shown+=60;drawCV();return;}const b=e.target.closest('[data-cong]');if(b)showCong(b.dataset.cong);});
 
 function showCong(k){const r=cBy(k);if(!r)return;if(r.c==='C'&&CH.C.rep[r.n]){selectLeg('C',r.n);return;}
-  cur=null;curSD=null;curCPS=null;drawSel();drawLegend();panel.innerHTML=congCard(r);showCVotes(r);hist('#cong-'+k);q.value=r.name;closeSug();}
+  cur=null;curSD=null;curCPS=null;drawSel();drawLegend();panel.innerHTML=congCard(r);hist('#cong-'+k);q.value=r.name;closeSug();}
 function showLegC(){const n=cur.n;const r=CH.C.rep[n].cong;const L=LD.C[n];
-  if(!L){panel.innerHTML=congCard(r);showCVotes(r);return;}
+  if(!L){panel.innerHTML=congCard(r);return;}
   const cnt={U:0,E:0,S:0};L.main.forEach(o=>cnt[o.sd.t]++);
   const mid=`<div class="tiles">
-    <div class="tile"><b>${L.main.length}</b>school districts (${cnt.U} unit, ${cnt.E} elem., ${cnt.S} high school)</div>
+    <div class="tile tl" role="button" tabindex="0" aria-expanded="false" data-tl="all"><b>${L.main.length}</b>school districts (${cnt.U} unit, ${cnt.E} elem., ${cnt.S} high school)<span class="tlh">Show which ▾</span></div>
     <div class="tile"><b style="color:${L.adq<0.7?'var(--r)':'inherit'}">${L.adq!=null?(L.adq*100).toFixed(1)+'%':'—'}</b>average adequacy of residents' schools</div>
-    <div class="tile"><b>${L.b90} of ${L.nE}</b>districts below 90% of adequacy · ${pctf(L.low)} of residents</div>
-    <div class="tile"><b style="color:var(--r)">${money(L.gap)}</b>combined adequacy gap of the school districts serving this district</div></div>
+    <div class="tile tl" role="button" tabindex="0" aria-expanded="false" data-tl="low"><b>${L.b90} of ${L.nE}</b>districts below 90% of adequacy · ${pctf(L.low)} of residents<span class="tlh">Show which ▾</span></div>
+    <div class="tile"><b style="color:var(--r)">${money(L.gap)}</b>combined adequacy gap of the school districts serving this district</div></div><div id="tlist"></div>
   <p class="meta" style="margin:4px 0 0">${fmt(L.pop)} residents (2020 Census)</p>
-  <h3>School districts in this district <small>${tfilter?TYPE[tfilter].toLowerCase()+' only':'all types'}</small></h3>
-  <div class="tools"><select id="sortk" aria-label="Sort school districts"><option value="in">Most residents here first</option><option value="adq">Lowest adequacy first</option><option value="gap">Largest adequacy gap first</option><option value="name">A–Z</option></select>
-  <button class="cp" id="copytab">Copy table</button><button class="cp" id="csv">Download CSV</button></div>
-  <div id="sdwrap">${sdListHTML()}</div>${cpsSection('C',n)}`;
-  panel.innerHTML=congCard(r,'',mid);$('sortk').value=sortKey;showCVotes(r);}
+  ${cpsSection('C',n)}`;
+  panel.innerHTML=congCard(r,'',mid);}
 
 /* ---------- load ---------- */
 const files=['house_geo.json','senate_geo.json','house_reps.json','senate_reps.json','schools.json','layers.json','ebf.json','meta.json'].map(f=>'data/'+f+'?v='+Math.floor(Date.now()/36e5));
@@ -1091,6 +1091,7 @@ panel.addEventListener('click',e=>{
   const cp=e.target.closest('.cp');if(cp&&cp.dataset.copy){copyText(cp,cp.dataset.copy);return;}
   if(e.target.id==='cpscopy'){copyText(e.target,cpsIn(cur.c,cur.n).map(s=>[s[1],s[2],s[3],s[6]].join('\t')).join('\n'));return;}
   const ck=e.target.closest('[data-cps]');if(ck){showCPS(ck.dataset.cps);panel.scrollTop=0;return;}
+  const tl=e.target.closest('.tile.tl');if(tl){tlToggle(tl);return;}
   const s=e.target.closest('[data-sd]');if(s){showSD(s.dataset.sd,!cur);panel.scrollTop=0;return;}
   const l=e.target.closest('[data-c][data-n]');if(l&&l.tagName==='BUTTON'){selectLeg(l.dataset.c,+l.dataset.n);}});
 
