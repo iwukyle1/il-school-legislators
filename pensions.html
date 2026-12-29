@@ -136,6 +136,32 @@ h3.sh{font-size:18px;margin:22px 0 4px}
   <div class="bad"><b>Worse pension</b>Full pension 7 years later, smaller paychecks counted, and raises that don't keep up with inflation. It makes it harder for schools to hire and keep staff.</div>
 </div>
 
+<h2>Support staff in Tier 2</h2>
+<div class="card" id="imrftiers">
+  <h3 style="margin:0 0 6px;font-size:18px">How many school support staff are already in Tier 2?</h3>
+  <p class="big" style="margin:4px 0 8px">Of the <b>104,488</b> support staff working in Illinois school districts who are in IMRF, <b>77,783 (74%)</b> are in Tier 2. Only <b>26,705 (26%)</b> are still in Tier 1.</p>
+  <div aria-hidden="true" style="display:flex;height:22px;border-radius:6px;overflow:hidden;gap:2px;margin:0 0 4px"><div style="width:25.6%;background:var(--t1,#2f6fb3)"></div><div style="width:74.4%;background:var(--r,#c0392b)"></div></div>
+  <p class="note" style="margin:0 0 12px"><span style="color:var(--t1,#2f6fb3)">■</span> Tier 1 &nbsp; <span style="color:var(--r,#c0392b)">■</span> Tier 2 &nbsp;·&nbsp; Paraprofessionals, secretaries, custodians, food service workers, bus drivers and other support staff outside Chicago.</p>
+  <label for="imq" style="font-weight:700;display:block;margin-bottom:4px">Look up a school district</label>
+  <input id="imq" list="imql" placeholder="Start typing a district name" autocomplete="off" style="width:100%;max-width:460px;padding:8px 10px;border:1px solid var(--line,#ccc);border-radius:8px;font:inherit">
+  <datalist id="imql"></datalist>
+  <p id="imout" aria-live="polite" style="margin:10px 0 0"></p>
+  <p class="note" style="margin:10px 0 0">Source: Illinois Municipal Retirement Fund, response to Freedom of Information Act request FOIA2026-192 (December 2026), counts of active Regular Plan members at 851 school district employers. Chicago Public Schools staff are in a separate pension fund. A few districts whose IMRF employer names could not be matched with certainty are not in the lookup.</p>
+</div>
+<script>
+(function(){const $i=id=>document.getElementById(id);const tc=s=>String(s).toLowerCase().replace(/\b([a-z])/g,m=>m.toUpperCase()).replace(/\bComm\b/g,'Community').replace(/\bSch\b/g,'School').replace(/\bDist\b/g,'District').replace(/\bCusd\b/g,'CUSD').replace(/\bSd\b/g,'SD').replace(/\bC U\b/g,'CU').replace(/\bC C\b/g,'CC');
+Promise.all([fetch('data/imrf_tiers.json').then(r=>r.json()),fetch('data/ebf.json').then(r=>r.json())]).then(([I,E])=>{const by={};const opts=[];
+  for(const [id,v] of Object.entries(I.d)){const e=E.d[id];if(!e)continue;const nm=tc(e[1])+' ('+e[2]+' County)';by[nm.toLowerCase()]=[id,nm,v];opts.push(nm);}
+  opts.sort();$i('imql').innerHTML=opts.map(n=>'<option value="'+n.replace(/"/g,'&quot;')+'">').join('');
+  const show=x=>{if(!x){$i('imout').textContent='';return;}const [id,nm,[a,b]]=x,t=a+b;if(!t){$i('imout').textContent=nm+': IMRF reported no active members.';return;}
+    const p=Math.round(b/t*100);$i('imout').innerHTML='<b>'+nm+'</b>: '+b.toLocaleString()+' of '+t.toLocaleString()+' active IMRF support staff (<b>'+p+'%</b>) are in Tier 2, and '+a.toLocaleString()+' ('+(100-p)+'%) are in Tier 1.';};
+  $i('imq').addEventListener('input',e=>{const x=by[e.target.value.trim().toLowerCase()];if(x)show(x);else if(!e.target.value)show(null);});
+  const q=new URLSearchParams(location.search);let sd=(q.get('sd')||'').replace(/[^0-9A-Za-z]/g,'');if(sd&&!I.d[sd]&&E.p&&E.p[sd])sd=E.p[sd];
+  if(sd&&I.d[sd]){const x=Object.values(by).find(v=>v[0]===sd);if(x){$i('imq').value=x[1];show(x);}}
+}).catch(()=>{});})();
+</script>
+
+
 <h2>What changes in Tier 2</h2>
 <div class="card">
   <div class="seg" role="group" aria-label="Pension system"><button data-s="trs" aria-pressed="true">Teachers (TRS)</button><button data-s="imrf" aria-pressed="false">Support staff (IMRF)</button></div>
@@ -324,6 +350,7 @@ h3.sh{font-size:18px;margin:22px 0 4px}
 
 <h2>Sources</h2>
 <ul class="src">
+  <li>Support staff in Tier 1 and Tier 2 by school district: Illinois Municipal Retirement Fund, response to FOIA2026-192 (December 2026).</li>
   <li>Tier 1 and Tier 2 rules for TRS and IMRF: Illinois Education Association, <a href="https://ieanea.org/wp-content/uploads/2026/08/Tier-1-2-Fact-Sheet.pdf" target="_blank" rel="noopener">Tier 1 and 2 fact sheet</a> (August 2025); Chicago Teachers' Pension Fund, <a href="https://www.ctpf.org/tier-1-vs-tier-2-pensions" target="_blank" rel="noopener">Tier 1 vs. Tier 2</a> (same Tier 2 rules; survivor benefits).</li>
   <li>2026 Tier 2 pay cap of $129,192.26: <a href="https://www.imrf.org/en/members/tier-2-regular-plan/your-contributions" target="_blank" rel="noopener">IMRF</a> and <a href="https://cgfa.ilga.gov/Upload/104HB4673.pdf" target="_blank" rel="noopener">CGFA pension impact note on HB 4673</a>, which also describes the proposed changes and costs.</li>
   <li>Tier 2 normal cost of 7.8% of pay (FY 2026): Commission on Government Forecasting and Accountability, <a href="https://cgfa.ilga.gov/Upload/FY%202024%20Financial%20Condition%20of%20the%20State%20Retirement%20Systems.pdf" target="_blank" rel="noopener">Financial Condition of the State Retirement Systems, FY 2024</a>, Table 9.</li>
