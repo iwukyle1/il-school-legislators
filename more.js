@@ -66,7 +66,32 @@ function mtBox(list,where){const T=M.mt;if(!T||!T.c)return '';const w={};let t=0
   return `<div class="moreb"><b>Voters back taxing millionaires to ease property taxes</b><p>${st}</p>${loc}<p>A fair tax on the highest incomes is a way to fund schools without putting more of the load on middle-class and working families.</p><p class="src"><a href="${esc(T.src)}" target="_blank" rel="noopener">${esc(T.srcname)}</a></p></div>`;}
 function millionaire(id){const x=ebfOf(id);if(!x)return '';return mtBox([[x.e[2],1]],'this district');}
 window.moreMTLeg=(c,n)=>{const {LD}=X();const L=LD&&LD[c]&&LD[c][n];if(!L)return '';return mtBox(L.sds.filter(o=>o.x&&o.sd.t!=='S').map(o=>[o.x.e[2],o.p]),'this '+(c==='H'?'House':c==='S'?'Senate':'congressional')+' district');};
-window.moreSD=id=>{if(!M.ok)return '';const out=[];for(const f of [progress,vacancies,employer,referenda,millionaire]){try{out.push(f(id));}catch(e){console.error('more.js',f.name,e);}}return out.join('');};
+/* ---------- affordability: who pays for schools (Illinois Report Card) ---------- */
+const tyOf=e=>{const c=String(e&&e[0]||'').slice(9,11);return ['16','17','13','15'].includes(c)?'H':['02','03','04','05'].includes(c)?'E':'U';};
+const TYN={U:'unit',E:'elementary',H:'high school'};
+let MED=null;
+function medians(){if(MED)return MED;const R=M.rc,{EBF}=X();if(!R||!R.d||!EBF)return null;const it=idx(R,'taxr'),ie=idx(R,'eav');const A={};const seen=new Set();
+  for(const [id,e] of Object.entries(EBF)){if(seen.has(e[0]))continue;seen.add(e[0]);const k=key(R.d,id);if(!k)continue;const r=R.d[k],t=tyOf(e);const a=A[t]=A[t]||{tx:[],ev:[]};if(r[it]>0)a.tx.push(r[it]);if(r[ie]>0)a.ev.push(r[ie]);}
+  const md=v=>{if(!v.length)return null;v.sort((x,y)=>x-y);const m=v.length>>1;return v.length%2?v[m]:(v[m-1]+v[m])/2;};
+  MED={};for(const t in A)MED[t]={tx:md(A[t].tx),ev:md(A[t].ev)};return MED;}
+const SPLAN='https://www.isbe.net/ebfspendingplan';
+const PTRG_TXT=`The formula's <b>Property Tax Relief Grant</b> lets high-tax districts lower their levies, with the state replacing that money so schools don't lose it. Lawmakers paused it in FY 2026 and restored about $47 million in FY 2027. Growing it would help more districts like these.`;
+const AFF_SRC=y=>`<p class="src"><a href="https://www.illinoisreportcard.com/" target="_blank" rel="noopener">Illinois Report Card ${esc(y||'')}</a> (tax rate per $100 of equalized assessed value; revenue by source) · <a href="https://www.isbe.net/Documents/PTRG-PA-104-0435-PRP-Report.pdf" target="_blank" rel="noopener">ISBE: Property Tax Relief Grant report (2026)</a> · <a href="https://www.nprillinois.org/illinois/2026-06-01/schools-to-get-funding-increase-but-less-than-some-had-urged" target="_blank" rel="noopener">Capitol News Illinois on the FY 2027 budget</a> · <a href="https://www.nprillinois.org/education-desk/2026-07-09/as-illinois-enters-10th-year-under-evidence-based-funding-model-equity-remains-an-elusive-goal" target="_blank" rel="noopener">Capitol News Illinois tax-rate analysis (2026)</a></p>`;
+const SPL=who=>`<p><a href="${SPLAN}" target="_blank" rel="noopener"><b>See how ${who} plans to spend its EBF money</b></a>: every district files a yearly EBF spending plan with ISBE. Open the dashboard on that page and choose the district by name.</p>`;
+function afford(id){const R=M.rc,x=ebfOf(id),k=key(R&&R.d,id);if(!k||!x)return '';const r=R.d[k];const g=n=>{const i=idx(R,n);return i>=0?r[i]:null;};
+  const tx=g('taxr'),ev=g('eav'),lp=g('lptp'),eb=g('ebfp');if(tx==null&&lp==null)return '';const t=tyOf(x.e),Md=(medians()||{})[t]||{};
+  const L=[];if(lp!=null&&eb!=null)L.push(`Local property taxes pay <b>${lp.toFixed(1)}%</b> of this district's revenue; the state's EBF formula pays <b>${eb.toFixed(1)}%</b>.`);
+  const hiTax=tx>0&&Md.tx&&tx>Md.tx,vHi=hiTax&&tx>=1.15*Md.tx,loW=ev>0&&Md.ev&&ev<Md.ev;
+  if(tx>0&&Md.tx)L.push(`School tax rate: <b>$${tx.toFixed(2)}</b> per $100 of assessed value, ${hiTax?`<b>${Math.round(100*(tx/Md.tx-1))}% above</b>`:tx<Md.tx?'below':'equal to'} the median of $${Md.tx.toFixed(2)} for Illinois ${TYN[t]} districts.`);
+  if(hiTax&&loW)L.push(`Homeowners here pay a higher rate on less property wealth: <b>${money(ev)}</b> of assessed value per student, compared with a median of ${money(Md.ev)}. Each dollar the schools raise locally costs residents more than it would in a wealthier district.`);
+  return `<div class="moreb"><b>${lp>eb?'Property taxpayers carry most of the load here':'Who pays for this district\'s schools'}</b>${L.map(l=>`<p>${l}</p>`).join('')}<p>When the state doesn't pay its share, local boards have to lean on property taxes. Statewide, homeowners in the lowest-wealth districts pay school tax rates about double those in the wealthiest. Fully funding EBF could ease that pressure.</p>${vHi?`<p>${PTRG_TXT.replace('districts like these','districts like this one')}</p>`:''}${SPL('this district')}${AFF_SRC(R.y)}</div>`;}
+window.moreAffLeg=(c,n)=>{const {LD,SBY}=X();const L=LD&&LD[c]&&LD[c][n];const R=M.rc;if(!L||!R||!R.d)return '';const Md=medians()||{};
+  let wl=0,lp=0,eb=0,cnt=0,hi=0;const il=idx(R,'lptp'),ie=idx(R,'ebfp'),it=idx(R,'taxr');
+  let vh=0;for(const o of L.sds){const x=o.x;if(!x)continue;const k=key(R.d,o.sd.id);if(!k)continue;const r=R.d[k];cnt++;const m=(Md[tyOf(x.e)]||{}).tx;if(r[it]>0&&m&&r[it]>m){hi++;if(r[it]>=1.15*m)vh++;}
+    if(o.sd.t!=='S'&&r[il]!=null&&r[ie]!=null&&o.p>0){wl+=o.p;lp+=r[il]*o.p;eb+=r[ie]*o.p;}}
+  if(!cnt)return '';const who=c==='H'?'House':c==='S'?'Senate':'congressional';
+  return `<div class="moreb"><b>Who pays for schools in this ${who} district</b>${wl?`<p>For the average resident here, local property taxes pay <b>${(lp/wl).toFixed(1)}%</b> of their school district's revenue and the state's EBF formula pays <b>${(eb/wl).toFixed(1)}%</b>.</p>`:''}${hi?`<p><b>${hi} of ${cnt}</b> school districts here have tax rates above the median for their type (unit, elementary or high school).</p>`:''}<p>When the state doesn't pay its share, local boards have to lean on property taxes. Statewide, homeowners in the lowest-wealth districts pay school tax rates about double those in the wealthiest. Fully funding EBF could ease that pressure.</p>${vh?`<p>${PTRG_TXT}</p>`:''}${SPL('each district')}${AFF_SRC(R.y)}</div>`;};
+window.moreSD=id=>{if(!M.ok)return '';const out=[];for(const f of [afford,progress,vacancies,employer,referenda,millionaire]){try{out.push(f(id));}catch(e){console.error('more.js',f.name,e);}}return out.join('');};
 
 /* ---------- one legislative district ---------- */
 function legAgg(c,n){const {LD,SBY}=X();const L=LD&&LD[c]&&LD[c][n];if(!L)return null;const A={short:0,li:0,un:0,sp:0,tch:0,pay:0,news:0,lowStu:0};
@@ -84,8 +109,8 @@ window.moreLeg=(c,n)=>{if(!M.ok)return '';let A;try{A=legAgg(c,n);}catch(e){retu
   if(A.un>=1)t.push(`<div class="tile"><b>≈${N(A.un)}</b>unfilled teaching positions${A.sp>=1?`, ${N(A.sp)} in special education`:''}</div>`);
   if(A.tch>=1)t.push(`<div class="tile"><b>≈${N(A.tch)}</b>teachers employed${A.pay?` · ${money(A.pay)} a year in teacher pay, much of it spent locally`:''}</div>`);
   if(A.news>0)t.push(`<div class="tile"><b>${money(A.news)}</b>new state money since FY 2018 (years ISBE still posts) — progress worth continuing</div>`);
-  if(!t.length)return moreMTLeg(c,n);
-  return `<h3 style="margin-top:14px">Students and educators in this district</h3><div class="tiles">${t.join('')}</div><p class="meta" style="margin:4px 0 0">Each school district counts in proportion to how many of its residents live in this ${c==='H'?'House':'Senate'} district. Illinois Report Card; ISBE unfilled positions (${esc(M.un&&M.un.sy||'')}); ISBE Evidence-Based Funding.</p>${moreMTLeg(c,n)}`;};
+  if(!t.length)return moreAffLeg(c,n)+moreMTLeg(c,n);
+  return `<h3 style="margin-top:14px">Students and educators in this district</h3><div class="tiles">${t.join('')}</div><p class="meta" style="margin:4px 0 0">Each school district counts in proportion to how many of its residents live in this ${c==='H'?'House':'Senate'} district. Illinois Report Card; ISBE unfilled positions (${esc(M.un&&M.un.sy||'')}); ISBE Evidence-Based Funding.</p>${moreAffLeg(c,n)}${moreMTLeg(c,n)}`;};
 window.moreLegPrint=(c,n)=>{if(!M.ok)return '';let A;try{A=legAgg(c,n);}catch(e){return '';}if(!A)return '';const d=[];
   if(A.short>=1)d.push(`<div><b>≈${N(A.short)}</b>educators short of recommended levels</div>`);
   if(A.li>=1)d.push(`<div><b>≈${N(A.li)}</b>students from low-income families</div>`);
