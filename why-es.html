@@ -160,9 +160,9 @@ h3.sh{font-size:18px;margin:22px 0 4px}
 <h2 id="wstuh">En nuestros distritos de WSTU</h2>
 <div class="card" id="kw"><p class="note" style="margin:0">Cargando…</p></div>
 
-<h2>Historias de nuestras escuelas</h2>
-<div id="stories"><p class="note">Aquí aparecerán historias de maestros, personal de apoyo y familias.</p></div>
-<div id="storyform"></div>
+<h2 id="cuts">Recortes y déficits en las escuelas de Illinois</h2>
+<p>Lo que pasa cuando el estado no paga su parte: noticias recientes (en inglés) sobre distritos escolares que recortan personal y programas, cierran escuelas o enfrentan déficits.</p>
+<ul class="newsl" id="cutsl"><li><small>Cargando…</small></li></ul>
 
 <h2>En las noticias</h2>
 <ul class="newsl" id="news"><li><small>Cargando…</small></li></ul>
@@ -218,10 +218,14 @@ Promise.all(['ebf.json','tax.json','staff.json','mcat.json','schools.json','news
   // WSTU
   if(E){let gap=0,bus=0,cs=0,n=0;const short=[];for(const id of WSTU){const e=E.d[id];if(e){n++;if(e[7]>0)gap+=e[7];if(e[6]<0.9)short.push(SB[id]?SB[id][1]:id);}const m=MC&&MC.d[id];if(m)bus+=m[4]+m[6]-m[5]-m[7];const s=ST&&ST.d[id];if(s&&s[12]>0&&s[8]!=null)cs+=Math.max(0,s[12]/250-(s[8]||0));}
     $('kw').innerHTML=`<p style="margin:0 0 6px">West Suburban Teachers Union, Local 571 representa a educadores y personal de apoyo en ${WSTU.length} distritos escolares. En total:</p><ul class="pts"><li>Les faltan <b>${M(gap)}</b> para tener todos los fondos del estado. ${short.length} distritos están por debajo del 90%: ${short.map(esc).join(', ')}.</li><li><b>${U(bus)}</b> en costos de transporte que el estado no pagó en el año fiscal 2026.</li><li>Faltan cerca de <b>${N(cs)} consejeros</b> para llegar a 1 por cada 250 estudiantes.</li></ul><p class="note" style="margin:6px 0 0"><a href="index.html#wstu">Vea los distritos de WSTU en el mapa →</a></p>`;}
-  // stories
-  const st=(SR&&SR.stories||[]).filter(s=>s.text);if(st.length)$('stories').innerHTML=st.slice(0,8).map(s=>`<blockquote class="st">“${esc(s.text)}”<cite>${esc(s.who||'')}${s.sd&&SB[s.sd]?' · '+esc(SB[s.sd][1]):''}${s.date?' · '+esc(s.date):''}</cite></blockquote>`).join('');
+  // cuts and shortfalls (news about district cuts, layoffs, deficits, closings)
+  const CUT=/\b(cuts?|layoffs?|lays? off|laid off|reductions? in force|RIF|shortfalls?|deficits?|budget (gap|hole|crisis)|clos(e|es|ing) (two |\d+ )?schools?|school closings?|consolidations?|eliminat\w+|underfunded|furloughs?|pink slips?)\b/i,SCH=/school|district|\bCPS\b|\bD\d+|board|teachers?|staff/i,
+    NOT=/editorial|opinion|milwaukee|indiana|\bNWI\b|error|mismanag|scandal|censor/i,BADSRC=/illinois policy|center square|wirepoints|masslive|fight back/i;
+  const isCut=n=>CUT.test(n.t)&&SCH.test(n.t)&&!NOT.test(n.t)&&!BADSRC.test(n.s||'');
+  const row=n=>`<li><a href="${esc(n.u)}" target="_blank" rel="noopener">${esc(n.t)}</a><small>${esc(n.s||'')}${n.d?' · '+esc(n.d):''}${(n.sd||[]).length?' · '+n.sd.slice(0,3).map(i=>SB[i]?`<a href="index.html#sd-${i}">${esc(SB[i][1])}</a>`:'').join(', '):''}</small></li>`;
+  const ck=n=>(n.sd||[])[0]||(/\bCPS\b|Chicago Public/i.test(n.t)?'cps':/District 186|Springfield/i.test(n.t)?'d186':n.u),seen={};const cu=(NW&&NW.items||[]).filter(isCut).filter(n=>{const k=ck(n);seen[k]=(seen[k]||0)+1;return seen[k]<=2;}).slice(0,10);$('cutsl').innerHTML=cu.length?cu.map(row).join(''):'<li><small>Las noticias aparecerán aquí después de la próxima actualización nocturna.</small></li>';
   // news
-  const it=(NW&&NW.items||[]).slice(0,12);$('news').innerHTML=it.length?it.map(n=>`<li><a href="${esc(n.u)}" target="_blank" rel="noopener">${esc(n.t)}</a><small>${esc(n.s||'')}${n.d?' · '+esc(n.d):''}${(n.sd||[]).length?' · '+n.sd.slice(0,3).map(i=>SB[i]?`<a href="index.html#sd-${i}">${esc(SB[i][1])}</a>`:'').join(', '):''}</small></li>`).join(''):'<li><small>Las noticias aparecerán aquí después de la próxima actualización nocturna.</small></li>';
+  const it=(NW&&NW.items||[]).filter(n=>!isCut(n)).slice(0,12);$('news').innerHTML=it.length?it.map(n=>`<li><a href="${esc(n.u)}" target="_blank" rel="noopener">${esc(n.t)}</a><small>${esc(n.s||'')}${n.d?' · '+esc(n.d):''}${(n.sd||[]).length?' · '+n.sd.slice(0,3).map(i=>SB[i]?`<a href="index.html#sd-${i}">${esc(SB[i][1])}</a>`:'').join(', '):''}</small></li>`).join(''):'<li><small>Las noticias aparecerán aquí después de la próxima actualización nocturna.</small></li>';
   $('newsn').textContent='Se reúnen solas cada noche de búsquedas de noticias sobre los fondos, presupuestos y personal de las escuelas de Illinois (en inglés). Las noticias que mencionan un distrito también aparecen en la página de ese distrito.';
 });
 })();
