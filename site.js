@@ -60,6 +60,10 @@ document.querySelectorAll('[data-contact]').forEach(a=>{if(!FORM_KEY){a.remove()
 function send(subject,message,form,L){const b=form.querySelector('button');b.disabled=true;
   fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:FORM_KEY,subject,from_name:'Fund Illinois Schools site',message})})
   .then(r=>r.json()).then(j=>{if(!j.success)throw 0;form.innerHTML=`<p class="ok">${L.thx}</p>`;}).catch(()=>{b.disabled=false;form.insertAdjacentHTML('beforeend',`<p class="note">${L.err}</p>`);});}
+// fit the 8-item menu on one line on laptop screens
+try{const st=document.createElement('style');st.textContent='@media(min-width:901px) and (max-width:1440px){.topnav .links a{padding:0 9px;font-size:14px}.topnav .tn{gap:8px}}';document.head.appendChild(st);}catch(e){}
+// back link: return to the legislator page when that is where the reader came from
+try{const b=document.querySelector('a.back');if(b&&new URLSearchParams(location.search).get('for')!=='district'&&/\/legislators\.html/.test(document.referrer)){b.href='legislators.html';b.textContent='← Back to For legislators';}}catch(e){}
 // visitor counter
 if(GOATCOUNTER){const s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';s.dataset.goatcounter='https://'+GOATCOUNTER+'.goatcounter.com/count';document.head.appendChild(s);}
 })();
