@@ -9,8 +9,8 @@ const J=f=>fetch(CF+f+'?v='+Math.floor(Date.now()/36e5)).then(r=>r.ok?r.json():n
 const M={};let P=null;
 const X=()=>window.MX?window.MX():{};   // the page's own data and helpers (exposed by index.html / legislators.html)
 const money=n=>X().money(n),esc=s=>X().esc(s),ebfOf=id=>X().ebfOf?X().ebfOf(id):null,stOf=id=>X().stOf?X().stOf(id):null;
-window.moreLoad=()=>P||(P=Promise.all(['ebf_hist.json','rc_history.json','unfilled.json','reportcard.json','referenda.json'].map(J).concat(['referenda_recent.json','millionaire_2024.json','ebf_pop.json','imrf_tiers.json','fp_history.json'].map(f=>fetch('data/'+f+'?v='+Math.floor(Date.now()/36e5)).then(r=>r.ok?r.json():null).catch(()=>null))))
-  .then(([eh,rh,un,rc,rf,rr,mt,ep,im,fp])=>{Object.assign(M,{eh,rh,un,rc,rf,rr,mt,ep,im,fp,ok:true});return M;}));
+window.moreLoad=()=>P||(P=Promise.all(['ebf_hist.json','rc_history.json','unfilled.json','reportcard.json','referenda.json'].map(J).concat(['referenda_recent.json','millionaire_2024.json','ebf_pop.json','imrf_tiers.json','fp_history.json','trs_tiers.json'].map(f=>fetch('data/'+f+'?v='+Math.floor(Date.now()/36e5)).then(r=>r.ok?r.json():null).catch(()=>null))))
+  .then(([eh,rh,un,rc,rf,rr,mt,ep,im,fp,tr])=>{Object.assign(M,{eh,rh,un,rc,rf,rr,mt,ep,im,fp,tr,ok:true});return M;}));
 const css=document.createElement('style');
 css.textContent=`.moreb{margin:14px 0 4px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
 .moreb>b{display:block;font-size:16px;margin-bottom:4px}.moreb p{margin:6px 0 0;line-height:1.45}.moreb .src{font-size:12px;color:var(--mute)}
@@ -140,11 +140,15 @@ function sdTiles(id){const {SBY}=X();const s=stOf(id);let sh=0;
   return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 4px">${t.join('')}</div>${sh>=1?`<p class="kg"><b>Why these two numbers are different:</b> "Unfilled positions" are jobs the district budgeted for and posted but couldn't fill. "Short of recommended levels" counts the teachers, counselors, nurses, psychologists and social workers it would need to meet the typical Illinois class load and national staffing guidelines but can't afford with current funding. A district can fill every job it can pay for and still be far short of what students need. Closing that gap takes funding, not just hiring.</p>`:''}`;}
 /* ---------- IMRF Tier 1 vs Tier 2 support staff (IMRF FOIA2026-192) ---------- */
 let IM0=null;
-function imrfTier(id){const I=M.im,x=ebfOf(id),{EBF}=X();if(!I||!I.d||!x||!EBF)return '';
+function imrfTier(id){const I=M.im,R=M.tr,x=ebfOf(id),{EBF}=X();if(!x||!EBF)return '';
   if(!IM0){IM0={};for(const [k,e] of Object.entries(EBF))if(!IM0[e[0]])IM0[e[0]]=k;}
-  const k=IM0[x.e[0]],v=k&&I.d[k];if(!v)return '';const [a,b]=v,t=a+b;if(t<1)return '';
-  const p=Math.round(b/t*100),sp=Math.round(I.tot[1]/(I.tot[0]+I.tot[1])*100);
-  return `<div class="moreb"><b>Support staff pensions: ${p}% are in Tier 2</b><p><b>${b.toLocaleString()} of ${t.toLocaleString()}</b> active support staff in this district's IMRF pension plan are in Tier 2, and ${a.toLocaleString()} are in Tier 1. Statewide, ${sp}% of school support staff in IMRF are in Tier 2.</p><p>Support staff hired since 2011 are in Tier 2. They must wait until 67 for a full pension, and their yearly increases grow by only half of inflation. <a href="pensions.html?s=imrf&for=district&sd=${encodeURIComponent(k)}#imrftiers">Compare Tier 1 and Tier 2 →</a></p><p class="src">Source: Illinois Municipal Retirement Fund, response to FOIA2026-192 (December 2026), active Regular Plan members.</p></div>`;}
+  const k=IM0[x.e[0]],vi=k&&I&&I.d&&I.d[k],vt=k&&R&&R.d&&R.d[k];
+  const ok=v=>v&&(v[0]+v[1])>0,pc=v=>Math.round(v[1]/(v[0]+v[1])*100),f=n=>n.toLocaleString();if(!ok(vi)&&!ok(vt))return '';
+  const head=[ok(vt)?`${pc(vt)}% of teachers`:'',ok(vi)?`${pc(vi)}% of support staff`:''].filter(Boolean).join(' and ');
+  let t='';
+  if(ok(vt))t+=`<p><b>Teachers and other licensed staff (TRS):</b> ${f(vt[1])} of ${f(vt[0]+vt[1])} active members (<b>${pc(vt)}%</b>) are in Tier 2, and ${f(vt[0])} are in Tier 1. Statewide: ${pc(R.st)}%.</p>`;
+  if(ok(vi))t+=`<p><b>Support staff (IMRF):</b> ${f(vi[1])} of ${f(vi[0]+vi[1])} active members (<b>${pc(vi)}%</b>) are in Tier 2, and ${f(vi[0])} are in Tier 1. Statewide: ${pc(I.tot)}%.</p>`;
+  return `<div class="moreb"><b>Pensions: ${head} are in Tier 2</b>${t}<p>Anyone who joined TRS or IMRF since 2011 is in Tier 2. They must wait until 67 for a full pension, and their yearly increases grow by only half of inflation. <a href="pensions.html?s=imrf&for=district&sd=${encodeURIComponent(k)}#trstiers">Compare Tier 1 and Tier 2 →</a></p><p class="src">Sources: Teachers’ Retirement System, response to FOIA request W002721-122226 (active members as of Dec. 1, 2026); Illinois Municipal Retirement Fund, response to FOIA2026-192 (December 2026).</p></div>`;}
 /* ---------- ISBE Financial Profile history (FY2014-2025) ---------- */
 const FPD=v=>v>=3.54?['Financial Recognition','#2f6fb3']:v>=3.08?['Financial Review','#6a8fbf']:v>=2.62?['Financial Early Warning','#d08a2e']:['Financial Watch','#b0412e'];
 function fpHist(id){const F=M.fp,x=ebfOf(id),{EBF}=X();if(!F||!F.d||!x||!EBF)return '';
