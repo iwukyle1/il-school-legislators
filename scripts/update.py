@@ -234,6 +234,16 @@ def parse_member_list(html):
         if not dist: continue
         out[int(dist.group(1))] = {"id": a["href"].rstrip("/").split("/")[-1], "name": a.get_text(" ", strip=True),
                                     "party": party.group(1) if party else "", "url": ILGA + a["href"]}
+    # Dec 2026 layout: a table, one <tr class="member-card-container"> per member: name link | district | party
+    for tr in soup.select("tr.member-card-container"):
+        a = tr.find("a", href=re.compile(r"/Members/Details/\d+"))
+        tds = tr.find_all("td")
+        if not a or len(tds) < 2: continue
+        dist = re.search(r"\d+", tds[1].get_text(" ", strip=True))
+        if not dist: continue
+        party = re.search(r"\b(D|R|I)\b", tds[2].get_text(" ", strip=True)) if len(tds) > 2 else None
+        out[int(dist.group(0))] = {"id": a["href"].rstrip("/").split("/")[-1], "name": a.get_text(" ", strip=True),
+                                   "party": party.group(1) if party else "", "url": ILGA + a["href"]}
     return (int(ga.group(1)) if ga else None), out
 
 PHONE = re.compile(r"\(\d{3}\)\s*\d{3}-\d{4}")
