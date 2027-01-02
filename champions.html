@@ -112,6 +112,7 @@ h3.sh{font-size:18px;margin:22px 0 4px}
 .sitefoot .slogan{font-weight:800;color:light-dark(#6a3fb5,#c8a6ff);font-size:16px}
 @media print{.topnav,.sitefoot{display:none!important}}
 .slogan-k{margin:0 0 6px;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:light-dark(#6a3fb5,#c8a6ff)}
+.bll{display:block;margin:0 0 6px}
 </style>
 <script>
 (function(){const q=new URLSearchParams(location.search);if(q.get('for')!=='district')return;
@@ -126,7 +127,7 @@ h3.sh{font-size:18px;margin:22px 0 4px}
 </script>
 </head>
 <body>
-<nav class="topnav" aria-label="Site"><div class="tn"><a class="brand" href="index.html"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#6a3fb5"/><path d="M9 22V11l7-3 7 3v11" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 22v-5h4v5" fill="none" stroke="#fff" stroke-width="2"/></svg><span>Fund Illinois Schools</span></a><div class="links"><a href="index.html">Your schools</a><a href="legislators.html">For legislators</a><a href="psrp.html">Support staff</a><a href="pensions.html">Pensions</a><a href="mcats.html" title="Mandated categoricals: busing and special education money the state owes school districts">Busing &amp; Special Ed</a><a href="why.html">Why fund schools</a><a href="champions.html" aria-current="page">Champions</a><a href="support-staff-congress.html" title="How Congress can help school support staff">Congress</a></div></div></nav>
+<nav class="topnav" aria-label="Site"><div class="tn"><a class="brand" href="index.html"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#6a3fb5"/><path d="M9 22V11l7-3 7 3v11" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 22v-5h4v5" fill="none" stroke="#fff" stroke-width="2"/></svg><span>Fund Illinois Schools</span></a><div class="links"><a href="index.html">Your schools</a><a href="legislators.html">For legislators</a><a href="psrp.html">Support staff</a><a href="pensions.html">Pensions</a><a href="mcats.html" title="Mandated categoricals: busing and special education money the state owes school districts">Busing &amp; Special Ed</a><a href="why.html">Why support Public Schools</a><a href="champions.html" aria-current="page">Champions</a><a href="support-staff-congress.html" title="How Congress can help school support staff">Congress</a></div></div></nav>
 <main class="wrap">
 <p class="slogan-k">Let's Fully Fund Our Public Schools</p>
 <h1>Fully funding public schools champions</h1>
@@ -136,7 +137,7 @@ h3.sh{font-size:18px;margin:22px 0 4px}
 <div class="cta" style="margin-top:28px"><p style="margin:0"><b>Don't see your legislators?</b> Ask them to sign on. Find who represents your school district, how to reach them and how they have voted.</p><a class="btn" href="index.html">Look up your school district →</a> <a class="btn" href="legislators.html" style="background:var(--bg);color:var(--ink);border:1px solid var(--line)">Find your legislators →</a></div>
 <p class="note">Sponsors are checked every night on ilga.gov and congress.gov. When the bills are filed again in a new General Assembly or Congress, this page follows the new bills.</p>
 </main>
-<footer class="sitefoot"><div class="sf"><p class="slogan">Let's Fully Fund Our Public Schools</p><p class="fl"><a href="index.html">School districts</a> <a href="legislators.html">Legislators</a> <a href="psrp.html">Support staff</a> <a href="pensions.html">Pensions</a> <a href="mcats.html">Busing &amp; Special Ed</a> <a href="why.html">Why fund schools</a> <a href="support-staff-congress.html">Congress</a></p><p>Created and maintained by <b>Kyle Stern</b>, President of West Suburban Teachers Union, Local 571. Thanks to <b>Troy Swanson</b> and <b>Nick Christen</b> for their help with ideas for this site, and to <b>Elaine Bernal</b> for giving me a problem to solve.</p></div></footer>
+<footer class="sitefoot"><div class="sf"><p class="slogan">Let's Fully Fund Our Public Schools</p><p class="fl"><a href="index.html">School districts</a> <a href="legislators.html">Legislators</a> <a href="psrp.html">Support staff</a> <a href="pensions.html">Pensions</a> <a href="mcats.html">Busing &amp; Special Ed</a> <a href="why.html">Why support Public Schools</a> <a href="support-staff-congress.html">Congress</a></p><p>Created and maintained by <b>Kyle Stern</b>, President of West Suburban Teachers Union, Local 571. Thanks to <b>Troy Swanson</b> and <b>Nick Christen</b> for their help with ideas for this site, and to <b>Elaine Bernal</b> for giving me a problem to solve.</p></div></footer>
 <script>
 (function(){
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -152,7 +153,7 @@ Promise.all(['watch','fed_watch','watch_status','fed_status','house_reps','senat
   const by={};for(const d of [WS,FS])for(const b of (d&&d.b)||[])by[b.k]=b;
   const st=Object.entries((W&&W.full_funding)||{}),us=Object.entries((FW&&FW.full_funding)||{});
   const blink=(k,what)=>by[k]?`<a href="${esc(by[k].url)}" target="_blank" rel="noopener">${lab(k)}</a> (${esc(what)})`:`${lab(k)} (${esc(what)})`;
-  document.getElementById('bl').innerHTML='State bills: '+(st.map(([k,w])=>blink(k,w)).join('; ')||'none listed')+'. Federal bills: '+(us.map(([k,w])=>blink(k,w)).join('; ')||'none listed')+'.';
+  document.getElementById('bl').innerHTML='<span class="bll"><b>Illinois bills:</b> '+(st.map(([k,w])=>blink(k,w)).join('; ')||'none listed')+'.</span><span class="bll"><b>Federal bills:</b> '+(us.map(([k,w])=>blink(k,w)).join('; ')||'none listed')+'.</span>';
   const card=(href,name,p,meta,roles)=>`<div class="ch"><a class="nm" href="${href}">${esc(name)}</a><div class="meta"><span class="d${esc(p)}">${P[p]||esc(p||'')}</span> · ${meta}</div><div class="rl">${roles.join('<br>')}</div></div>`;
   const sec=[];
   // state

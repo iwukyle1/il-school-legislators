@@ -61,7 +61,59 @@ function send(subject,message,form,L){const b=form.querySelector('button');b.dis
   fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:FORM_KEY,subject,from_name:'Fund Illinois Schools site',message})})
   .then(r=>r.json()).then(j=>{if(!j.success)throw 0;form.innerHTML=`<p class="ok">${L.thx}</p>`;}).catch(()=>{b.disabled=false;form.insertAdjacentHTML('beforeend',`<p class="note">${L.err}</p>`);});}
 // fit the 8-item menu on one line on laptop screens
-try{const st=document.createElement('style');st.textContent='@media(min-width:901px) and (max-width:1440px){.topnav .links a{padding:0 9px;font-size:14px}.topnav .tn{gap:8px}}';document.head.appendChild(st);}catch(e){}
+try{const st=document.createElement('style');st.textContent='@media(min-width:901px) and (max-width:1700px){.topnav .links a{padding:0 9px;font-size:14px}.topnav .tn{gap:8px;padding-left:max(2vw,16px);padding-right:max(2vw,16px)}}@media(min-width:901px){.topnav.tnwrap .tn{flex-wrap:wrap;row-gap:2px;padding-top:8px;padding-bottom:6px}.topnav.tnwrap .links{margin-left:0;width:100%;flex-wrap:wrap;overflow:visible}}';document.head.appendChild(st);}catch(e){}
+try{const fitNav=()=>{const n=document.querySelector('.topnav'),l=n&&n.querySelector('.links');if(!l)return;n.classList.remove('tnwrap');if(innerWidth>900&&l.scrollWidth>l.clientWidth+1)n.classList.add('tnwrap');};addEventListener('resize',fitNav);if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fitNav);else fitNav();addEventListener('load',fitNav);if(document.fonts)document.fonts.ready.then(fitNav);}catch(e){}
+// site-wide polish: mobile menu, headline color, focus rings, skip link, "On this page" links, back-to-top
+try{
+const P=/(factsheet|congress-sheet)\.html/.test(location.pathname);
+const st2=document.createElement('style');st2.textContent=`
+:root{--brand:light-dark(#6a3fb5,#c8a6ff)}
+html{scroll-behavior:smooth}[id]{scroll-margin-top:84px}
+.brandh1 h1{color:var(--brand);letter-spacing:-.01em}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--brand);outline-offset:2px;border-radius:6px}
+.skip{position:absolute;left:-9999px;top:8px;z-index:100;background:var(--ink,#14171c);color:var(--bg,#fff);padding:10px 14px;border-radius:10px;font-weight:700;text-decoration:none}.skip:focus{left:12px}
+.menubtn{display:none}
+@media(max-width:900px){
+ .topnav{position:sticky!important;top:0}
+ .topnav .tn{flex-wrap:nowrap!important;padding-top:6px!important;padding-bottom:6px!important;min-height:54px}
+ .menubtn{display:inline-flex;align-items:center;gap:6px;margin-left:auto;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line,#ddd);background:var(--card,#f6f6f6);color:var(--ink,#14171c);font:700 15px/1 inherit;font-family:inherit;cursor:pointer}
+ .menubtn svg{width:18px;height:18px}
+ .topnav .links{display:none!important}
+ .topnav.open .tn{flex-wrap:wrap!important}
+ .topnav.open .links{display:grid!important;grid-template-columns:1fr 1fr;gap:6px!important;width:100%!important;margin:6px 0 4px!important;overflow:visible!important}
+ .topnav.open .links a{justify-content:center;text-align:center;white-space:normal;min-height:44px;padding:6px 10px!important}
+}
+.otp{margin:18px 0 22px;padding:14px 16px;border:1px solid var(--line,#ddd);border-radius:14px;background:var(--card,#f6f6f6)}
+.otp b{display:block;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute,#666);margin:0 0 8px}
+.otp ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.otp a{display:inline-flex;align-items:center;min-height:34px;padding:4px 12px;border-radius:999px;background:var(--bg,#fff);border:1px solid var(--line,#ddd);color:var(--ink,#14171c);text-decoration:none;font-size:14px;font-weight:600}
+.otp a:hover{border-color:var(--brand)}
+.totop{position:fixed;right:16px;bottom:16px;z-index:55;min-height:44px;padding:0 16px;border-radius:999px;border:0;background:var(--brand);color:#fff;font:700 14px/1 inherit;font-family:inherit;box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.totop.on{opacity:1;pointer-events:auto}
+.tscroll{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
+@media print{.otp,.totop,.skip,.menubtn{display:none!important}}`;document.head.appendChild(st2);
+if(!P)document.documentElement.classList.add('brandh1');
+const nav=document.querySelector('.topnav'),tn=nav&&nav.querySelector('.tn'),links=nav&&nav.querySelector('.links');
+if(tn&&links){if(!links.id)links.id='sitelinks';const cur=links.querySelector('[aria-current=page]');
+ const b=document.createElement('button');b.type='button';b.className='menubtn';b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls',links.id);
+ b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>'+(ES?'Menú':'Menu')+'</span>';
+ b.onclick=()=>{const o=nav.classList.toggle('open');b.setAttribute('aria-expanded',o);};
+ links.before(b);links.addEventListener('click',e=>{if(e.target.closest('a'))nav.classList.remove('open');});}
+const h1=document.querySelector('h1');
+if(h1&&!P){if(!h1.id)h1.id='content';h1.tabIndex=-1;const sk=document.createElement('a');sk.className='skip';sk.href='#'+h1.id;sk.textContent=ES?'Saltar al contenido':'Skip to content';document.body.prepend(sk);}
+const hs=[...document.querySelectorAll('main h2, .wrap h2, article h2, body > section h2')].filter(h=>!h.closest('.sitefoot,.topnav,#panel,.otp'));
+const H2=hs.length?hs:[...document.querySelectorAll('h2')].filter(h=>!h.closest('.sitefoot,.topnav,#panel'));
+if(!P&&H2.length>=6&&!document.getElementById('panel')){
+ const slug=t=>t.toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,48);
+ const items=H2.map(h=>{if(!h.id)h.id=slug(h.textContent)||('s'+Math.random().toString(36).slice(2,7));return `<li><a href="#${h.id}">${esc(h.textContent.replace(/^\d+\.\s*/,''))}</a></li>`;}).join('');
+ const box=document.createElement('nav');box.className='otp';box.setAttribute('aria-label',ES?'En esta página':'On this page');
+ box.innerHTML=`<b>${ES?'En esta página':'On this page'}</b><ul>${items}</ul>`;H2[0].before(box);}
+const wrapT=()=>document.querySelectorAll('table').forEach(t=>{if(t.parentElement.classList.contains('tscroll')||t.closest('.tscroll'))return;if(t.getBoundingClientRect().right>document.documentElement.clientWidth+.5||t.scrollWidth>t.parentElement.clientWidth+1){const d=document.createElement('div');d.className='tscroll';t.before(d);d.appendChild(t);}});
+if(!P){wrapT();addEventListener('load',wrapT);setTimeout(wrapT,2500);}
+if(!P&&document.documentElement.scrollHeight>3*innerHeight){const t=document.createElement('button');t.type='button';t.className='totop';t.textContent=ES?'↑ Arriba':'↑ Top';
+ t.onclick=()=>{scrollTo({top:0});(document.getElementById('content')||document.body).focus({preventScroll:true});};document.body.appendChild(t);
+ const on=()=>t.classList.toggle('on',scrollY>1200);addEventListener('scroll',on,{passive:true});on();}
+}catch(e){}
 // back link: return to the legislator page when that is where the reader came from
 try{const b=document.querySelector('a.back');if(b&&new URLSearchParams(location.search).get('for')!=='district'&&/\/legislators\.html/.test(document.referrer)){b.href='legislators.html';b.textContent='← Back to For legislators';}}catch(e){}
 // visitor counter
