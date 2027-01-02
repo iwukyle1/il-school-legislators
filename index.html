@@ -62,7 +62,8 @@ h1{font-size:clamp(28px,4vw,42px);line-height:1.05;margin:0 0 6px;font-weight:80
 .sug .addropt{font-weight:700}
 .mapcol{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}
 @media(min-width:1100px){body .grid{grid-template-columns:minmax(0,1fr) minmax(380px,1fr)}}
-@media(min-width:901px){body .mapcol{position:sticky;top:min(70px,calc(100vh - 755px))}}
+@media(min-width:901px){body .leftcol{position:sticky;top:70px}}
+#belowmap .fsec{margin:14px 0 0}
 .mapcol .mapbox{border:0;border-radius:0}
 .mtools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--bg)}
 .mt{display:flex;align-items:center;gap:5px}
@@ -288,6 +289,7 @@ details{margin-top:8px;font-size:14px;color:var(--mute)}summary{cursor:pointer;m
 <div class="stats" id="stats"></div>
 
 <div class="grid" id="grid">
+  <div class="leftcol" id="leftcol">
   <div class="mapcol">
   <div class="mtools" role="toolbar" aria-label="Map options">
     <div class="mt"><span>Map</span><div class="seg" id="csel"><button data-c="H" aria-pressed="true">House</button><button data-c="S" aria-pressed="false">Senate</button><button data-c="C" aria-pressed="false" id="cselC" hidden>U.S. House</button></div></div>
@@ -314,6 +316,8 @@ details{margin-top:8px;font-size:14px;color:var(--mute)}summary{cursor:pointer;m
     <div class="key lgd" id="lgd" style="display:none"></div>
     <div class="key" id="rkey"><span><i style="background:var(--sch)"></i>School district</span><span><i style="background:var(--i)"></i>Interstate</span><span><i style="background:var(--hwc)"></i>U.S./state route</span></div>
   </div>
+  </div>
+  <div id="belowmap"></div>
   </div>
   <aside>
     <div class="card" id="panel" aria-live="polite"><div class="welcome"><p class="empty">Loading the map…</p></div></div>
@@ -995,5 +999,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('.thumb,.who img.
 </script>
 <script src="more.js" defer></script>
 <script src="site.js" defer></script>
+<script>
+(function(){const L=document.getElementById('leftcol');if(!L)return;const fit=()=>{L.style.top=innerWidth>900?Math.min(70,innerHeight-L.offsetHeight-12)+'px':'';};addEventListener('resize',fit);new ResizeObserver(fit).observe(L);fit();})();
+</script>
 </body>
 </html>

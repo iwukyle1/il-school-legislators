@@ -167,7 +167,9 @@ details{margin-top:8px;font-size:14px;color:var(--mute)}summary{cursor:pointer;m
 .sug .addropt{font-weight:700}
 .mapcol{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}
 @media(min-width:1100px){body .grid{grid-template-columns:minmax(0,1fr) minmax(380px,1fr)}}
-@media(min-width:901px){body .mapcol{position:sticky;top:min(70px,calc(100vh - 755px))}}
+@media(min-width:901px){body .leftcol{position:sticky;top:70px}}
+#belowmap .fsec{margin:14px 0 0}
+
 .mapcol .mapbox{border:0;border-radius:0}
 .mtools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--bg)}
 .mt{display:flex;align-items:center;gap:5px}
@@ -216,7 +218,7 @@ details.lay .tog{margin-top:6px}
 .mailall a,.mailall button{font:600 14px "Public Sans",sans-serif;display:inline-flex;align-items:center;min-height:40px;padding:8px 12px;border-radius:8px;border:1px solid var(--ink);color:var(--ink);background:var(--bg);text-decoration:none;cursor:pointer}
 .mailall a{background:var(--ink);color:var(--bg)}
 .tile.tl{cursor:pointer;outline-offset:2px}.tile.tl:hover,.tile.tl[aria-expanded=true]{box-shadow:inset 0 0 0 2px #6a3fb5}.tlh{display:block;margin-top:4px;font-size:12px;font-weight:700;color:light-dark(#6a3fb5,#c8a6ff)}
-#tlist ul{list-style:none;margin:6px 0 4px;padding:0}#tlist li button{width:100%;text-align:left;display:flex;justify-content:space-between;gap:8px;padding:7px 10px;margin:0 0 4px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:inherit;font:inherit;font-size:14px;cursor:pointer}#tlist small{color:var(--mute)}
+#tlist ul,#bmlist ul{list-style:none;margin:6px 0 4px;padding:0}#tlist li button,#bmlist li button{width:100%;text-align:left;display:flex;justify-content:space-between;gap:8px;padding:7px 10px;margin:0 0 4px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:inherit;font:inherit;font-size:14px;cursor:pointer}#tlist small,#bmlist small{color:var(--mute)}
 .vsec{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
 .vsum{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin:6px 0 10px}
 .vsum b{font-size:18px}
@@ -320,6 +322,7 @@ path.dist.adq{fill-opacity:.62}.focus path.dist.adq{fill-opacity:.1}.focus path.
   <p class="meta" id="addrmsg">Addresses are sent only to the U.S. Census Bureau's address lookup to find your districts. This site doesn't save them.</p>
 </form>
 <div class="grid" id="grid">
+  <div class="leftcol" id="leftcol">
   <div class="mapcol">
   <div class="mtools" role="toolbar" aria-label="Map options">
     <div class="mt"><span>Map</span><div class="seg" id="csel"><button data-c="H" aria-pressed="true">House</button><button data-c="S" aria-pressed="false">Senate</button><button data-c="C" aria-pressed="false" id="cselC" hidden>U.S. House</button></div></div>
@@ -344,6 +347,8 @@ path.dist.adq{fill-opacity:.62}.focus path.dist.adq{fill-opacity:.1}.focus path.
     <div class="key lgd" id="lgd" style="display:none"></div>
     <div class="key" id="rkey"><span><i style="background:var(--sel)"></i>Selected legislative district</span><span><i style="background:var(--sch)"></i>High school district</span><span><i style="background:var(--i)"></i>Interstate</span></div>
   </div>
+  </div>
+  <div id="belowmap"></div>
   </div>
   <aside>
     <div class="card" id="panel" aria-live="polite"><p class="empty">Loading…</p></div>
@@ -1134,5 +1139,16 @@ document.addEventListener('click',e=>{const t=e.target.closest('.thumb,.who img.
 </script>
 <script src="more.js" defer></script>
 <script src="site.js" defer></script>
+<script>
+/* List the school districts of the selected legislator under the map */
+(function(){const P=document.getElementById('panel'),B=document.getElementById('belowmap'),L=document.getElementById('leftcol');if(!P||!B||!L)return;
+const fit=()=>{L.style.top=innerWidth>900?Math.min(70,innerHeight-L.offsetHeight-12)+'px':'';};
+let raf=0;const fill=()=>{raf=0;let h='';try{h=typeof tlHTML==='function'?tlHTML('all'):'';}catch(e){}
+  const k=h?h.length+':'+h.slice(0,200):'';if(B.dataset.k===k)return;B.dataset.k=k;
+  B.innerHTML=h?`<section class="fsec" id="bmlist"><h3>School districts in this district</h3>${h}</section>`:'';fit();};
+new MutationObserver(()=>{if(!raf)raf=requestAnimationFrame(fill);}).observe(P,{childList:true,subtree:true});
+B.addEventListener('click',e=>{const s=e.target.closest('[data-sd]');if(!s)return;showSD(s.dataset.sd,false);P.scrollIntoView({block:'start',behavior:'smooth'});});
+addEventListener('resize',fit);new ResizeObserver(fit).observe(L);fill();})();
+</script>
 </body>
 </html>
