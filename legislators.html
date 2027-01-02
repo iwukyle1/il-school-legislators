@@ -166,6 +166,8 @@ details{margin-top:8px;font-size:14px;color:var(--mute)}summary{cursor:pointer;m
 .srch .err{color:var(--r);font-weight:600}
 .sug .addropt{font-weight:700}
 .mapcol{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}
+@media(min-width:1100px){body .grid{grid-template-columns:minmax(0,1fr) minmax(380px,1fr)}}
+@media(min-width:901px){body .mapcol{position:sticky;top:min(70px,calc(100vh - 755px))}}
 .mapcol .mapbox{border:0;border-radius:0}
 .mtools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--bg)}
 .mt{display:flex;align-items:center;gap:5px}
