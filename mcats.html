@@ -261,7 +261,7 @@ h3.sh{font-size:18px;margin:22px 0 4px}
 const $=id=>document.getElementById(id);
 const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
 const U=n=>'$'+Math.round(n).toLocaleString('en-US');const M=n=>'$'+(n/1e6).toFixed(1)+' million';
-async function lookup(J){const E=await fetch('data/ebf.json').then(r=>r.ok?r.json():null).catch(()=>null);if(!E)return;
+async function lookup(J){const [E,IG]=await Promise.all(['ebf.json','idea_gap.json'].map(f=>fetch('data/'+f).then(r=>r.ok?r.json():null).catch(()=>null)));if(!E)return;
   const tc=s=>String(s).toLowerCase().replace(/\b([a-z])/g,m=>m.toUpperCase()).replace(/\bComm\b/g,'Community').replace(/\bSch\b/g,'School').replace(/\bDist\b/g,'District').replace(/\bCusd\b/g,'CUSD').replace(/\bSd\b/g,'SD').replace(/\bC U\b/g,'CU').replace(/\bC C\b/g,'CC');
   const by={},opts=[];for(const k of Object.keys(J.d)){const e=E.d[k];if(!e)continue;const nm=tc(e[1])+' ('+e[2]+' County)';by[nm.toLowerCase()]=[k,nm];opts.push(nm);}
   opts.sort();$('mql').innerHTML=opts.map(n=>'<option value="'+n.replace(/"/g,'&quot;')+'">').join('');
@@ -274,7 +274,7 @@ async function lookup(J){const E=await fetch('data/ebf.json').then(r=>r.ok?r.jso
     <tr><td>Special education busing, FY 2026</td><td>${U(t[6])}</td><td>${U(t[7])}</td><td class="s">${U(t[6]-t[7])}</td></tr>
     <tr><td><b>FY 2026 total</b> (2024-25 busing)</td><td>${U(o26)}</td><td>${U(p26)}</td><td class="s">${U(o26-p26)}</td></tr>
     <tr><td>FY 2025 total (2023-24 busing)</td><td>${U(o25)}</td><td>${U(p25)}</td><td class="s">${U(o25-p25)}</td></tr></tbody></table>
-    <p class="note" style="margin:6px 0 0"><b>This school year (FY 2027), estimate only:</b> if this district's costs stay about the same as last year, the state would leave roughly <b>${U(est)}</b> unpaid, using ISBE's 55% estimate for special education busing and assuming regular busing is paid at the same rate as last year. The real amount won't be known until districts file their claims after the school year ends.</p>`;};
+    <p class="note" style="margin:6px 0 0"><b>This school year (FY 2027), estimate only:</b> if this district's costs stay about the same as last year, the state would leave roughly <b>${U(est)}</b> unpaid, using ISBE's 55% estimate for special education busing and assuming regular busing is paid at the same rate as last year. The real amount won't be known until districts file their claims after the school year ends.</p>`+((IG&&IG.d&&IG.d[k])?`<p style="margin:10px 0 0"><b>Washington falls short too.</b> Federal law requires these special education services, and in 1975 Congress promised to pay 40% of the average cost of educating each student with a disability. It pays about 10%. This district received ${U(IG.d[k][0])} in federal special education money for 2025–26; at the promised level it would get roughly <b>${U(IG.d[k][1])} more</b> a year. <a href="index.html#sd-${k}">More on the district page →</a></p><p class="note" style="margin:4px 0 0">Federal estimate: ISBE FY 2026 IDEA Part B allocations and the Congressional Research Service (R44624, Feb. 2026).</p>`:'');};
   $('mq').addEventListener('input',e=>{const x=by[e.target.value.trim().toLowerCase()];if(x)show(x);});
   const q=new URLSearchParams(location.search);let sd=(q.get('sd')||'').replace(/[^0-9A-Za-z]/g,'');if(sd&&!J.d[sd]&&E.p&&E.p[sd])sd=E.p[sd];
   if(sd&&J.d[sd]){const x=Object.values(by).find(v=>v[0]===sd);if(x){$('mq').value=x[1];show(x);}}}

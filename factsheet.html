@@ -31,6 +31,7 @@ body{margin:0;background:#eef0f3;color:var(--ink);font:15px/1.45 "Public Sans",s
 h1{margin:2px 0 2px;font-size:28px;line-height:1.1;font-weight:800}
 .meta{margin:0;color:var(--mute);font-size:13px}
 .brand{text-align:right;font-size:12px;color:var(--mute);flex:none;max-width:2.3in;overflow-wrap:anywhere}.brand b{display:block;color:var(--p);font-size:14px}
+.fed{margin:-4px 0 12px;padding:7px 12px;border:1px solid var(--line);border-left:4px solid #b0412e;border-radius:8px;font-size:14px;line-height:1.35}
 .tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}
 .tile{border:1px solid var(--line);border-radius:10px;padding:10px 12px;border-top:4px solid var(--r)}
 .tile h2{margin:0;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
@@ -50,7 +51,7 @@ th{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.03e
 .err{padding:30px;text-align:center;color:var(--mute)}
 @media (max-width:640px){.sheet{padding:18px 14px;min-height:0}.tiles{grid-template-columns:1fr}.top{flex-direction:column}.brand{text-align:left}h1{font-size:23px}}
 @page{size:letter;margin:.3in .4in}
-@media print{body{background:#fff;font-size:13px}.wstu{font-size:10.5px;padding:4px 8px}.wstu span{font-size:10px}.top{padding-bottom:6px}.tiles{margin:8px 0}.ask li{margin:1px 0}h1{font-size:24px}.tiles{gap:8px;margin:10px 0}.tile{padding:7px 10px}.tile .n{font-size:22px}.tile p{font-size:11px}h3{margin:10px 0 4px;font-size:14px}th,td{padding:3px 5px;font-size:11px}.ask{font-size:11.5px}.ask li{margin:2px 0}.src{font-size:9.5px}.tw{overflow:visible}.bar,.topnav,.sitefoot{display:none!important}.sheet{box-shadow:none;margin:0;padding:0;width:auto;min-height:0}.tile,.top{break-inside:avoid}a{color:inherit;text-decoration:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media print{body{background:#fff;font-size:13px}.fed{margin:-6px 0 6px;padding:3px 8px;font-size:11px;line-height:1.3}.wstu{font-size:10.5px;padding:4px 8px}.wstu span{font-size:10px}.top{padding-bottom:6px}.tiles{margin:8px 0}.ask li{margin:1px 0}h1{font-size:24px}.tiles{gap:8px;margin:10px 0}.tile{padding:7px 10px}.tile .n{font-size:22px}.tile p{font-size:11px}h3{margin:10px 0 4px;font-size:14px}th,td{padding:3px 5px;font-size:11px}.ask{font-size:11.5px}.ask li{margin:2px 0}.src{font-size:9.5px}.tw{overflow:visible}.bar,.topnav,.sitefoot{display:none!important}.sheet{box-shadow:none;margin:0;padding:0;width:auto;min-height:0}.tile,.top{break-inside:avoid}a{color:inherit;text-decoration:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 /* site menu + footer (shared by all pages) */
 .topnav{position:sticky;top:0;z-index:60;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(0,0,0,.02)}
 .topnav .tn{max-width:1280px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:0 max(4vw,16px);min-height:58px}
@@ -88,7 +89,7 @@ const v='?v='+Math.floor(Date.now()/36e5);
 const get=f=>fetch('data/'+f+v).then(r=>r.ok?r.json():null).catch(()=>null);
 if(!sd){$('sheet').innerHTML='<p class="err">Pick a school district on the <a href="index.html">school district page</a>, then choose “Print a one-page fact sheet.”</p>';return;}
 $('back').href='index.html#sd-'+sd;
-Promise.all(['tax.json','staff.json','schools.json','ebf.json','mcat.json','house_reps.json','senate_reps.json','congress_reps.json','sd_congress.json','living_wage.json','meta.json'].map(get)).then(([TX,ST,S,E,MC,HR,SR,CR,SDC,LW,META])=>{
+Promise.all(['tax.json','staff.json','schools.json','ebf.json','mcat.json','house_reps.json','senate_reps.json','congress_reps.json','sd_congress.json','living_wage.json','meta.json','idea_gap.json','title1_gap.json'].map(get)).then(([TX,ST,S,E,MC,HR,SR,CR,SDC,LW,META,IG,T1])=>{
   const s=(S||[]).find(x=>x[0]===sd);if(!s){$('sheet').innerHTML='<p class="err">School district not found.</p>';return;}
   const [id,name,t,g1,g2,pop,hs]=s;document.title=name+' · Fact sheet · Fund Illinois Schools';
   const kind={U:'Unit (K–12) district',E:'Elementary district',S:'High school district'}[t]||'School district';
@@ -101,7 +102,8 @@ Promise.all(['tax.json','staff.json','schools.json','ebf.json','mcat.json','hous
   if(e){const [rcdt,iname,cty,ase,target,res,pct,gap,tier,newf,net]=e;const short=gap>0;
     tiles.push(`<div class="tile${short?'':' ok'}"><h2>State funding (EBF), FY ${META&&META.ebf_fy||2027}</h2><span class="n">${Math.round(pct*100)}% funded</span><p>${short?`Short <b>${UM(gap)}</b> of what the state's own formula says it needs (${U(gap/ase)} per student).`:`At or above the adequacy target set by the state's formula.`}${pct>=0.9?` Under EBF's hold-harmless rule, this district never gets less state money than the year before and still gets a share of every increase, so more EBF for other districts costs it nothing.`:''}${part?' Figures are for the district this one is funded through.':''}${taxLine()}</p></div>`);}
   const mk=MC&&(MC.d[id]?id:(E&&E.p&&MC.d[E.p[id]]?E.p[id]:null));
-  if(mk){const m=MC.d[mk],o=m[4]+m[6],p=m[5]+m[7];if(o>0)tiles.push(`<div class="tile"><h2>Busing the state didn't pay, FY 2026</h2><span class="n">${UM(o-p)}</span><p>The state owed ${UM(o)} for regular and special education busing in 2024-25 and paid ${UM(p)}. FY 2025: ${UM(m[0]+m[2]-m[1]-m[3])} unpaid.</p></div>`);}
+  if(mk){const m=MC.d[mk],o=m[4]+m[6],p=m[5]+m[7];if(o>0)tiles.push(`<div class="tile"><h2>Busing the state didn't pay, FY 2026</h2><span class="n">${UM(o-p)}</span><p>The state owed ${UM(o)} for regular and special education busing in 2024-25 and paid ${UM(p)}. <!--FY25-->FY 2025: ${UM(m[0]+m[2]-m[1]-m[3])} unpaid.</p></div>`);}
+  let fedStrip='';{const ig=eid&&IG&&IG.d&&IG.d[eid],t1=eid&&T1&&T1.d&&T1.d[eid];const gi=ig?ig[1]:0,gt=t1?Math.round(t1*T1.ratio):0;if(gi+gt>0){const fs=` <b>Washington:</b> about ${UM(gi+gt)} a year short on ${gi&&gt?'special ed and Title I':gi?'special ed':'Title I'} (est.).`;const bi=tiles.findIndex(x=>x.includes("Busing the state didn't pay"));if(bi>=0)tiles[bi]=tiles[bi].replace(' for regular and special education busing in ',' for busing in ').replace(/<!--FY25-->.*<\/p><\/div>$/,fs.trim()+'</p></div>');else fedStrip=`<p class="fed">${fs.trim()}</p>`;}}
   if(LW&&county){const k=String(county).toLowerCase().replace(/[^a-z]/g,'');const c=Object.values(LW.c).find(x=>x[0].toLowerCase().replace(/[^a-z]/g,'')===k);
     if(c){const lw=c[1]*2080,y=22*7.5*183;tiles.push(`<div class="tile"><h2>Support staff pay, ${esc(c[0])} County</h2><span class="n">${Math.round(y/lw*100)}% of a living wage</span><p>A para, custodian or bus driver at $22 an hour for the school year earns ${U(y)}. One adult needs ${U(lw)} a year ($${c[1].toFixed(2)}/hr) to get by here.</p></div>`);}}
   const st=ST&&ST.d&&(ST.d[id]||(E&&E.p&&ST.d[E.p[id]]));let stTile='';
@@ -128,7 +130,7 @@ Promise.all(['tax.json','staff.json','schools.json','ebf.json','mcat.json','hous
   if(cds.length>MAX){extra+=cds.length-MAX;}
   const swear=META&&META.swearing_in?` Members elected in November 2026 take office ${new Date(META.swearing_in+'T12:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}.`:'';
   $('sheet').innerHTML=`<div class="top"><div><p class="kick">School district fact sheet</p><h1>${esc(name)}</h1><p class="meta">${esc(kind)} · grades ${esc(g1)}–${esc(g2)}${county?' · '+esc(county)+' County':''} · ${pop.toLocaleString('en-US')} residents</p>${wc?`<p class="wstu"><b>WSTU District</b> · West Suburban Teachers Union, Local 571 (IFT/AFT) · Local President: Kyle Stern<br><span>${wc.length===1?'Council':'Councils'}: ${wc.map(esc).join(' · ')}</span></p>`:''}</div><div class="brand"><b>Let's Fully Fund Our Public Schools</b>iwukyle1.github.io/il-school-legislators</div></div>
-  <div class="tiles">${tiles.join('')}</div>
+  <div class="tiles">${tiles.join('')}</div>${fedStrip}
   <h3>Who represents this district</h3>
   <div class="tw"><table><thead><tr><th>Seat</th><th>Member</th><th>Share of district residents</th><th>District office</th></tr></thead><tbody>${rows||'<tr><td colspan="4">No legislators found.</td></tr>'}</tbody></table></div>
   <p class="meta" style="margin-top:4px">${extra?`<span class="more">Plus ${extra} more legislators who each represent a smaller part of the district; see the full list at the web address above.</span> `:''}${swear}</p>
@@ -140,7 +142,7 @@ Promise.all(['tax.json','staff.json','schools.json','ebf.json','mcat.json','hous
    <li><b>Fix Tier 2</b> for teachers and support staff: a full pension before 67, a pay cap tied to Social Security, and yearly increases that keep up with inflation.</li>
    <li><b>Propose and support progressive revenue to pay for it</b>, starting with a 3% surcharge on income over $1 million (about $3.8 billion a year, Illinois Economic Policy Institute 2026), dedicated to schools and property tax relief.</li>
   </ol>
-  <p class="src">Sources: ISBE FY ${META&&META.ebf_fy||2027} Evidence-Based Funding calculations; ISBE 2026 Report Card staffing vs. ASCA/NASP/SSWAA guidelines (co-op staff not counted); ISBE busing claim summaries, FY 2025–26 (owed = claim paid at 100%; private tuition not included); MIT Living Wage Calculator 2026 (one adult; school year = 7.5 hrs × 183 days); district maps with 2020 Census population. Printed ${new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}. Created by Kyle Stern, President, West Suburban Teachers Union, Local 571.</p>`;
+  <p class="src">Sources: ISBE FY ${META&&META.ebf_fy||2027} Evidence-Based Funding calculations; federal estimates from ISBE FY 2026 IDEA Part B and FY 2027 Title I allocations, scaled to full funding using Congressional Research Service figures; ISBE 2026 Report Card staffing vs. ASCA/NASP/SSWAA guidelines (co-op staff not counted); ISBE busing claim summaries, FY 2025–26 (owed = claim paid at 100%; private tuition not included); MIT Living Wage Calculator 2026 (one adult; school year = 7.5 hrs × 183 days); district maps with 2020 Census population. Printed ${new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}. Created by Kyle Stern, President, West Suburban Teachers Union, Local 571.</p>`;
 });
 })();
 </script>
